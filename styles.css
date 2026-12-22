@@ -1,0 +1,2352 @@
+/**
+ * 2026足坛年度最佳阵容评选 H5 · 懂球帝官方设计标准样式表
+ * 严格遵循：《懂球帝 iOS · UI 设计规范 v2.0》 & 《懂球帝 AI 视觉设计指导规范 v1.0》
+ *
+ * 核心铁律：
+ * 1. 品牌主绿唯一 UI Token：#30B544 (dp_color1 / dp_backgroundColor3)，严禁旧版 #5FCE45，严禁绿红同组并排
+ * 2. 日/夜双模成对语义 Token (html[data-theme="light"] / html[data-theme="dark"]) + 赛事头部/球场舞台/飘屏强制暗色 #1D2328
+ * 3. 圆角仅限 5 档：4px / 6px / 8px / 12px / 100px
+ * 4. 间距锚点：页面边距 12px、弹窗内边距 20px、主胶囊按钮高 40px 圆角 100px、类型2扁平过滤 Chip 高 26px 圆角 6px
+ * 5. 字体体系：中文 PingFang SC (400/500/600) + 标题重黑 Source Han Sans SC + 全场数字/阵型/票数 D-DIN Exp (tabular-nums)
+ */
+
+@font-face {
+  font-family: "D-DIN Exp";
+  src: url("./assets/fonts/din.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "D-DIN Exp";
+  src: url("./assets/fonts/din-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==================== 1. 官方成对语义色板 Token ==================== */
+:root,
+html[data-theme="light"] {
+  --dp-color1: #30B544;
+  --dp-bg3: #30B544;
+  --dp-bg14: rgba(48, 181, 68, 0.10);
+  --dp-chip-sel-bg: rgba(48, 181, 68, 0.15);
+  --dp-line4: rgba(48, 181, 68, 0.30);
+
+  --dp-bg1: #FFFFFF;
+  --dp-bg2: #F2F2F6;
+  --dp-bg4: #E4E7EB;
+  --dp-outer-canvas: #E5E6EC;
+
+  --dp-color2: #0C1014;
+  --dp-color3: #606369;
+  --dp-color4: #686F78;
+  --dp-color5: #A4ACB2;
+  --dp-color7: #FFFFFF;
+
+  --dp-line1: #EFEFF4;
+  --dp-line3: #E4E7EB;
+
+  --dp-blue: #1D9FF9;
+  --dp-orange: #FF7F17;
+  --dp-amber: #A85400;
+  --dp-gold-solid: #E2B27A;
+  --dp-gold-bg: #FFEAC6;
+  --dp-badge-red: #FA5151;
+  --dp-alert-dim: rgba(0, 0, 0, 0.70);
+
+  --dp-radar-grid: rgba(12, 16, 20, 0.11);
+  --dp-shadow-card: 0 1px 3px rgba(12, 16, 20, 0.04);
+  --dp-shadow-bar: 0 -2px 10px rgba(12, 16, 20, 0.06);
+}
+
+html[data-theme="dark"] {
+  --dp-color1: #30B544;
+  --dp-bg3: #30B544;
+  --dp-bg14: rgba(48, 181, 68, 0.14);
+  --dp-chip-sel-bg: rgba(48, 181, 68, 0.18);
+  --dp-line4: rgba(48, 181, 68, 0.35);
+
+  --dp-bg1: #1C1C1C;
+  --dp-bg2: #131313;
+  --dp-bg4: #303030;
+  --dp-outer-canvas: #0A0A0A;
+
+  --dp-color2: #D5D5D5;
+  --dp-color3: #9E9E9E;
+  --dp-color4: #7A7A7A;
+  --dp-color5: #585858;
+  --dp-color7: #FFFFFF;
+
+  --dp-line1: #262626;
+  --dp-line3: #2B353D;
+
+  --dp-blue: #1D9FF9;
+  --dp-orange: #FF7F17;
+  --dp-amber: #F29437;
+  --dp-gold-solid: #FFD58D;
+  --dp-gold-bg: #494133;
+  --dp-badge-red: #FA5151;
+  --dp-alert-dim: rgba(0, 0, 0, 0.72);
+
+  --dp-radar-grid: rgba(255, 255, 255, 0.14);
+  --dp-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --dp-shadow-bar: 0 -3px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 赛事况/球场/飘屏强制暗色 Token (§1.4 matchDetailFaceForcedDark) */
+:root {
+  --dp-dark-bg7: #1D2328;
+  --dp-dark-bg8: #262E35;
+  --dp-dark-bg5: #333D46;
+  --dp-dark-bg6: #404C57;
+  --dp-dark-line2: #2B353D;
+  --dp-dark-txt6: #929CAD;
+  --dp-dark-gold: #FFD58D;
+
+  --font-cn: "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-brand-heavy: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "PingFang SC", -apple-system, sans-serif;
+  --font-din: "D-DIN Exp", var(--font-cn);
+}
+
+/* ==================== 2. 全局重置与容器 ==================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background: var(--dp-outer-canvas);
+  color: var(--dp-color2);
+  font-family: var(--font-cn);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  background: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.din-num {
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+
+.dqd-app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--dp-bg2);
+  position: relative;
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.10);
+}
+
+/* ==================== 3. 赛事强制暗色头部 (参照年度MVP同款风格) ==================== */
+.dp-dark-header {
+  background:
+    radial-gradient(105% 64% at 50% 42%, rgba(176, 206, 218, 0.28) 0%, rgba(48, 181, 68, 0.16) 54%, rgba(22, 27, 31, 0) 88%),
+    linear-gradient(180deg, #1A2025 0%, #27323B 42%, #161B1F 100%);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+body[data-mode="prod"] .dp-dark-header {
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
+}
+
+.dp-preview-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.24);
+  border-bottom: 0.5px solid var(--dp-dark-line2);
+}
+
+.dp-switch-link {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 100px;
+  background: rgba(48, 181, 68, 0.18);
+  border: 0.5px solid rgba(48, 181, 68, 0.45);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dp-preview-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-mini-pill {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--dp-dark-bg5);
+  color: #D5D5D5;
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.dp-dev-popover {
+  margin: 8px 12px 4px;
+  padding: 12px;
+  background: var(--dp-dark-bg8);
+  border: 0.5px solid var(--dp-dark-bg6);
+  border-radius: 8px;
+  position: relative;
+  z-index: 6;
+}
+
+.dp-dev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 10px;
+}
+
+.dp-dev-head button {
+  color: var(--dp-dark-txt6);
+  font-size: 14px;
+  padding: 2px 6px;
+}
+
+.dp-dev-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dp-dev-lbl {
+  font-size: 12px;
+  color: var(--dp-dark-txt6);
+  flex-shrink: 0;
+}
+
+.dp-dev-seg {
+  display: flex;
+  flex: 1;
+  background: #161B1F;
+  padding: 3px;
+  border-radius: 8px;
+  gap: 3px;
+}
+
+.dp-seg-opt {
+  flex: 1;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--dp-dark-txt6);
+  font-weight: 400;
+}
+
+.dp-seg-opt.active {
+  background: #30B544;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.dp-dev-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dp-dev-reset {
+  width: 100%;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--dp-dark-bg5);
+  color: #D5D5D5;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.dp-hero-stage {
+  position: relative;
+  min-height: 206px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.dp-hero-mural {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.dp-hero-mural::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(22, 27, 31, 0.30) 0%, rgba(22, 27, 31, 0.04) 20%, rgba(22, 27, 31, 0.10) 60%, rgba(22, 27, 31, 0.86) 86%, #161B1F 100%);
+}
+
+.dp-hero-mural-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.62;
+  user-select: none;
+}
+
+.dp-navbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px;
+}
+
+.dp-brand-lockup {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.dp-official-logo {
+  height: 24px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.dp-cobrand-sep {
+  width: 1px;
+  height: 19px;
+  background: rgba(255, 255, 255, 0.40);
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+.dp-event-sub {
+  font-family: var(--font-brand-heavy);
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.dp-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dp-header-pill {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 100px;
+  background: var(--dp-dark-bg5);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.dp-header-pill.green-outline {
+  background: rgba(48, 181, 68, 0.16);
+  border: 1px solid rgba(48, 181, 68, 0.55);
+  color: #5CE070;
+}
+
+@keyframes bgmSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.dp-bgm-toggle {
+  position: absolute;
+  top: 44px;
+  right: 12px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 100px;
+  background: rgba(22, 27, 31, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-bgm-toggle.is-playing {
+  background: rgba(22, 27, 31, 0.80);
+  border-color: rgba(48, 181, 68, 0.75);
+  color: #5CE070;
+}
+
+.dp-bgm-toggle.is-playing .dp-bgm-mute-slash {
+  display: none;
+}
+
+.dp-bgm-toggle.is-playing .dp-bgm-ico {
+  animation: bgmSpin 3.6s linear infinite;
+}
+
+.dp-hero-body {
+  position: relative;
+  z-index: 2;
+  padding: 90px 12px 14px;
+}
+
+.dp-hero-title {
+  font-family: var(--font-brand-heavy);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.dp-hero-year {
+  font-family: var(--font-din);
+  font-weight: 700;
+  font-size: 24px;
+  color: #30B544;
+}
+
+.dp-hero-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dp-dark-txt6);
+}
+
+.dp-hero-meta b {
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.dp-formation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  color: #D5D5D5;
+  font-size: 11px;
+}
+
+.dp-formation-tag b {
+  color: #5CE070;
+  font-size: 12px;
+}
+
+.dp-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 100px;
+  background: #30B544;
+  margin-right: 5px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 3px rgba(48, 181, 68, 0.22);
+}
+
+.dp-user-bind-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-user-bind-chip.is-bound {
+  background: rgba(48, 181, 68, 0.18);
+  border: 1px solid rgba(48, 181, 68, 0.55);
+  color: #5CE070;
+}
+
+.dp-user-bind-chip.is-unlogged {
+  background: rgba(255, 213, 141, 0.14);
+  border: 1px solid rgba(255, 213, 141, 0.52);
+  color: #FFD58D;
+}
+
+/* ==================== 4. 一级顶部双栏分割线框导航 (年度MVP同款) ==================== */
+.dp-top-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 10px 12px 6px;
+  background: var(--dp-bg2);
+}
+
+.dp-top-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  background: var(--dp-bg1);
+  border-top: 1px solid var(--dp-line3);
+  border-bottom: 1px solid var(--dp-line3);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--dp-color3);
+  user-select: none;
+}
+
+.dp-top-tab:first-child {
+  border-left: 1px solid var(--dp-line3);
+  border-right: 1px solid var(--dp-line3);
+  border-radius: 8px 0 0 8px;
+}
+
+.dp-top-tab:last-child {
+  border-right: 1px solid var(--dp-line3);
+  border-radius: 0 8px 8px 0;
+}
+
+.dp-top-tab.active {
+  background: var(--dp-bg14);
+  color: var(--dp-color1);
+  font-weight: 600;
+  box-shadow: inset 0 -2.5px 0 var(--dp-color1);
+}
+
+.dp-badge-red {
+  font-style: normal;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 100px;
+  background: var(--dp-badge-red);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.dp-badge-red.is-ready {
+  background: var(--dp-color1);
+}
+
+/* ==================== 5. 页面画布与 4-3-3 战术球场卡 ==================== */
+.dp-page {
+  padding: 12px;
+}
+
+#pageVote {
+  padding-bottom: 88px;
+}
+
+#pageRank {
+  padding-bottom: 28px;
+}
+
+.dp-pitch-card {
+  background: var(--dp-dark-bg7);
+  border-radius: 12px;
+  border: 0.5px solid var(--dp-dark-line2);
+  padding: 10px;
+  margin-bottom: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(12, 16, 20, 0.12);
+}
+
+.dp-pitch-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dp-pitch-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dp-formation-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: rgba(48, 181, 68, 0.18);
+  border: 0.5px solid rgba(48, 181, 68, 0.55);
+  color: #5CE070;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dp-formation-pill b {
+  font-size: 13px;
+  color: #FFFFFF;
+}
+
+.dp-pitch-progress {
+  font-size: 12px;
+  color: var(--dp-dark-txt6);
+  white-space: nowrap;
+}
+
+.dp-pitch-progress b {
+  color: #FFFFFF;
+  font-size: 13px;
+}
+
+.dp-pitch-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dp-pitch-tool-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--dp-dark-bg5);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dp-pitch-tool-btn.subtle {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--dp-dark-txt6);
+}
+
+.dp-pitch-tool-btn:active {
+  opacity: 0.8;
+}
+
+/* 4-3-3 标准绿茵场面板（深邃球场草坪条纹 + 标准白线） */
+.dp-pitch-field {
+  position: relative;
+  width: 100%;
+  height: 416px;
+  border-radius: 8px;
+  overflow: hidden;
+  background:
+    radial-gradient(85% 50% at 50% 10%, rgba(48, 181, 68, 0.22) 0%, transparent 72%),
+    repeating-linear-gradient(
+      180deg,
+      #1B4328 0px,
+      #1B4328 38px,
+      #173A22 38px,
+      #173A22 76px
+    );
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+}
+
+.dp-pitch-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dp-pitch-nodes {
+  position: absolute;
+  inset: 0;
+}
+
+/* 球场单位置节点 */
+.dp-pnode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+}
+
+.dp-pnode:active .dp-pnode-circle {
+  transform: scale(0.93);
+}
+
+.dp-pnode-circle {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 100px;
+  background: rgba(18, 28, 22, 0.72);
+  border: 1.5px dashed rgba(255, 255, 255, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dp-pnode.is-empty:hover .dp-pnode-circle,
+.dp-pnode.is-focused .dp-pnode-circle {
+  border-style: solid;
+  border-color: #30B544;
+  box-shadow: 0 0 0 3px rgba(48, 181, 68, 0.28);
+}
+
+.dp-pnode-plus {
+  color: #5CE070;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.dp-pnode.is-filled .dp-pnode-circle {
+  border: 2px solid #30B544;
+  background: #1D2328;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36);
+}
+
+.dp-pnode.is-voted .dp-pnode-circle {
+  border-color: #FFD58D;
+}
+
+.dp-pnode-avatar-wrap {
+  width: 100%;
+  height: 100%;
+  border-radius: 100px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-pnode-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.dp-pnode-club-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 100px;
+  background: #1D2328;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 1.5px;
+  object-fit: contain;
+  z-index: 3;
+}
+
+.dp-pnode-remove {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 100px;
+  background: rgba(12, 16, 20, 0.85);
+  border: 0.5px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dp-pnode-label {
+  margin-top: 3px;
+  max-width: 76px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(12, 16, 20, 0.76);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 10.5px;
+  line-height: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.dp-pnode.is-filled .dp-pnode-label {
+  background: rgba(12, 16, 20, 0.88);
+  color: #FFFFFF;
+  font-weight: 600;
+  border: 0.5px solid rgba(48, 181, 68, 0.45);
+}
+
+/* 场边年度最佳主帅席栏 (第 12 席) */
+.dp-coach-bar {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--dp-dark-bg8);
+  border: 0.5px solid var(--dp-dark-line2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.dp-coach-bar.is-filled {
+  border-color: rgba(48, 181, 68, 0.55);
+}
+
+.dp-coach-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-coach-ava {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px dashed rgba(255, 255, 255, 0.40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dp-coach-bar.is-filled .dp-coach-ava {
+  border: 1.5px solid #30B544;
+  background: #1D2328;
+}
+
+.dp-coach-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-coach-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-coach-role-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #FFD58D;
+  font-weight: 600;
+}
+
+.dp-coach-name {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-coach-empty-txt {
+  font-size: 12.5px;
+  color: var(--dp-dark-txt6);
+}
+
+.dp-coach-action-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 100px;
+  background: rgba(48, 181, 68, 0.18);
+  border: 0.5px solid rgba(48, 181, 68, 0.55);
+  color: #5CE070;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ==================== 6. 分位置候选池标题与过滤 Chip (§4.1 类型2) ==================== */
+.dp-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+}
+
+.dp-sec-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dp-sec-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--dp-color2);
+  white-space: nowrap;
+}
+
+.dp-api-live-pill {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--dp-bg14);
+  color: var(--dp-color1);
+  font-size: 10px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.dp-sec-hint {
+  font-size: 11px;
+  color: var(--dp-color4);
+  white-space: nowrap;
+}
+
+.dp-filter-bar {
+  margin-bottom: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dp-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.dp-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-chip {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--dp-bg1);
+  border: 0.5px solid var(--dp-line3);
+  color: var(--dp-color4);
+  font-size: 12.5px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dp-chip.active {
+  background: var(--dp-chip-sel-bg);
+  border-color: var(--dp-line4);
+  color: var(--dp-color1);
+  font-weight: 500;
+}
+
+/* ==================== 7. 年度MVP同款双列候选卡片网格 ==================== */
+.dp-candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dp-player-card {
+  background: var(--dp-bg1);
+  border-radius: 8px;
+  border: 0.5px solid var(--dp-line3);
+  box-shadow: var(--dp-shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dp-player-card.is-picked {
+  border: 1.5px solid var(--dp-color1);
+  box-shadow: 0 4px 12px rgba(48, 181, 68, 0.15);
+}
+
+/* 卡片顶部暗色球星头像舞台（直接呈现懂球帝库高清头像 + 俱乐部队徽 + 国旗 + 号码水印） */
+.dp-pcard-stage {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  background:
+    radial-gradient(82% 82% at 50% 42%, var(--club-aura, rgba(48, 181, 68, 0.30)) 0%, transparent 74%),
+    linear-gradient(165deg, #1D2328 0%, #262E35 62%, #181D22 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dp-pcard-club-pill {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 3;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(22, 27, 31, 0.84);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #E5E7EB;
+  max-width: calc(100% - 14px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-pcard-club-ico {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.dp-pcard-slot-badge {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  z-index: 3;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #30B544;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dp-pcard-num-bg {
+  position: absolute;
+  right: 8px;
+  top: 22px;
+  font-family: var(--font-din);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.dp-pcard-avatar-ring {
+  position: relative;
+  z-index: 2;
+  width: 78px;
+  height: 78px;
+  margin-top: 14px;
+  border-radius: 100px;
+  padding: 2px;
+  background: linear-gradient(145deg, rgba(255, 213, 141, 0.85), rgba(48, 181, 68, 0.75));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.dp-pcard-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 100px;
+  overflow: hidden;
+  background: #262E35;
+}
+
+.dp-pcard-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.dp-pcard-nation-ico {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 100px;
+  background: #1D2328;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  padding: 1.5px;
+  object-fit: contain;
+}
+
+.dp-pcard-body {
+  padding: 8px 8px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dp-pcard-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.dp-pcard-name {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: var(--dp-color2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-pcard-role {
+  font-size: 10.5px;
+  color: var(--dp-color4);
+  background: var(--dp-bg2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.dp-pcard-stat {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--dp-color3);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-pcard-tag {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--dp-color4);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dp-honor-btn {
+  width: 100%;
+  height: 28px;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--dp-bg14);
+  border: 1px solid rgba(48, 181, 68, 0.40);
+  color: var(--dp-color1);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.dp-pcard-foot {
+  margin-top: auto;
+  padding: 7px 8px 9px;
+  border-top: 0.5px solid var(--dp-line1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dp-vote-count {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-vote-prefix {
+  font-size: 10.5px;
+  line-height: 13px;
+  color: var(--dp-color4);
+}
+
+.dp-vote-mainline {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.dp-vote-num {
+  font-family: var(--font-din);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--dp-color2);
+}
+
+.dp-vote-unit {
+  font-size: 10.5px;
+  color: var(--dp-color4);
+}
+
+.dp-vote-btn {
+  min-width: 78px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 100px;
+  background: var(--dp-color1);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dp-vote-btn.picked {
+  background: var(--dp-chip-sel-bg);
+  border: 1.5px solid var(--dp-color1);
+  color: var(--dp-color1);
+}
+
+.dp-vote-btn.voted {
+  background: var(--dp-bg2);
+  color: var(--dp-color4);
+  font-weight: 500;
+}
+
+/* ==================== 8. 底部阵容进度与提交栏 (.dp-ballot-bar) ==================== */
+.dp-ballot-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  background: var(--dp-bg1);
+  border-top: 0.5px solid var(--dp-line3);
+  box-shadow: var(--dp-shadow-bar);
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+}
+
+.dp-ballot-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-line-pills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dp-line-pill {
+  height: 38px;
+  border-radius: 6px;
+  background: var(--dp-bg2);
+  border: 0.5px solid var(--dp-line3);
+  color: var(--dp-color4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.dp-line-pill .lp-name {
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.dp-line-pill .lp-cnt {
+  font-family: var(--font-din);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.dp-line-pill.done {
+  background: var(--dp-chip-sel-bg);
+  border-color: var(--dp-line4);
+  color: var(--dp-color1);
+}
+
+/* 主操作胶囊按钮 (遵循规范 §3.1 主按钮高 40px 圆角 100px) */
+.dp-primary-capsule {
+  height: 40px;
+  min-width: 124px;
+  padding: 0 16px;
+  border-radius: 100px;
+  background: var(--dp-color1);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dp-primary-capsule:disabled {
+  background: var(--dp-bg4);
+  color: var(--dp-color5);
+  cursor: not-allowed;
+}
+
+.dp-primary-capsule.is-poster-ready {
+  background: #1D2328;
+  color: #FFD58D;
+  border: 1px solid rgba(255, 213, 141, 0.45);
+}
+
+/* ==================== 9. 模块 2：实时票榜（飘屏 + 实时433阵型 + 五榜三甲与排行） ==================== */
+.dp-danmaku-box {
+  background: var(--dp-dark-bg7);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  color: #FFFFFF;
+}
+
+.dp-dm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dp-dm-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dp-dm-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dp-dm-sync-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(48, 181, 68, 0.16);
+  color: #5CE070;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-dm-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dp-dm-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 100px;
+  background: var(--dp-dark-bg5);
+  color: #D5D5D5;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dp-dm-btn.green {
+  background: #30B544;
+  color: #FFFFFF;
+}
+
+.dp-dm-viewport {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+@keyframes dmMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.dp-dm-track {
+  display: flex;
+  width: max-content;
+  gap: 10px;
+  animation: dmMarquee 28s linear infinite;
+}
+
+.dp-dm-track.row-2 {
+  animation-duration: 34s;
+  animation-direction: reverse;
+}
+
+.dp-dm-viewport.is-paused .dp-dm-track {
+  animation-play-state: paused;
+}
+
+.dp-dm-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 100px;
+  background: var(--dp-dark-bg8);
+  border: 0.5px solid var(--dp-dark-line2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #E5E7EB;
+  white-space: nowrap;
+}
+
+.dp-dm-user {
+  color: #5CE070;
+  font-weight: 500;
+}
+
+.dp-dm-up {
+  color: #FFD58D;
+  font-family: var(--font-din);
+  font-size: 11px;
+}
+
+/* 实时球迷票选最佳 4-3-3 总览卡 */
+.dp-live-xi-card {
+  background: var(--dp-dark-bg7);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+  color: #FFFFFF;
+  border: 0.5px solid var(--dp-dark-line2);
+}
+
+.dp-live-xi-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dp-live-xi-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.dp-live-xi-sub {
+  font-size: 11px;
+  color: var(--dp-dark-txt6);
+  margin-top: 2px;
+}
+
+.dp-rule-mini-badge {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 100px;
+  background: rgba(255, 213, 141, 0.14);
+  border: 0.5px solid rgba(255, 213, 141, 0.45);
+  color: #FFD58D;
+  font-size: 10.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.dp-live-xi-pitch {
+  position: relative;
+  width: 100%;
+  height: 374px;
+  border-radius: 8px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #1B4328 0px,
+      #1B4328 34px,
+      #173A22 34px,
+      #173A22 68px
+    );
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+}
+
+.dp-live-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.dp-live-node-ava {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  border: 1.5px solid #FFD58D;
+  background: #1D2328;
+  overflow: hidden;
+}
+
+.dp-live-node-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-live-node-name {
+  margin-top: 2px;
+  max-width: 72px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(12, 16, 20, 0.85);
+  color: #FFFFFF;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-live-node-votes {
+  font-family: var(--font-din);
+  font-size: 9.5px;
+  line-height: 12px;
+  color: #FFD58D;
+}
+
+.dp-live-xi-coach {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--dp-dark-bg8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+/* 五榜分段切换 */
+.dp-segment-wrap {
+  margin-bottom: 12px;
+}
+
+.dp-segmented {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--dp-bg1);
+  padding: 4px;
+  border-radius: 8px;
+  border: 0.5px solid var(--dp-line3);
+}
+
+.dp-seg-item {
+  height: 30px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--dp-color4);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dp-seg-item.active {
+  background: var(--dp-color1);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 三甲领跑台 (参照年度MVP同款) */
+.dp-podium-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr 1fr;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.dp-podium-card {
+  background: var(--dp-bg1);
+  border-radius: 8px;
+  border: 0.5px solid var(--dp-line3);
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--dp-shadow-card);
+  cursor: pointer;
+}
+
+.dp-podium-card.rank-1 {
+  padding-top: 13px;
+  padding-bottom: 12px;
+  border: 1.5px solid var(--dp-gold-solid);
+}
+
+.dp-podium-rank-tag {
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--dp-bg2);
+  color: var(--dp-color3);
+  font-family: var(--font-din);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.dp-podium-card.rank-1 .dp-podium-rank-tag {
+  background: var(--dp-gold-bg);
+  color: var(--dp-amber);
+}
+
+.dp-podium-ava {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 100px;
+  overflow: hidden;
+  background: #1D2328;
+  border: 1.5px solid var(--dp-line3);
+  margin-bottom: 6px;
+}
+
+.dp-podium-card.rank-1 .dp-podium-ava {
+  width: 62px;
+  height: 62px;
+  border: 2px solid var(--dp-gold-solid);
+}
+
+.dp-podium-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-podium-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dp-color2);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-podium-club {
+  font-size: 10.5px;
+  color: var(--dp-color4);
+  margin-bottom: 4px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-podium-votes {
+  font-family: var(--font-din);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dp-color1);
+}
+
+.dp-podium-in-tag {
+  margin-top: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  background: var(--dp-bg14);
+  color: var(--dp-color1);
+}
+
+.dp-podium-in-tag.out {
+  background: var(--dp-bg2);
+  color: var(--dp-color4);
+}
+
+/* 完整得票排行榜列表 */
+.dp-standings-card {
+  background: var(--dp-bg1);
+  border-radius: 8px;
+  border: 0.5px solid var(--dp-line3);
+  overflow: hidden;
+  box-shadow: var(--dp-shadow-card);
+}
+
+.dp-standings-legend {
+  padding: 9px 12px;
+  border-bottom: 0.5px solid var(--dp-line1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--dp-color4);
+}
+
+.dp-lg-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100px;
+  background: var(--dp-color1);
+  margin-right: 5px;
+}
+
+.dp-rank-row {
+  padding: 11px 12px;
+  border-bottom: 0.5px solid var(--dp-line1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.dp-rank-row:last-child {
+  border-bottom: none;
+}
+
+.dp-rank-no {
+  width: 22px;
+  font-family: var(--font-din);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dp-color4);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.dp-rank-row.is-qualify .dp-rank-no {
+  color: var(--dp-color1);
+}
+
+.dp-rank-ava {
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  overflow: hidden;
+  background: #1D2328;
+  border: 1px solid var(--dp-line3);
+  flex-shrink: 0;
+}
+
+.dp-rank-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-rank-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dp-rank-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dp-rank-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dp-rank-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dp-color2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-qualify-chip {
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--dp-bg14);
+  color: var(--dp-color1);
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dp-rank-votes {
+  font-family: var(--font-din);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dp-color2);
+  flex-shrink: 0;
+}
+
+.dp-rank-sub {
+  font-size: 11px;
+  color: var(--dp-color4);
+  margin: 2px 0 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-rank-bar-track {
+  height: 5px;
+  border-radius: 100px;
+  background: var(--dp-bg2);
+  overflow: hidden;
+}
+
+.dp-rank-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: var(--dp-color1);
+}
+
+.dp-rank-bar-fill.muted {
+  background: var(--dp-color5);
+  opacity: 0.45;
+}
+
+/* ==================== 10. 弹窗体系（位置快选抽屉 / 全年数据及荣誉 / 分享阵型海报 / 规则） ==================== */
+.dp-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: var(--dp-alert-dim);
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dp-modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88dvh;
+  background: var(--dp-bg1);
+  border-radius: 12px 12px 0 0;
+  padding: 20px; /* 遵循规范 §3.1 弹窗内边距 20pt */
+  overflow-y: auto;
+}
+
+.dp-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 100px;
+  background: var(--dp-bg2);
+  color: var(--dp-color3);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+/* 位置快选抽屉列表 */
+.dp-picker-head {
+  padding-right: 32px;
+  margin-bottom: 12px;
+}
+
+.dp-picker-title {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--dp-color2);
+}
+
+.dp-picker-sub {
+  font-size: 12px;
+  color: var(--dp-color4);
+  margin-top: 2px;
+}
+
+.dp-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dp-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--dp-bg2);
+  border: 0.5px solid var(--dp-line3);
+}
+
+.dp-picker-item.is-here {
+  background: var(--dp-bg14);
+  border: 1px solid var(--dp-color1);
+}
+
+.dp-picker-ava {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 100px;
+  overflow: hidden;
+  background: #1D2328;
+  flex-shrink: 0;
+}
+
+.dp-picker-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-picker-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dp-picker-name-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dp-picker-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dp-color2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-picker-club {
+  font-size: 11px;
+  color: var(--dp-color4);
+  flex-shrink: 0;
+}
+
+.dp-picker-stat {
+  font-size: 11.5px;
+  color: var(--dp-color3);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-picker-votes {
+  font-size: 10.5px;
+  color: var(--dp-color4);
+}
+
+.dp-picker-btn {
+  height: 30px;
+  min-width: 68px;
+  padding: 0 10px;
+  border-radius: 100px;
+  background: var(--dp-color1);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dp-picker-btn.current {
+  background: transparent;
+  border: 1px solid var(--dp-color1);
+  color: var(--dp-color1);
+}
+
+/* 全年数据及荣誉三栏弹窗 (年度MVP同款) */
+.dp-honors-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 11px;
+  margin-bottom: 11px;
+  border-bottom: 0.5px solid var(--dp-line1);
+  padding-right: 28px;
+}
+
+.dp-hm-ava {
+  width: 48px;
+  height: 48px;
+  border-radius: 100px;
+  background: #1D2328;
+  border: 1.5px solid var(--dp-gold-solid);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dp-hm-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-hm-title {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--dp-color2);
+}
+
+.dp-hm-sub {
+  font-size: 12px;
+  color: var(--dp-color4);
+  margin-top: 2px;
+}
+
+.dp-hm-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 36px;
+  margin-bottom: 12px;
+  background: var(--dp-bg1);
+  border: 1px solid var(--dp-line3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dp-hm-tab {
+  position: relative;
+  height: 100%;
+  color: var(--dp-color4);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.dp-hm-tab + .dp-hm-tab {
+  border-left: 1px solid var(--dp-line3);
+}
+
+.dp-hm-tab.active {
+  background: var(--dp-bg14);
+  color: var(--dp-color1);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--dp-color1);
+}
+
+.dp-hm-radar-box {
+  background: var(--dp-bg2);
+  border: 0.5px solid var(--dp-line3);
+  border-radius: 8px;
+  padding: 6px 4px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.dp-hm-radar-svg {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+}
+
+.dp-hm-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.dp-hm-stat-cell {
+  background: var(--dp-bg2);
+  border: 0.5px solid var(--dp-line3);
+  border-radius: 6px;
+  padding: 7px 4px;
+  text-align: center;
+}
+
+.dp-hm-stat-val {
+  font-family: var(--font-din);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--dp-color2);
+}
+
+.dp-hm-stat-lbl {
+  font-size: 11px;
+  color: var(--dp-color4);
+  margin-top: 1px;
+}
+
+.dp-hm-sec + .dp-hm-sec {
+  margin-top: 12px;
+}
+
+.dp-hm-sec-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dp-color2);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-hm-bar {
+  width: 3.5px;
+  height: 13px;
+  border-radius: 4px;
+  background: var(--dp-color1);
+}
+
+.dp-hm-bar.gold {
+  background: var(--dp-gold-solid);
+}
+
+.dp-hm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dp-hm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--dp-bg2);
+  border: 0.5px solid var(--dp-line3);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dp-hm-row.is-champ {
+  background: rgba(255, 234, 198, 0.45);
+  border-color: rgba(226, 178, 122, 0.60);
+  color: var(--dp-amber);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .dp-hm-row.is-champ {
+  background: rgba(73, 65, 51, 0.52);
+  border-color: rgba(255, 213, 141, 0.35);
+}
+
+.dp-hm-trophy-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* 海报展示弹窗 */
+.dp-poster-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dp-poster-canvas-box {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 0.5px solid var(--dp-line3);
+  background: #1D2328;
+}
+
+.dp-poster-canvas-box canvas,
+.dp-poster-canvas-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dp-poster-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.dp-btn-outline {
+  height: 40px;
+  border-radius: 100px;
+  background: var(--dp-bg2);
+  border: 1px solid var(--dp-line3);
+  color: var(--dp-color2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* 规则说明弹窗 */
+.dp-rules-box h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.dp-rule-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--dp-bg2);
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--dp-color3);
+}
+
+.dp-rule-item strong {
+  color: var(--dp-color2);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Toast 轻提示 */
+.dp-toast-wrap {
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 120;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.dp-toast {
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: rgba(12, 16, 20, 0.88);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  max-width: 310px;
+  text-align: center;
+}
