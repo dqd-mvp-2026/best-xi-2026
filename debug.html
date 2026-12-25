@@ -633,14 +633,41 @@ body[data-mode="prod"] .dp-dark-header {
   padding-bottom: 28px;
 }
 
+/* 年度最佳主帅独立投票栏（位于最佳阵容栏上方） */
+.dp-coach-card {
+  background: var(--dp-dark-bg7);
+  border-radius: 12px;
+  border: 0.5px solid var(--dp-dark-line2);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(12, 16, 20, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.dp-coach-card.is-filled {
+  border-color: rgba(48, 181, 68, 0.55);
+}
+
 .dp-pitch-card {
   background: var(--dp-dark-bg7);
   border-radius: 12px;
   border: 0.5px solid var(--dp-dark-line2);
   padding: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   color: #FFFFFF;
   box-shadow: 0 4px 14px rgba(12, 16, 20, 0.12);
+}
+
+.dp-pitch-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
 }
 
 .dp-pitch-topbar {
@@ -913,6 +940,7 @@ body[data-mode="prod"] .dp-dark-header {
   overflow: hidden;
 }
 
+.dp-coach-card.is-filled .dp-coach-ava,
 .dp-coach-bar.is-filled .dp-coach-ava {
   border: 1.5px solid #30B544;
   background: #1D2328;
@@ -1150,7 +1178,7 @@ body[data-mode="prod"] .dp-dark-header {
   z-index: 2;
   width: 78px;
   height: 78px;
-  margin-top: 14px;
+  margin-top: 8px;
   border-radius: 100px;
   padding: 2px;
   background: linear-gradient(145deg, rgba(255, 213, 141, 0.85), rgba(48, 181, 68, 0.75));
@@ -1530,6 +1558,20 @@ body[data-mode="prod"] .dp-dark-header {
   font-size: 11px;
 }
 
+/* 年度最佳主帅实时领跑栏（位于实时最佳阵容栏上方） */
+.dp-live-coach-card {
+  background: var(--dp-dark-bg7);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  color: #FFFFFF;
+  border: 0.5px solid var(--dp-dark-line2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 /* 实时球迷票选最佳 4-3-3 总览卡 */
 .dp-live-xi-card {
   background: var(--dp-dark-bg7);
@@ -1542,7 +1584,7 @@ body[data-mode="prod"] .dp-dark-header {
 
 .dp-live-xi-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
@@ -2660,8 +2702,7 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
         <div class="dp-hero-body">
           <h1 class="dp-hero-title"><span class="dp-hero-year">2026</span>足坛年度最佳阵容</h1>
           <div class="dp-hero-meta">
-            <span><i class="dp-live-dot"></i><b class="din-num" id="statParticipants">386,420</b> 人已排阵</span>
-            <span class="dp-formation-tag"><b class="din-num">4-3-3</b> · <span class="din-num">11</span>球员+<span class="din-num">1</span>主帅</span>
+            <span><i class="dp-live-dot"></i><b class="din-num" id="statParticipants">386,420</b> 人已参与</span>
             <button type="button" class="dp-user-bind-chip hidden" id="btnUserBindChip"></button>
           </div>
         </div>
@@ -2689,20 +2730,22 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
 
     <!-- ==================== 模块 1：排阵主场 ==================== -->
     <main class="dp-page" id="pageVote">
-      <!-- 4-3-3 沉浸绿茵战术舞台 (#1D2328 强制暗色外框 + 标准绿茵球场) -->
-      <section class="dp-pitch-card" aria-label="4-3-3 最佳阵容战术板">
+      <!-- 年度最佳主帅投票栏（位于最佳阵容栏上方） -->
+      <section class="dp-coach-card" id="coachSlotHost" aria-label="年度最佳主帅投票栏"></section>
+
+      <!-- 年度最佳阵容栏 (#1D2328 强制暗色外框 + 标准绿茵球场) -->
+      <section class="dp-pitch-card" aria-label="年度最佳阵容">
         <div class="dp-pitch-topbar">
           <div class="dp-pitch-title-left">
-            <span class="dp-formation-pill"><b class="din-num">4-3-3</b> 官方阵型</span>
-            <span class="dp-pitch-progress" id="pitchProgressText">已选 <b class="din-num">0/12</b></span>
+            <span class="dp-pitch-card-title">年度最佳阵容</span>
+            <span class="dp-pitch-progress" id="pitchProgressText">已选 <b class="din-num">0/11</b></span>
           </div>
           <div class="dp-pitch-actions">
-            <button type="button" class="dp-pitch-tool-btn" id="btnAutoHotFill">热榜参考</button>
-            <button type="button" class="dp-pitch-tool-btn subtle" id="btnClearLineup">清空</button>
+            <button type="button" class="dp-pitch-tool-btn subtle hidden" id="btnClearLineup">清空</button>
           </div>
         </div>
 
-        <!-- 绿茵球场 11 人 4-3-3 节点舞台 -->
+        <!-- 绿茵球场 11 人节点舞台 -->
         <div class="dp-pitch-field" id="pitchField">
           <!-- 球场标准白线 SVG -->
           <svg class="dp-pitch-lines-svg" viewBox="0 0 340 420" preserveAspectRatio="none" aria-hidden="true">
@@ -2721,31 +2764,19 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
             <path d="M 136 356 A 38 38 0 0 1 204 356" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>
           </svg>
 
-          <!-- 动态挂载 11 个 4-3-3 位置槽位 -->
+          <!-- 动态挂载 11 个位置槽位 -->
           <div class="dp-pitch-nodes" id="pitchNodesHost"></div>
         </div>
-
-        <!-- 场边年度最佳主帅席 (第 12 人) -->
-        <div class="dp-coach-bar" id="coachSlotHost"></div>
       </section>
-
-      <!-- 分位置提名候选池导航条 (规范 §4.1 类型2 扁平过滤 Chip) -->
-      <div class="dp-section-head">
-        <div class="dp-sec-title-wrap">
-          <h2 class="dp-sec-title">官方提名候选池</h2>
-          <span class="dp-api-live-pill" id="avatarApiStatus">懂球帝球员库头像已连通</span>
-        </div>
-        <span class="dp-sec-hint">点球场位置或点下方卡片选入阵</span>
-      </div>
 
       <div class="dp-filter-bar">
         <div class="dp-chip-row" id="positionFilters">
           <button type="button" class="dp-chip active" data-line="ALL">全部 <span class="din-num">40</span></button>
+          <button type="button" class="dp-chip" data-line="COACH">主帅 <span class="din-num" id="chipCountCOACH">0/1</span></button>
           <button type="button" class="dp-chip" data-line="FW">前锋 <span class="din-num" id="chipCountFW">0/3</span></button>
           <button type="button" class="dp-chip" data-line="MF">中场 <span class="din-num" id="chipCountMF">0/3</span></button>
           <button type="button" class="dp-chip" data-line="DF">后卫 <span class="din-num" id="chipCountDF">0/4</span></button>
           <button type="button" class="dp-chip" data-line="GK">门将 <span class="din-num" id="chipCountGK">0/1</span></button>
-          <button type="button" class="dp-chip" data-line="COACH">主帅 <span class="din-num" id="chipCountCOACH">0/1</span></button>
         </div>
       </div>
 
@@ -2753,44 +2784,41 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
       <div class="dp-candidate-grid" id="candidateGrid"></div>
     </main>
 
-    <!-- ==================== 模块 2：实时票榜（纯按球迷得票排名） ==================== -->
+    <!-- ==================== 模块 2：实时票榜 ==================== -->
     <main class="dp-page hidden" id="pageRank">
-      <!-- 顶部：跳转文章评论区实时飘屏 -->
-      <section class="dp-danmaku-box" aria-label="文章评论区实时飘屏">
+      <!-- 顶部：实时热评飘屏 -->
+      <section class="dp-danmaku-box" aria-label="实时热评">
         <div class="dp-dm-header">
           <div class="dp-dm-title-group">
-            <span class="dp-dm-title"><i class="dp-live-dot"></i>文章评论实时飘屏</span>
-            <span class="dp-dm-sync-tag" id="danmakuSyncBadge">同步主贴评论区</span>
+            <span class="dp-dm-title"><i class="dp-live-dot"></i>实时热评</span>
           </div>
           <div class="dp-dm-tools">
             <button type="button" class="dp-dm-btn" id="btnToggleDanmaku">暂停</button>
-            <button type="button" class="dp-dm-btn green" id="btnGoArticleComment">去评论上墙 ›</button>
+            <button type="button" class="dp-dm-btn green" id="btnGoArticleComment">去评论 ›</button>
           </div>
         </div>
         <div class="dp-dm-viewport" id="danmakuViewport"></div>
       </section>
 
-      <!-- 实时全民票选最佳 4-3-3 阵容总览卡 -->
-      <section class="dp-live-xi-card" aria-label="实时球迷票选最佳阵容">
+      <!-- 年度最佳主帅实时领跑栏（位于最佳阵容栏上方） -->
+      <section class="dp-live-coach-card" id="liveBestXiCoach" aria-label="年度最佳主帅实时领跑"></section>
+
+      <!-- 实时最佳阵容总览卡 -->
+      <section class="dp-live-xi-card" aria-label="实时最佳阵容">
         <div class="dp-live-xi-head">
-          <div>
-            <h2 class="dp-live-xi-title"><i class="dp-live-dot"></i>实时球迷票选最佳阵容</h2>
-            <p class="dp-live-xi-sub">纯按球迷得票实时生成 · <span class="din-num">4-3-3</span> + 最佳主帅</p>
-          </div>
-          <span class="dp-rule-mini-badge">纯球迷票排名</span>
+          <h2 class="dp-live-xi-title"><i class="dp-live-dot"></i>实时最佳阵容</h2>
         </div>
         <div class="dp-live-xi-pitch" id="liveBestXiPitch"></div>
-        <div class="dp-live-xi-coach" id="liveBestXiCoach"></div>
       </section>
 
       <!-- 五大分位置球迷票数榜切换 -->
       <div class="dp-segment-wrap">
         <div class="dp-segmented" id="leaderboardTabs" role="tablist">
+          <button type="button" class="dp-seg-item" data-tab="COACH">主帅榜</button>
           <button type="button" class="dp-seg-item active" data-tab="FW">前锋榜</button>
           <button type="button" class="dp-seg-item" data-tab="MF">中场榜</button>
           <button type="button" class="dp-seg-item" data-tab="DF">后卫榜</button>
           <button type="button" class="dp-seg-item" data-tab="GK">门将榜</button>
-          <button type="button" class="dp-seg-item" data-tab="COACH">主帅榜</button>
         </div>
       </div>
 
@@ -2801,7 +2829,6 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
       <div class="dp-standings-card">
         <div class="dp-standings-legend" id="rankCutoffNotice">
           <span><i class="dp-lg-dot fan"></i>前锋得票前 <b class="din-num">3</b> 名入选年度最佳阵容</span>
-          <span class="dp-legend-right">每账号限投 <b class="din-num">1</b> 次</span>
         </div>
         <div class="dp-standings-list" id="rankListContainer"></div>
       </div>
@@ -7405,7 +7432,8 @@ window.BEST_XI_DATA = {
 
   const PITCH_SLOTS = DATA.formation433.slots; // 11 slots
   const COACH_SLOT = DATA.formation433.coachSlot;
-  const ALL_SLOTS = [...PITCH_SLOTS, COACH_SLOT]; // 12 slots total
+  const ALL_SLOTS = [COACH_SLOT, ...PITCH_SLOTS]; // 12 slots total (Coach first at top)
+  const LINE_ORDER = ['COACH', 'FW', 'MF', 'DF', 'GK'];
   const SLOTS_BY_LINE = {
     FW: ['LW', 'ST', 'RW'],
     MF: ['LCM', 'CDM', 'RCM'],
@@ -7939,19 +7967,50 @@ window.BEST_XI_DATA = {
 
     const lineup = getActiveLineup();
     const locked = hasVoted() || state.stage === 'finale';
+    const pickedPlayers = PITCH_SLOTS.filter((s) => Boolean(lineup[s.slotId])).length;
     const pickedTotal = getPickedCount();
 
     if (progEl) {
       progEl.innerHTML = hasVoted()
-        ? `✓ 已锁定我的年度最佳阵 <b class="din-num">12/12</b>`
-        : `已选 <b class="din-num">${pickedTotal}/12</b>`;
+        ? `已提交 <b class="din-num">11/11</b>`
+        : `已选 <b class="din-num">${pickedPlayers}/11</b>`;
     }
 
-    const btnHot = document.getElementById('btnAutoHotFill');
     const btnClr = document.getElementById('btnClearLineup');
-    if (btnHot) btnHot.classList.toggle('hidden', locked);
-    if (btnClr) btnClr.classList.toggle('hidden', locked);
+    if (btnClr) btnClr.classList.toggle('hidden', locked || pickedTotal === 0);
 
+    // 1. 顶部：年度最佳主帅投票栏
+    const coachId = lineup.COACH;
+    const coach = coachId ? candidateMap[coachId] : null;
+    coachHost.className = `dp-coach-card${coach ? ' is-filled' : ''}`;
+    if (!coach) {
+      coachHost.innerHTML = `
+        <div class="dp-coach-left">
+          <div class="dp-coach-ava"><span class="dp-pnode-plus">+</span></div>
+          <div class="dp-coach-info">
+            <div class="dp-coach-role-tag">年度最佳主帅</div>
+            <div class="dp-coach-empty-txt">点击选择年度最佳主帅</div>
+          </div>
+        </div>
+        <span class="dp-coach-action-pill">+ 选主帅</span>
+      `;
+    } else {
+      const cAva = getCandidateAvatarSrc(coach);
+      coachHost.innerHTML = `
+        <div class="dp-coach-left">
+          <div class="dp-coach-ava">
+            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(coach.avatarUrl)}" alt="${escapeHtml(coach.name)}" onerror="window.__onDqdImgErr(this)" />
+          </div>
+          <div class="dp-coach-info">
+            <div class="dp-coach-role-tag">年度最佳主帅</div>
+            <div class="dp-coach-name">${escapeHtml(coach.name)}（${escapeHtml(coach.club)}）</div>
+          </div>
+        </div>
+        <span class="dp-coach-action-pill">${locked ? '✓ 已选' : '更换'}</span>
+      `;
+    }
+
+    // 2. 下方：年度最佳阵容绿茵场（空头像框下不展示任何位置小标注）
     host.innerHTML = PITCH_SLOTS.map((slot) => {
       const cid = lineup[slot.slotId];
       const player = cid ? candidateMap[cid] : null;
@@ -7965,13 +8024,11 @@ window.BEST_XI_DATA = {
             <div class="dp-pnode-circle">
               <span class="dp-pnode-plus">+</span>
             </div>
-            <span class="dp-pnode-label">${escapeHtml(slot.label)}</span>
           </div>
         `;
       }
 
       const avaSrc = getCandidateAvatarSrc(player);
-      const clubSrc = getCandidateClubLogoSrc(player);
       return `
         <div class="dp-pnode is-filled${hasVoted() ? ' is-voted' : ''}${isFocused ? ' is-focused' : ''}"
              style="left:${slot.x}%;top:${slot.y}%;"
@@ -7985,55 +8042,19 @@ window.BEST_XI_DATA = {
                    onerror="window.__onDqdImgErr(this)" />
             </div>
             ${
-              clubSrc
-                ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(player.clubLogoUrl)}" alt="" class="dp-pnode-club-badge" onerror="this.style.display='none'" />`
-                : ''
-            }
-            ${
               !locked
                 ? `<button type="button" class="dp-pnode-remove" data-remove-slot="${slot.slotId}" aria-label="移除">✕</button>`
                 : ''
             }
           </div>
-          <span class="dp-pnode-label">${player.number ? `<span class="din-num">${escapeHtml(player.number)}</span>·` : ''}${escapeHtml(player.name)}</span>
+          <span class="dp-pnode-label">${escapeHtml(player.name)}</span>
         </div>
       `;
     }).join('');
-
-    // 渲染第 12 席：年度最佳主帅
-    const coachId = lineup.COACH;
-    const coach = coachId ? candidateMap[coachId] : null;
-    coachHost.className = `dp-coach-bar${coach ? ' is-filled' : ''}`;
-    if (!coach) {
-      coachHost.innerHTML = `
-        <div class="dp-coach-left">
-          <div class="dp-coach-ava"><span class="dp-pnode-plus">+</span></div>
-          <div class="dp-coach-info">
-            <div class="dp-coach-role-tag">年度最佳主帅席 · 5选1</div>
-            <div class="dp-coach-empty-txt">点击选择执掌这套 4-3-3 的年度主教练</div>
-          </div>
-        </div>
-        <span class="dp-coach-action-pill">+ 选主帅</span>
-      `;
-    } else {
-      const cAva = getCandidateAvatarSrc(coach);
-      coachHost.innerHTML = `
-        <div class="dp-coach-left">
-          <div class="dp-coach-ava">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(coach.avatarUrl)}" alt="${escapeHtml(coach.name)}" onerror="window.__onDqdImgErr(this)" />
-          </div>
-          <div class="dp-coach-info">
-            <div class="dp-coach-role-tag">年度最佳主帅 · ${escapeHtml(coach.club)}</div>
-            <div class="dp-coach-name">${escapeHtml(coach.name)} · <span style="font-weight:400;font-size:11.5px;color:#929CAD;">${escapeHtml(coach.statHeadline)}</span></div>
-          </div>
-        </div>
-        <span class="dp-coach-action-pill">${locked ? '✓ 已锁定' : '更换'}</span>
-      `;
-    }
   }
 
   function renderFilterChipsAndDock() {
-    ['FW', 'MF', 'DF', 'GK', 'COACH'].forEach((lc) => {
+    LINE_ORDER.forEach((lc) => {
       const el = document.getElementById(`chipCount${lc}`);
       if (el) {
         el.textContent = `${getPickedCount(lc)}/${LINE_META[lc].limit}`;
@@ -8046,7 +8067,7 @@ window.BEST_XI_DATA = {
 
     const dockPills = document.getElementById('dockLinePills');
     if (dockPills) {
-      dockPills.innerHTML = ['FW', 'MF', 'DF', 'GK', 'COACH']
+      dockPills.innerHTML = LINE_ORDER
         .map((lc) => {
           const cnt = getPickedCount(lc);
           const lim = LINE_META[lc].limit;
@@ -8102,11 +8123,9 @@ window.BEST_XI_DATA = {
       .map((c) => {
         const slotInLineup = findCandidateSlot(c.id);
         const isPicked = Boolean(slotInLineup);
-        const slotDef = slotInLineup ? ALL_SLOTS.find((s) => s.slotId === slotInLineup) : null;
         const votes = state.votesById[c.id] || 0;
         const avaSrc = getCandidateAvatarSrc(c);
         const clubSrc = getCandidateClubLogoSrc(c);
-        const natSrc = getCandidateNationLogoSrc(c);
         const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}55` : 'rgba(48,181,68,0.28)';
 
         let btnClass = 'dp-vote-btn';
@@ -8119,7 +8138,7 @@ window.BEST_XI_DATA = {
           btnLabel = '已截止';
         } else if (isPicked) {
           btnClass = 'dp-vote-btn picked';
-          btnLabel = '✓ 已上阵';
+          btnLabel = '✓ 已选';
         }
 
         return `
@@ -8129,7 +8148,7 @@ window.BEST_XI_DATA = {
                 ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-pcard-club-ico" onerror="this.style.display='none'" />` : ''}
                 <span>${escapeHtml(c.club)}</span>
               </div>
-              <span class="dp-pcard-num-bg">${escapeHtml(c.number)}</span>
+              ${c.line !== 'COACH' && /^\d+$/.test(String(c.number || '')) ? `<span class="dp-pcard-num-bg">${escapeHtml(c.number)}</span>` : ''}
               <div class="dp-pcard-avatar-ring">
                 <div class="dp-pcard-avatar-inner">
                   <img src="${escapeHtml(avaSrc)}"
@@ -8139,26 +8158,14 @@ window.BEST_XI_DATA = {
                        loading="lazy"
                        onerror="window.__onDqdImgErr(this)" />
                 </div>
-                ${
-                  natSrc && c.line !== 'COACH'
-                    ? `<img src="${escapeHtml(natSrc)}" data-raw-src="${escapeHtml(c.nationLogoUrl)}" alt="" class="dp-pcard-nation-ico" onerror="this.style.display='none'" />`
-                    : ''
-                }
               </div>
-              ${
-                slotDef
-                  ? `<span class="dp-pcard-slot-badge">✓ ${escapeHtml(slotDef.label)}</span>`
-                  : ''
-              }
             </div>
 
             <div class="dp-pcard-body">
               <div class="dp-pcard-name-row">
                 <h3 class="dp-pcard-name">${escapeHtml(c.name)}</h3>
-                <span class="dp-pcard-role">${escapeHtml(c.roleLabel)}</span>
               </div>
               <p class="dp-pcard-stat">${escapeHtml(c.statHeadline)}</p>
-              <p class="dp-pcard-tag">${escapeHtml(c.tag)}</p>
               <button type="button" class="dp-honor-btn" data-open-detail="${c.id}">
                 <span>${c.line === 'COACH' ? '执教战绩及荣誉' : '全年数据及荣誉'}</span>
                 <span>›</span>
@@ -8248,14 +8255,14 @@ window.BEST_XI_DATA = {
         const cv = state.votesById[topCoach.id] || 0;
         const cAva = getCandidateAvatarSrc(topCoach);
         liveCoachEl.innerHTML = `
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:32px;height:32px;border-radius:100px;object-fit:cover;border:1.5px solid #FFD58D;" onerror="window.__onDqdImgErr(this)" />
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
+            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:36px;height:36px;border-radius:100px;object-fit:cover;border:1.5px solid #FFD58D;" onerror="window.__onDqdImgErr(this)" />
             <div style="min-width:0;">
-              <div style="font-size:10.5px;color:#FFD58D;font-weight:600;">领跑年度最佳主帅</div>
-              <div style="font-size:13px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
+              <div style="font-size:11px;color:#FFD58D;font-weight:600;">领跑年度最佳主帅</div>
+              <div style="font-size:13.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
             </div>
           </div>
-          <span class="din-num" style="color:#5CE070;font-weight:700;font-size:13px;flex-shrink:0;">${formatNumber(cv)} 票</span>
+          <span class="din-num" style="color:#5CE070;font-weight:700;font-size:13.5px;flex-shrink:0;">${formatNumber(cv)} 票</span>
         `;
       }
     }
@@ -8273,8 +8280,7 @@ window.BEST_XI_DATA = {
     const noticeEl = document.getElementById('rankCutoffNotice');
     if (noticeEl) {
       noticeEl.innerHTML = `
-        <span><i class="dp-lg-dot fan"></i>${LINE_META[tabLine].name}得票前 <b class="din-num">${cutoff}</b> 名直接入选年度最佳阵容</span>
-        <span class="dp-legend-right">只按球迷得票排名</span>
+        <span><i class="dp-lg-dot fan"></i>${LINE_META[tabLine].name}得票前 <b class="din-num">${cutoff}</b> 名入选${tabLine === 'COACH' ? '年度最佳主帅' : '年度最佳阵容'}</span>
       `;
     }
 
@@ -8380,7 +8386,7 @@ window.BEST_XI_DATA = {
     state.focusedSlotId = null;
     persistState();
     renderAll();
-    showToast(`已派上 ${c.name}（${slotDef.label}）`);
+    showToast(`已选入 ${c.name}`);
   }
 
   function handleCardPickClick(candidateId) {
@@ -8458,15 +8464,14 @@ window.BEST_XI_DATA = {
     const pool = getCandidatesByLineSorted(slotDef.line);
     const html = `
       <div class="dp-picker-head">
-        <div class="dp-picker-title">选择${escapeHtml(slotDef.label)} · ${LINE_META[slotDef.line].name}候选（${pool.length}人）</div>
-        <div class="dp-picker-sub">点击「上阵」直接落位球场，头像实时取自懂球帝球员库</div>
+        <div class="dp-picker-title">选择${LINE_META[slotDef.line].name}</div>
       </div>
       <div class="dp-picker-list">
         ${pool
           .map((c) => {
             const occupiedSlot = findCandidateSlot(c.id, state.draftLineup);
             const isHere = occupiedSlot === slotId;
-            const otherDef = occupiedSlot && !isHere ? ALL_SLOTS.find((s) => s.slotId === occupiedSlot) : null;
+            const otherPicked = Boolean(occupiedSlot && !isHere);
             const ava = getCandidateAvatarSrc(c);
             const votes = state.votesById[c.id] || 0;
             return `
@@ -8477,13 +8482,13 @@ window.BEST_XI_DATA = {
                 <div class="dp-picker-info" data-open-detail="${c.id}">
                   <div class="dp-picker-name-line">
                     <span class="dp-picker-name">${escapeHtml(c.name)}</span>
-                    <span class="dp-picker-club">${escapeHtml(c.club)} · ${escapeHtml(c.roleLabel)}</span>
+                    <span class="dp-picker-club">${escapeHtml(c.club)}</span>
                   </div>
                   <div class="dp-picker-stat">${escapeHtml(c.statHeadline)}</div>
-                  <div class="dp-picker-votes"><span class="din-num">${formatNumber(votes)}</span> 票${otherDef ? ` · 当前在${otherDef.label}` : ''}</div>
+                  <div class="dp-picker-votes"><span class="din-num">${formatNumber(votes)}</span> 票</div>
                 </div>
                 <button type="button" class="dp-picker-btn${isHere ? ' current' : ''}" data-assign-slot="${slotId}" data-assign-cid="${c.id}">
-                  ${isHere ? '✓ 当前' : otherDef ? '调换至此' : '上阵'}
+                  ${isHere ? '✓ 当前' : otherPicked ? '调换至此' : '选择'}
                 </button>
               </div>
             `;
@@ -8497,13 +8502,11 @@ window.BEST_XI_DATA = {
   function openSwapTargetModal(newCandidate, lineSlots) {
     const html = `
       <div class="dp-picker-head">
-        <div class="dp-picker-title">${LINE_META[newCandidate.line].name}已满 ${lineSlots.length} 人 · 请选择要替换的位置</div>
-        <div class="dp-picker-sub">将 <b>${escapeHtml(newCandidate.name)}</b> 替换到以下任一位置：</div>
+        <div class="dp-picker-title">${LINE_META[newCandidate.line].name}已选满 ${lineSlots.length} 人 · 请选择要替换的球员</div>
       </div>
       <div class="dp-picker-list">
         ${lineSlots
           .map((sid) => {
-            const sDef = ALL_SLOTS.find((s) => s.slotId === sid);
             const oldP = candidateMap[state.draftLineup[sid]];
             const ava = oldP ? getCandidateAvatarSrc(oldP) : '';
             return `
@@ -8513,7 +8516,7 @@ window.BEST_XI_DATA = {
                 </div>
                 <div class="dp-picker-info">
                   <div class="dp-picker-name-line">
-                    <span class="dp-picker-name">${escapeHtml(sDef.label)}：${oldP ? escapeHtml(oldP.name) : '空'}</span>
+                    <span class="dp-picker-name">${oldP ? escapeHtml(oldP.name) : '空位'}</span>
                   </div>
                   <div class="dp-picker-stat">${oldP ? escapeHtml(oldP.club + ' · ' + oldP.statHeadline) : ''}</div>
                 </div>
@@ -8751,7 +8754,7 @@ window.BEST_XI_DATA = {
 
       bodySection = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dp-color4);margin-bottom:8px;">
-          <span style="color:var(--dp-color1);font-weight:600;">● ${tab === 'club' ? escapeHtml(c.club) + '（俱乐部赛事独立统计）' : escapeHtml(c.nation) + '（国家队赛事独立统计）'}</span>
+          <span style="color:var(--dp-color1);font-weight:600;">● ${tab === 'club' ? escapeHtml(c.club) : escapeHtml(c.nation)}</span>
           <span class="din-num">2026.01 - 12</span>
         </div>
         <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj)}</div>
@@ -8773,8 +8776,8 @@ window.BEST_XI_DATA = {
       <div class="dp-honors-modal-head">
         <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
         <div>
-          <div class="dp-hm-title">${escapeHtml(c.name)} <span class="din-num" style="font-size:13px;color:var(--dp-color4);">#${escapeHtml(c.number)}</span></div>
-          <div class="dp-hm-sub">${escapeHtml(c.roleLabel)} · ${escapeHtml(c.club)} / ${escapeHtml(c.nation)}（全年 ${c.stats.apps} 场）</div>
+          <div class="dp-hm-title">${escapeHtml(c.name)}</div>
+          <div class="dp-hm-sub">${escapeHtml(c.club)} / ${escapeHtml(c.nation)}（全年 ${c.stats.apps} 场）</div>
         </div>
       </div>
       <div class="dp-hm-tabs">
@@ -9072,14 +9075,52 @@ window.BEST_XI_DATA = {
     ctx.font = '500 19px "PingFang SC", sans-serif';
     const nick = state.dqdUser.username ? `@${state.dqdUser.username} · ` : '';
     const subTxt = isPersonal
-      ? `${nick}第 ${formatNumber(state.myReviewerNo || state.participantCount)} 位懂球帝最佳阵评选官（4-3-3）`
-      : `实时球迷票选领跑 4-3-3 最佳阵 · 已有 ${formatNumber(state.participantCount)} 人参与`;
+      ? `${nick}第 ${formatNumber(state.myReviewerNo || state.participantCount)} 位懂球帝最佳阵评选官`
+      : `实时球迷票选年度最佳阵容 · 已有 ${formatNumber(state.participantCount)} 人参与`;
     ctx.fillText(subTxt, W / 2, 178, W - 88);
 
-    // 3. 4-3-3 绿茵球场主舞台
     const px = 48;
-    const py = 202;
     const pw = W - 96; // 624
+
+    // 3. 年度最佳主帅栏（位于最佳阵容栏上方）
+    const coach = slotPlayerMap.COACH;
+    const cyBar = 200;
+    ctx.fillStyle = '#262E35';
+    roundRect(ctx, px, cyBar, pw, 78, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(48, 181, 68, 0.5)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, px, cyBar, pw, 78, 12);
+    ctx.stroke();
+
+    if (coach) {
+      const cImg = loadedAvatars.COACH;
+      const cr = 26;
+      const ccx = px + 44;
+      const ccy = cyBar + 39;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
+      ctx.clip();
+      if (cImg) ctx.drawImage(cImg, ccx - cr, ccy - cr, cr * 2, cr * 2);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
+      ctx.strokeStyle = '#FFD58D';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFD58D';
+      ctx.font = '600 16px "PingFang SC", sans-serif';
+      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 84, cyBar + 31);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 22px "PingFang SC", sans-serif';
+      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 84, cyBar + 60, pw - 104);
+    }
+
+    // 4. 最佳阵容绿茵球场主舞台
+    const py = 294;
     const ph = 656;
 
     ctx.save();
@@ -9139,7 +9180,7 @@ window.BEST_XI_DATA = {
       ctx.stroke();
 
       // 姓名铭牌
-      const label = p.number ? `${p.number}·${p.name}` : p.name;
+      const label = p.name;
       ctx.font = '600 17px "PingFang SC", sans-serif';
       const tw = Math.min(138, ctx.measureText(label).width + 20);
       ctx.fillStyle = 'rgba(12, 16, 20, 0.88)';
@@ -9149,43 +9190,6 @@ window.BEST_XI_DATA = {
       ctx.textAlign = 'center';
       ctx.fillText(label, cx, cy + r + 23, tw - 10);
     });
-
-    // 4. 年度最佳主帅席条
-    const coach = slotPlayerMap.COACH;
-    const cyBar = 874;
-    ctx.fillStyle = '#262E35';
-    roundRect(ctx, px, cyBar, pw, 78, 12);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(48, 181, 68, 0.5)';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, px, cyBar, pw, 78, 12);
-    ctx.stroke();
-
-    if (coach) {
-      const cImg = loadedAvatars.COACH;
-      const cr = 26;
-      const ccx = px + 44;
-      const ccy = cyBar + 39;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
-      ctx.clip();
-      if (cImg) ctx.drawImage(cImg, ccx - cr, ccy - cr, cr * 2, cr * 2);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
-      ctx.strokeStyle = '#FFD58D';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFD58D';
-      ctx.font = '600 16px "PingFang SC", sans-serif';
-      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 84, cyBar + 31);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 22px "PingFang SC", sans-serif';
-      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 84, cyBar + 60, pw - 104);
-    }
 
     // 5. 底部扫码引导卡
     const fy = 968;
