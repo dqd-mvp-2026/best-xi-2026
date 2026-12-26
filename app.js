@@ -557,22 +557,21 @@
 
     const lineup = getActiveLineup();
     const locked = hasVoted() || state.stage === 'finale';
-    const pickedPlayers = PITCH_SLOTS.filter((s) => Boolean(lineup[s.slotId])).length;
     const pickedTotal = getPickedCount();
 
     if (progEl) {
       progEl.innerHTML = hasVoted()
-        ? `已提交 <b class="din-num">11/11</b>`
-        : `已选 <b class="din-num">${pickedPlayers}/11</b>`;
+        ? `已提交 <b class="din-num">12/12</b>`
+        : `已选 <b class="din-num">${pickedTotal}/12</b>`;
     }
 
     const btnClr = document.getElementById('btnClearLineup');
     if (btnClr) btnClr.classList.toggle('hidden', locked || pickedTotal === 0);
 
-    // 1. 顶部：年度最佳主帅投票栏
+    // 1. 模块内顶部：年度最佳主帅席栏
     const coachId = lineup.COACH;
     const coach = coachId ? candidateMap[coachId] : null;
-    coachHost.className = `dp-coach-card${coach ? ' is-filled' : ''}`;
+    coachHost.className = `dp-coach-bar${coach ? ' is-filled' : ''}`;
     if (!coach) {
       coachHost.innerHTML = `
         <div class="dp-coach-left">
@@ -716,7 +715,8 @@
         const votes = state.votesById[c.id] || 0;
         const avaSrc = getCandidateAvatarSrc(c);
         const clubSrc = getCandidateClubLogoSrc(c);
-        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}55` : 'rgba(48,181,68,0.28)';
+        const natSrc = getCandidateNationLogoSrc(c);
+        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}50` : 'rgba(48,181,68,0.25)';
 
         let btnClass = 'dp-vote-btn';
         let btnLabel = '+ 选TA';
@@ -734,11 +734,16 @@
         return `
           <article class="dp-player-card${isPicked ? ' is-picked' : ''}" data-cid="${c.id}">
             <div class="dp-pcard-stage" style="--club-aura:${aura};" data-open-detail="${c.id}">
-              <div class="dp-pcard-club-pill">
-                ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-pcard-club-ico" onerror="this.style.display='none'" />` : ''}
-                <span>${escapeHtml(c.club)}</span>
-              </div>
-              ${c.line !== 'COACH' && /^\d+$/.test(String(c.number || '')) ? `<span class="dp-pcard-num-bg">${escapeHtml(c.number)}</span>` : ''}
+              ${
+                natSrc
+                  ? `<img src="${escapeHtml(natSrc)}" data-raw-src="${escapeHtml(c.nationLogoUrl)}" alt="" class="dp-pcard-flag-tl" loading="lazy" onerror="this.style.display='none'" />`
+                  : ''
+              }
+              ${
+                clubSrc
+                  ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-pcard-crest-bg" loading="lazy" onerror="this.style.display='none'" />`
+                  : ''
+              }
               <div class="dp-pcard-avatar-ring">
                 <div class="dp-pcard-avatar-inner">
                   <img src="${escapeHtml(avaSrc)}"
@@ -814,11 +819,10 @@
     if (livePitch) {
       const svgBg = `
         <svg class="dp-pitch-lines-svg" viewBox="0 0 340 336" preserveAspectRatio="none" aria-hidden="true">
-          <rect x="8" y="8" width="324" height="320" rx="6" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>
-          <line x1="8" y1="168" x2="332" y2="168" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-          <circle cx="170" cy="168" r="34" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-          <rect x="96" y="8" width="148" height="42" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-          <rect x="96" y="286" width="148" height="42" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <line x1="0" y1="168" x2="340" y2="168" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+          <circle cx="170" cy="168" r="34" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+          <rect x="96" y="0" width="148" height="44" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+          <rect x="96" y="292" width="148" height="44" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
         </svg>
       `;
       const nodesHtml = PITCH_SLOTS.map((slot) => {
@@ -845,14 +849,14 @@
         const cv = state.votesById[topCoach.id] || 0;
         const cAva = getCandidateAvatarSrc(topCoach);
         liveCoachEl.innerHTML = `
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:36px;height:36px;border-radius:100px;object-fit:cover;border:1.5px solid #FFD58D;" onerror="window.__onDqdImgErr(this)" />
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
+            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:34px;height:34px;border-radius:100px;object-fit:cover;box-shadow:0 0 0 1.5px #FFD58D;" onerror="window.__onDqdImgErr(this)" />
             <div style="min-width:0;">
-              <div style="font-size:11px;color:#FFD58D;font-weight:600;">领跑年度最佳主帅</div>
-              <div style="font-size:13.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
+              <div style="font-size:10.5px;color:#FFD58D;font-weight:600;">领跑年度最佳主帅</div>
+              <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
             </div>
           </div>
-          <span class="din-num" style="color:#5CE070;font-weight:700;font-size:13.5px;flex-shrink:0;">${formatNumber(cv)} 票</span>
+          <span class="din-num" style="color:#5CE070;font-weight:700;font-size:13px;flex-shrink:0;">${formatNumber(cv)} 票</span>
         `;
       }
     }
@@ -1120,54 +1124,111 @@
     openModal(html);
   }
 
-  /* ==================== 全年数据及荣誉三栏弹窗 (年度MVP同款俱乐部/国家队独立拆分) ==================== */
-  function buildRadarSvg(candidate, scopeData) {
+  /* ==================== 全年数据及荣誉三栏弹窗 (俱乐部与国家队各自独立量纲多维图) ==================== */
+  const RADAR_SCOPE_BENCHMARKS = (function computeScopeBenchmarks() {
+    const out = { club: {}, nt: {} };
+    ['FW', 'MF', 'DF', 'GK'].forEach((line) => {
+      const lineItems = DATA.candidates.filter((c) => c.line === line && c.annualSplit);
+      ['club', 'nt'].forEach((scope) => {
+        const statsList = lineItems.map((c) => c.annualSplit[scope]).filter(Boolean);
+        const rangeOf = (getter) => {
+          const vals = statsList.map(getter).map((v) => Number(v || 0));
+          return {
+            min: vals.length ? Math.min(...vals) : 0,
+            max: vals.length ? Math.max(...vals) : 1
+          };
+        };
+        out[scope][line] = {
+          apps: rangeOf((s) => s.apps),
+          goals: rangeOf((s) => s.goals),
+          assists: rangeOf((s) => s.assists),
+          ga: rangeOf((s) => Number(s.goals || 0) + Number(s.assists || 0)),
+          keyPasses: rangeOf((s) => s.keyPasses),
+          xg: rangeOf((s) => s.xg),
+          dribblesWon: rangeOf((s) => s.dribblesWon),
+          passAccuracy: rangeOf((s) => s.passAccuracy),
+          ballRecovery: rangeOf((s) => s.ballRecovery),
+          tackles: rangeOf((s) => s.tackles),
+          clearances: rangeOf((s) => s.clearances),
+          cleanSheets: rangeOf((s) => s.cleanSheets),
+          saves: rangeOf((s) => s.saves),
+          boxSaves: rangeOf((s) => s.boxSaves),
+          rating: rangeOf((s) => s.rating)
+        };
+      });
+    });
+    return out;
+  })();
+
+  function normalizeScopeAxis(val, rangeObj, isRate) {
+    const v = Number(val || 0);
+    if (!rangeObj || rangeObj.max <= 0) return 0.2;
+    if (isRate) {
+      if (v <= 0) return 0.18;
+      const span = Math.max(0.01, rangeObj.max - rangeObj.min);
+      const low = rangeObj.min - span * 0.35;
+      const high = rangeObj.max + span * 0.12;
+      const ratio = (v - low) / Math.max(0.01, high - low);
+      return Math.min(0.97, Math.max(0.32, ratio));
+    }
+    if (v <= 0) return 0.16;
+    const ratio = v / rangeObj.max;
+    return Math.min(0.97, Math.max(0.24, 0.20 + 0.77 * ratio));
+  }
+
+  function buildRadarSvg(candidate, scopeData, scopeKey = 'club') {
+    const bm = (RADAR_SCOPE_BENCHMARKS[scopeKey] && RADAR_SCOPE_BENCHMARKS[scopeKey][candidate.line]) || {};
     let axes = [];
     if (candidate.line === 'FW') {
       axes = [
-        { label: '出场', val: scopeData.apps, max: 52 },
-        { label: '进球', val: scopeData.goals, max: 42 },
-        { label: '助攻', val: scopeData.assists, max: 24 },
-        { label: '关键传球', val: scopeData.keyPasses, max: 140 },
-        { label: '预期进球', val: scopeData.xg, max: 28 },
-        { label: '成功过人', val: scopeData.dribblesWon, max: 180 }
+        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { label: '进球', display: scopeData.goals, norm: normalizeScopeAxis(scopeData.goals, bm.goals, false) },
+        { label: '助攻', display: scopeData.assists, norm: normalizeScopeAxis(scopeData.assists, bm.assists, false) },
+        { label: '关键传球', display: scopeData.keyPasses, norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
+        { label: '预期进球', display: scopeData.xg, norm: normalizeScopeAxis(scopeData.xg, bm.xg, false) },
+        { label: '成功过人', display: scopeData.dribblesWon, norm: normalizeScopeAxis(scopeData.dribblesWon, bm.dribblesWon, false) }
       ];
     } else if (candidate.line === 'MF') {
+      const ga = Number(scopeData.goals || 0) + Number(scopeData.assists || 0);
       axes = [
-        { label: '出场', val: scopeData.apps, max: 52 },
-        { label: '传球率%', val: scopeData.passAccuracy, max: 96 },
-        { label: '夺回球权', val: scopeData.ballRecovery, max: 260 },
-        { label: '关键传球', val: scopeData.keyPasses, max: 120 },
-        { label: '抢断', val: scopeData.tackles, max: 95 },
-        { label: '进球+助', val: scopeData.goals + scopeData.assists, max: 35 }
+        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { label: '传球成功率', display: `${scopeData.passAccuracy}%`, norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true) },
+        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { label: '关键传球', display: scopeData.keyPasses, norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
+        { label: '抢断', display: scopeData.tackles, norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
+        { label: '进球+助攻', display: ga, norm: normalizeScopeAxis(ga, bm.ga, false) }
       ];
     } else if (candidate.line === 'DF') {
       axes = [
-        { label: '出场', val: scopeData.apps, max: 54 },
-        { label: '零封', val: scopeData.cleanSheets, max: 24 },
-        { label: '夺回球权', val: scopeData.ballRecovery, max: 260 },
-        { label: '抢断', val: scopeData.tackles, max: 110 },
-        { label: '解围', val: scopeData.clearances, max: 180 },
-        { label: '传球率%', val: scopeData.passAccuracy, max: 95 }
+        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { label: '零封', display: scopeData.cleanSheets, norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false) },
+        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { label: '抢断', display: scopeData.tackles, norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
+        { label: '解围', display: scopeData.clearances, norm: normalizeScopeAxis(scopeData.clearances, bm.clearances, false) },
+        { label: '传球成功率', display: `${scopeData.passAccuracy}%`, norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true) }
       ];
     } else {
       axes = [
-        { label: '出场', val: scopeData.apps, max: 52 },
-        { label: '零封', val: scopeData.cleanSheets, max: 24 },
-        { label: '总扑救', val: scopeData.saves, max: 150 },
-        { label: '禁区扑救', val: scopeData.boxSaves, max: 100 },
-        { label: '夺回球权', val: scopeData.ballRecovery, max: 420 },
-        { label: '官方均分', val: scopeData.rating, max: 8.0 }
+        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { label: '零封', display: scopeData.cleanSheets, norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false) },
+        { label: '总扑救', display: scopeData.saves, norm: normalizeScopeAxis(scopeData.saves, bm.saves, false) },
+        { label: '禁区扑救', display: scopeData.boxSaves, norm: normalizeScopeAxis(scopeData.boxSaves, bm.boxSaves, false) },
+        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { label: '官方均分', display: scopeData.rating, norm: normalizeScopeAxis(scopeData.rating, bm.rating, true) }
       ];
     }
 
-    const cx = 145;
+    const isNt = scopeKey === 'nt';
+    const strokeCol = isNt ? '#1D9FF9' : '#30B544';
+    const fillCol = isNt ? 'rgba(29, 159, 249, 0.20)' : 'rgba(48, 181, 68, 0.20)';
+
+    const cx = 156;
     const cy = 108;
-    const R = 68;
+    const R = 66;
     const N = axes.length;
     const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / N;
 
-    const rings = [0.33, 0.66, 1.0]
+    const rings = [0.5, 1.0]
       .map((ratio) => {
         const pts = axes
           .map((_, i) => {
@@ -1188,29 +1249,28 @@
 
     const dataPts = axes
       .map((ax, i) => {
-        const norm = ax.max > 0 ? Math.min(1, Math.max(0.16, Number(ax.val || 0) / ax.max)) : 0.16;
         const a = angleAt(i);
-        return `${(cx + R * norm * Math.cos(a)).toFixed(1)},${(cy + R * norm * Math.sin(a)).toFixed(1)}`;
+        return `${(cx + R * ax.norm * Math.cos(a)).toFixed(1)},${(cy + R * ax.norm * Math.sin(a)).toFixed(1)}`;
       })
       .join(' ');
 
     const labels = axes
       .map((ax, i) => {
         const a = angleAt(i);
-        const lx = cx + (R + 28) * Math.cos(a);
+        const lx = cx + (R + 34) * Math.cos(a);
         const ly = cy + (R + 22) * Math.sin(a);
         return `
           <text x="${lx.toFixed(1)}" y="${(ly - 4).toFixed(1)}" text-anchor="middle" fill="var(--dp-color3)" font-size="10.5" font-weight="500">${ax.label}</text>
-          <text x="${lx.toFixed(1)}" y="${(ly + 9).toFixed(1)}" text-anchor="middle" fill="#30B544" font-family="D-DIN Exp, sans-serif" font-size="11" font-weight="700">${ax.val}</text>
+          <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" fill="${strokeCol}" font-family="D-DIN Exp, sans-serif" font-size="11" font-weight="700">${ax.display}</text>
         `;
       })
       .join('');
 
     return `
-      <svg class="dp-hm-radar-svg" viewBox="0 0 290 216" aria-label="2026能力多维图">
+      <svg class="dp-hm-radar-svg" viewBox="0 0 312 216" aria-label="${isNt ? '2026国家队独立多维图' : '2026俱乐部独立多维图'}">
         ${rings}
         ${spokes}
-        <polygon points="${dataPts}" fill="rgba(48, 181, 68, 0.22)" stroke="#30B544" stroke-width="2"/>
+        <polygon points="${dataPts}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2"/>
         ${labels}
       </svg>
     `;
@@ -1219,7 +1279,7 @@
   function openCandidateDetailModal(candidateId, activeTab = 'club') {
     const c = candidateMap[candidateId];
     if (!c) return;
-    const ava = getProxiedDqdImage(c.avatarUrl);
+    const ava = getCandidateAvatarSrc(c);
 
     if (c.line === 'COACH') {
       const cr = c.stats;
@@ -1329,7 +1389,7 @@
           ['进球 / 助攻', `${scopeObj.goals} / ${scopeObj.assists}`],
           ['夺回球权', scopeObj.ballRecovery],
           ['抢断 / 拦截', `${scopeObj.tackles} / ${scopeObj.interceptions}`],
-          ['解围 / 传球率', `${scopeObj.clearances} / ${scopeObj.passAccuracy}%`]
+          ['解围 / 传球成功率', `${scopeObj.clearances} / ${scopeObj.passAccuracy}%`]
         ];
       } else {
         cells = [
@@ -1342,12 +1402,13 @@
         ];
       }
 
+      const scopeAccent = tab === 'nt' ? 'var(--dp-blue)' : 'var(--dp-color1)';
       bodySection = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dp-color4);margin-bottom:8px;">
-          <span style="color:var(--dp-color1);font-weight:600;">● ${tab === 'club' ? escapeHtml(c.club) : escapeHtml(c.nation)}</span>
+          <span style="color:${scopeAccent};font-weight:600;">● ${tab === 'club' ? escapeHtml(c.club) : escapeHtml(c.nation)}</span>
           <span class="din-num">2026.01 - 12</span>
         </div>
-        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj)}</div>
+        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, tab === 'nt' ? 'nt' : 'club')}</div>
         <div class="dp-hm-stat-grid">
           ${cells
             .map(
@@ -1624,11 +1685,6 @@
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, 380);
 
-    ctx.strokeStyle = '#2B353D';
-    ctx.lineWidth = 2;
-    roundRect(ctx, 24, 24, W - 48, H - 48, 16);
-    ctx.stroke();
-
     // 2. 顶部懂球帝官方横版联合标识
     const logoH = 36;
     const logoW = Math.round(logoH * (423 / 108));
@@ -1672,16 +1728,16 @@
     const px = 48;
     const pw = W - 96; // 624
 
-    // 3. 年度最佳主帅栏（位于最佳阵容栏上方）
-    const coach = slotPlayerMap.COACH;
-    const cyBar = 200;
-    ctx.fillStyle = '#262E35';
-    roundRect(ctx, px, cyBar, pw, 78, 12);
+    // 3. 主帅与最佳阵容统一模块背景（无碎线外框）
+    ctx.fillStyle = '#20272D';
+    roundRect(ctx, 32, 194, W - 64, 766, 16);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(48, 181, 68, 0.5)';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, px, cyBar, pw, 78, 12);
-    ctx.stroke();
+
+    const coach = slotPlayerMap.COACH;
+    const cyBar = 210;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    roundRect(ctx, px, cyBar, pw, 74, 10);
+    ctx.fill();
 
     if (coach) {
       const cImg = loadedAvatars.COACH;
@@ -1710,30 +1766,28 @@
     }
 
     // 4. 最佳阵容绿茵球场主舞台
-    const py = 294;
-    const ph = 656;
+    const py = 296;
+    const ph = 648;
 
     ctx.save();
-    roundRect(ctx, px, py, pw, ph, 14);
+    roundRect(ctx, px, py, pw, ph, 12);
     ctx.clip();
     for (let i = 0; i < 10; i++) {
       ctx.fillStyle = i % 2 === 0 ? '#1B4328' : '#173A22';
       ctx.fillRect(px, py + i * (ph / 10), pw, ph / 10 + 1);
     }
-    // 球场白线
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    // 球场简洁白线（无冗余外框线）
+    ctx.strokeStyle = 'rgba(255,255,255,0.13)';
     ctx.lineWidth = 2;
-    roundRect(ctx, px + 18, py + 18, pw - 36, ph - 36, 8);
+    ctx.beginPath();
+    ctx.moveTo(px, py + ph / 2);
+    ctx.lineTo(px + pw, py + ph / 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(px + 18, py + ph / 2);
-    ctx.lineTo(px + pw - 18, py + ph / 2);
+    ctx.arc(px + pw / 2, py + ph / 2, 62, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(px + pw / 2, py + ph / 2, 64, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeRect(px + pw / 2 - 140, py + 18, 280, 82);
-    ctx.strokeRect(px + pw / 2 - 140, py + ph - 100, 280, 82);
+    ctx.strokeRect(px + pw / 2 - 136, py, 272, 82);
+    ctx.strokeRect(px + pw / 2 - 136, py + ph - 82, 272, 82);
     ctx.restore();
 
     // 绘制 11 名球员真实懂球帝头像节点
