@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'dqd_best_xi_2026_v1';
+  const STORAGE_KEY = 'dqd_best_xi_2026_v2';
   const CLIENT_ID_KEY = 'dqd_best_xi_2026_cid';
   const DATA = window.BEST_XI_DATA;
   const DEPLOY_CFG = window.BEST_XI_DEPLOY_CONFIG || {};
@@ -180,6 +180,18 @@
     typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const rawHash = (location.hash || '').replace('#', '');
 
+  function sanitizeLineupObj(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object') return null;
+    const clean = emptyLineupMap();
+    ALL_SLOTS.forEach((s) => {
+      const cid = rawObj[s.slotId];
+      if (cid && candidateMap[cid] && candidateMap[cid].line === s.line) {
+        clean[s.slotId] = cid;
+      }
+    });
+    return clean;
+  }
+
   const state = {
     theme: IS_PROD_VIEW ? (systemPrefersDark ? 'dark' : 'light') : saved.theme === 'dark' ? 'dark' : 'light',
     activePage: rawHash === 'rank' ? 'rank' : 'vote',
@@ -190,8 +202,8 @@
     lineFilter: 'ALL',        // 'ALL' | 'FW' | 'MF' | 'DF' | 'GK' | 'COACH'
     leaderboardTab: 'FW',     // 'FW' | 'MF' | 'DF' | 'GK' | 'COACH'
     focusedSlotId: null,
-    draftLineup: Object.assign(emptyLineupMap(), saved.draftLineup || {}),
-    votedLineup: saved.votedLineup || null,
+    draftLineup: sanitizeLineupObj(saved.draftLineup) || emptyLineupMap(),
+    votedLineup: saved.votedLineup && Object.values(sanitizeLineupObj(saved.votedLineup) || {}).every(Boolean) ? sanitizeLineupObj(saved.votedLineup) : null,
     myReviewerNo: saved.myReviewerNo || null,
     votesById: Object.assign({}, defaultVotes, saved.votesById || {}),
     participantCount:
