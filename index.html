@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#1D2328" />
+  <meta name="theme-color" content="#0B0D12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>2026足坛年度最佳阵容评选 · 懂球帝</title>
@@ -12,15 +12,13 @@
   <link rel="preconnect" href="https://hhbhszxclkmdzsgbjkma.supabase.co" crossorigin />
   <style>
 /**
- * 2026足坛年度最佳阵容评选 H5 · 懂球帝官方设计标准样式表
- * 严格遵循：《懂球帝 iOS · UI 设计规范 v2.0》 & 《懂球帝 AI 视觉设计指导规范 v1.0》
+ * 2026足坛年度最佳阵容评选 H5 · 懂球帝黑金盛典设计标准样式表（对齐 2026年度MVP 视觉与页面布局体系）
  *
- * 核心铁律：
- * 1. 品牌主绿唯一 UI Token：#30B544 (dp_color1 / dp_backgroundColor3)，严禁旧版 #5FCE45，严禁绿红同组并排
- * 2. 日/夜双模成对语义 Token (html[data-theme="light"] / html[data-theme="dark"]) + 赛事头部/球场舞台/飘屏强制暗色 #1D2328
- * 3. 圆角仅限 5 档：4px / 6px / 8px / 12px / 100px
- * 4. 间距锚点：页面边距 12px、弹窗内边距 20px、主胶囊按钮高 40px 圆角 100px、类型2扁平过滤 Chip 高 26px 圆角 6px
- * 5. 字体体系：中文 PingFang SC (400/500/600) + 标题重黑 Source Han Sans SC + 全场数字/阵型/票数 D-DIN Exp (tabular-nums)
+ * 核心设计规范：
+ * 1. 黑金盛典全局色板：主金色 #E7AD52 (--dp-color1) + 深邃黑金丝缎滚动底纹，按钮/选中态/多维图/海报全局统一
+ * 2. 建筑感直角几何体系：所有卡片、按钮、页签、筛选块、弹窗与球场模块统一使用直角 (border-radius: 0)，仅球员/主帅头像与状态圆点保留圆形 (border-radius: 50%)
+ * 3. 零碎线降噪：纯靠曜石色块透明度与暗金微光形成层级，主帅选项与最佳阵型整合于同一模块
+ * 4. 字体体系：中文 PingFang SC / Source Han Sans SC + 全场数字/票数/统计 D-DIN Exp (tabular-nums)
  */
 
 @font-face {
@@ -39,92 +37,63 @@
   font-display: swap;
 }
 
-/* ==================== 1. 官方成对语义色板 Token ==================== */
+/* ==================== 1. 年度MVP同款黑金盛典全局色板 Token ==================== */
 :root,
-html[data-theme="light"] {
-  --dp-color1: #30B544;
-  --dp-bg3: #30B544;
-  --dp-bg14: rgba(48, 181, 68, 0.10);
-  --dp-chip-sel-bg: rgba(48, 181, 68, 0.15);
-  --dp-line4: rgba(48, 181, 68, 0.30);
-
-  --dp-bg1: #FFFFFF;
-  --dp-bg2: #F2F2F6;
-  --dp-bg4: #E4E7EB;
-  --dp-outer-canvas: #E5E6EC;
-
-  --dp-color2: #0C1014;
-  --dp-color3: #606369;
-  --dp-color4: #686F78;
-  --dp-color5: #A4ACB2;
-  --dp-color7: #FFFFFF;
-
-  --dp-line1: #EFEFF4;
-  --dp-line3: #E4E7EB;
-
-  --dp-blue: #1D9FF9;
-  --dp-orange: #FF7F17;
-  --dp-amber: #A85400;
-  --dp-gold-solid: #E2B27A;
-  --dp-gold-bg: #FFEAC6;
-  --dp-badge-red: #FA5151;
-  --dp-alert-dim: rgba(0, 0, 0, 0.70);
-
-  --dp-radar-grid: rgba(12, 16, 20, 0.07);
-  --dp-shadow-card: 0 2px 10px rgba(12, 16, 20, 0.04);
-  --dp-shadow-bar: 0 -4px 16px rgba(12, 16, 20, 0.06);
-}
-
+html[data-theme="light"],
 html[data-theme="dark"] {
-  --dp-color1: #30B544;
-  --dp-bg3: #30B544;
-  --dp-bg14: rgba(48, 181, 68, 0.14);
-  --dp-chip-sel-bg: rgba(48, 181, 68, 0.18);
-  --dp-line4: rgba(48, 181, 68, 0.35);
+  --dp-gold-rgb: 231, 173, 82;
+  --dp-color1: #E7AD52;
+  --dp-gold-bright: #E7AD52;
+  --dp-gold-mid: #E7AD52;
+  --dp-gold-ink: #171609;
+  --dp-bg3: #E7AD52;
+  --dp-bg14: rgba(var(--dp-gold-rgb), 0.12);
+  --dp-chip-sel-bg: rgba(var(--dp-gold-rgb), 0.14);
+  --dp-line4: rgba(var(--dp-gold-rgb), 0.50);
+  --dp-selected-surface: #292610;
 
-  --dp-bg1: #1C1C1C;
-  --dp-bg2: #131313;
-  --dp-bg4: #303030;
-  --dp-outer-canvas: #0A0A0A;
+  --dp-bg1: rgba(24, 24, 23, 0.84);
+  --dp-bg2: #090A0C;
+  --surface: #181817;
+  --muted: #A7A7AF;
+  --dp-bg4: #20232D;
+  --dp-outer-canvas: #050608;
 
-  --dp-color2: #D5D5D5;
-  --dp-color3: #9E9E9E;
-  --dp-color4: #7A7A7A;
-  --dp-color5: #585858;
+  --dp-color2: #FFFFFF;
+  --dp-color3: #ECECEF;
+  --dp-color4: #C6C6CD;
+  --dp-color5: #A8A8B1;
   --dp-color7: #FFFFFF;
 
-  --dp-line1: #262626;
-  --dp-line3: #2B353D;
+  --dp-line1: rgba(var(--dp-gold-rgb), 0.12);
+  --dp-line3: rgba(var(--dp-gold-rgb), 0.22);
 
-  --dp-blue: #1D9FF9;
-  --dp-orange: #FF7F17;
-  --dp-amber: #F29437;
-  --dp-gold-solid: #FFD58D;
-  --dp-gold-bg: #494133;
-  --dp-badge-red: #FA5151;
-  --dp-alert-dim: rgba(0, 0, 0, 0.72);
+  --dp-blue: #4AB3FF;
+  --dp-orange: #FF8F40;
+  --dp-amber: #E7AD52;
+  --dp-gold-solid: #E7AD52;
+  --dp-gold-bg: rgba(var(--dp-gold-rgb), 0.15);
+  --dp-badge-red: #FF5A52;
+  --dp-alert-dim: rgba(3, 4, 7, 0.82);
 
-  --dp-radar-grid: rgba(255, 255, 255, 0.09);
-  --dp-shadow-card: 0 4px 12px rgba(0, 0, 0, 0.26);
-  --dp-shadow-bar: 0 -4px 18px rgba(0, 0, 0, 0.42);
-}
+  --dp-radar-grid: rgba(var(--dp-gold-rgb), 0.18);
+  --dp-shadow-card: 0 12px 28px rgba(0, 0, 0, 0.50);
+  --dp-shadow-bar: 0 -10px 30px rgba(0, 0, 0, 0.78);
 
-/* 赛事况/球场/飘屏强制暗色 Token (§1.4 matchDetailFaceForcedDark) */
-:root {
-  --dp-dark-bg7: #1D2328;
-  --dp-dark-bg8: #262E35;
-  --dp-dark-bg5: #333D46;
-  --dp-dark-bg6: #404C57;
-  --dp-dark-line2: #2B353D;
-  --dp-dark-txt6: #929CAD;
-  --dp-dark-gold: #FFD58D;
+  --dp-dark-bg7: #13100B;
+  --dp-dark-bg8: #1B1812;
+  --dp-dark-bg5: #25221B;
+  --dp-dark-bg6: #383226;
+  --dp-dark-line2: rgba(var(--dp-gold-rgb), 0.20);
+  --dp-dark-txt6: #B6B6BC;
+  --dp-dark-gold: #E7AD52;
 
   --font-cn: "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-brand-heavy: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "PingFang SC", -apple-system, sans-serif;
   --font-din: "D-DIN Exp", var(--font-cn);
 }
 
-/* ==================== 2. 全局重置与容器 ==================== */
+/* ==================== 2. 全局重置与黑金丝缎整页容器 ==================== */
 *,
 *::before,
 *::after {
@@ -155,7 +124,15 @@ select {
 }
 
 button {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
   cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--dp-amber);
+  outline-offset: -2px;
 }
 
 .hidden {
@@ -173,19 +150,22 @@ button {
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  background: var(--dp-bg2);
+  background-color: var(--dp-bg2);
+  background-image: url("./assets/brand/black-gold-silk-bg.jpg");
+  background-position: center top;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  background-attachment: scroll;
   position: relative;
-  box-shadow: 0 0 32px rgba(0, 0, 0, 0.10);
+  isolation: isolate;
 }
 
-/* ==================== 3. 赛事强制暗色头部 (参照年度MVP同款风格) ==================== */
+/* ==================== 3. 顶部主视觉区（对齐 2026年度MVP） ==================== */
 .dp-dark-header {
-  background:
-    radial-gradient(105% 64% at 50% 42%, rgba(176, 206, 218, 0.28) 0%, rgba(48, 181, 68, 0.16) 54%, rgba(22, 27, 31, 0) 88%),
-    linear-gradient(180deg, #1A2025 0%, #27323B 42%, #161B1F 100%);
   color: #FFFFFF;
   position: relative;
   overflow: hidden;
+  background: transparent;
 }
 
 body[data-mode="prod"] .dp-dark-header {
@@ -198,7 +178,7 @@ body[data-mode="prod"] .dp-dark-header {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 12px;
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(0, 0, 0, 0.34);
   border-bottom: 0.5px solid var(--dp-dark-line2);
 }
 
@@ -207,10 +187,10 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: center;
   height: 24px;
   padding: 0 10px;
-  border-radius: 100px;
-  background: rgba(48, 181, 68, 0.18);
-  border: 0.5px solid rgba(48, 181, 68, 0.45);
-  color: #FFFFFF;
+  border-radius: 0;
+  background: rgba(var(--dp-gold-rgb), 0.16);
+  border: 0.5px solid rgba(var(--dp-gold-rgb), 0.52);
+  color: var(--dp-gold-bright);
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;
@@ -226,9 +206,9 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-mini-pill {
   height: 24px;
   padding: 0 9px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--dp-dark-bg5);
-  color: #D5D5D5;
+  color: #DADADF;
   font-size: 11px;
   font-weight: 500;
   display: inline-flex;
@@ -242,7 +222,7 @@ body[data-mode="prod"] .dp-dark-header {
   padding: 12px;
   background: var(--dp-dark-bg8);
   border: 0.5px solid var(--dp-dark-bg6);
-  border-radius: 8px;
+  border-radius: 0;
   position: relative;
   z-index: 6;
 }
@@ -280,25 +260,24 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-dev-seg {
   display: flex;
   flex: 1;
-  background: #161B1F;
+  background: #0E1015;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: 0;
   gap: 3px;
 }
 
 .dp-seg-opt {
   flex: 1;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 11px;
   color: var(--dp-dark-txt6);
-  font-weight: 400;
 }
 
 .dp-seg-opt.active {
-  background: #30B544;
-  color: #FFFFFF;
-  font-weight: 500;
+  background: var(--dp-color1);
+  color: var(--dp-gold-ink);
+  font-weight: 700;
 }
 
 .dp-dev-actions {
@@ -311,16 +290,16 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-dev-reset {
   width: 100%;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--dp-dark-bg5);
-  color: #D5D5D5;
+  color: #DADADF;
   font-size: 11.5px;
   font-weight: 500;
 }
 
 .dp-hero-stage {
   position: relative;
-  min-height: 206px;
+  min-height: clamp(202px, 59vw, 275px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -331,7 +310,7 @@ body[data-mode="prod"] .dp-dark-header {
   position: absolute;
   left: 0;
   right: 0;
-  top: 18px;
+  top: 21px;
   bottom: 0;
   z-index: 1;
   pointer-events: none;
@@ -339,13 +318,8 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: flex-start;
   justify-content: center;
   overflow: hidden;
-}
-
-.dp-hero-mural::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(22, 27, 31, 0.30) 0%, rgba(22, 27, 31, 0.04) 20%, rgba(22, 27, 31, 0.10) 60%, rgba(22, 27, 31, 0.86) 86%, #161B1F 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 46%, rgba(0, 0, 0, 0.30) 74%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 46%, rgba(0, 0, 0, 0.30) 74%, transparent 98%);
 }
 
 .dp-hero-mural-img {
@@ -354,7 +328,7 @@ body[data-mode="prod"] .dp-dark-header {
   display: block;
   object-fit: cover;
   object-position: center top;
-  opacity: 0.62;
+  opacity: 1;
   user-select: none;
 }
 
@@ -382,47 +356,32 @@ body[data-mode="prod"] .dp-dark-header {
   object-fit: contain;
 }
 
-.dp-cobrand-sep {
-  width: 1px;
-  height: 19px;
-  background: rgba(255, 255, 255, 0.40);
-  margin: 0 12px;
-  flex-shrink: 0;
-}
-
-.dp-event-sub {
-  font-family: var(--font-brand-heavy);
-  font-size: 13px;
-  font-weight: 700;
-  color: #FFFFFF;
-  white-space: nowrap;
-}
-
 .dp-nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .dp-header-pill {
-  height: 26px;
-  padding: 0 11px;
-  border-radius: 100px;
-  background: var(--dp-dark-bg5);
-  color: #FFFFFF;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #ECECEF;
   font-size: 12px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.dp-header-pill.green-outline {
-  background: rgba(48, 181, 68, 0.22);
-  border: none;
-  color: #5CE070;
+.dp-header-pill:active {
+  background: rgba(255, 255, 255, 0.20);
 }
 
 @keyframes bgmSpin {
@@ -431,26 +390,30 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-bgm-toggle {
-  position: absolute;
-  top: 44px;
-  right: 12px;
-  z-index: 3;
+  position: relative;
   width: 30px;
   height: 30px;
-  border-radius: 100px;
-  background: rgba(22, 27, 31, 0.62);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  padding: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.12);
   border: none;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(var(--dp-gold-rgb), 0.85);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.1s ease;
+}
+
+.dp-bgm-toggle:active {
+  transform: scale(0.92);
 }
 
 .dp-bgm-toggle.is-playing {
-  background: rgba(48, 181, 68, 0.24);
-  color: #5CE070;
+  background: rgba(var(--dp-gold-rgb), 0.24);
+  color: var(--dp-gold-bright);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30);
 }
 
 .dp-bgm-toggle.is-playing .dp-bgm-mute-slash {
@@ -464,26 +427,29 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-hero-body {
   position: relative;
   z-index: 2;
-  padding: 90px 12px 14px;
+  padding: clamp(75px, 23vw, 118px) 14px 12px;
+  background: linear-gradient(180deg, transparent, rgba(6, 7, 10, 0.08) 34%, rgba(6, 7, 10, 0.48) 68%, rgba(7, 8, 11, 0.72));
 }
 
 .dp-hero-title {
-  font-family: var(--font-brand-heavy);
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 900;
-  color: #FFFFFF;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 7px;
+  font-family: var(--font-brand-heavy);
+  font-size: clamp(23px, 6.8vw, 31px);
+  font-weight: 900;
+  line-height: 1.16;
+  color: #FAFAFA;
+  letter-spacing: 0.01em;
 }
 
 .dp-hero-year {
   font-family: var(--font-din);
+  font-size: 1.16em;
+  color: var(--dp-color1);
+  text-shadow: 0 1px 4px rgba(9, 7, 4, 0.60);
   font-weight: 700;
-  font-size: 24px;
-  color: #30B544;
+  letter-spacing: 0;
 }
 
 .dp-hero-meta {
@@ -492,107 +458,93 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 16px;
-  color: var(--dp-dark-txt6);
+  font-weight: 500;
+  color: #C6C6CB;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88);
 }
 
 .dp-hero-meta b {
-  color: #FFFFFF;
+  color: #F0F0F2;
   font-weight: 700;
-  font-size: 13px;
-}
-
-.dp-formation-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  color: #D5D5D5;
-  font-size: 11px;
-}
-
-.dp-formation-tag b {
-  color: #5CE070;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .dp-live-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 100px;
-  background: #30B544;
-  margin-right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dp-color1);
+  margin-right: 6px;
   vertical-align: middle;
-  box-shadow: 0 0 0 3px rgba(48, 181, 68, 0.22);
 }
 
 .dp-user-bind-chip {
   display: inline-flex;
   align-items: center;
-  height: 20px;
+  height: 21px;
   padding: 0 8px;
-  border-radius: 100px;
+  border-radius: 0;
   font-size: 11px;
+  line-height: 19px;
   font-weight: 500;
-  max-width: 160px;
+  max-width: 186px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .dp-user-bind-chip.is-bound {
-  background: rgba(48, 181, 68, 0.22);
-  border: none;
-  color: #5CE070;
+  background: rgba(var(--dp-gold-rgb), 0.20);
+  color: var(--dp-gold-bright);
 }
 
 .dp-user-bind-chip.is-unlogged {
-  background: rgba(255, 213, 141, 0.16);
-  border: none;
-  color: #FFD58D;
+  background: rgba(255, 255, 255, 0.10);
+  color: #E7E7E9;
 }
 
-/* ==================== 4. 一级顶部无边框胶囊导航 (纯色块层级，零分割线) ==================== */
+/* ==================== 4. 一级顶部双栏导航（对齐 2026年度MVP 吸顶暗金底标） ==================== */
 .dp-top-tabs {
   position: sticky;
   top: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  margin: 10px 12px 2px;
-  padding: 4px;
-  border-radius: 8px;
-  background: var(--dp-bg1);
-  box-shadow: var(--dp-shadow-card);
+  grid-template-columns: 1fr 1fr;
+  background: rgba(9, 10, 12, 0.84);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #252529;
 }
 
 .dp-top-tab {
   position: relative;
-  display: inline-flex;
-  align-items: center;
+  display: flex;
   justify-content: center;
+  align-items: center;
   gap: 6px;
-  height: 36px;
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  font-size: 14.5px;
+  height: 44px;
+  color: var(--muted);
+  font-size: 15.5px;
   font-weight: 500;
-  color: var(--dp-color3);
   user-select: none;
 }
 
 .dp-top-tab.active {
-  background: var(--dp-chip-sel-bg);
   color: var(--dp-color1);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.dp-top-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  width: 34px;
+  height: 3px;
+  background: var(--dp-gold-mid);
+  border-radius: 0;
 }
 
 .dp-badge-red {
@@ -600,48 +552,43 @@ body[data-mode="prod"] .dp-dark-header {
   min-width: 18px;
   height: 16px;
   padding: 0 5px;
-  border-radius: 100px;
-  background: var(--dp-badge-red);
-  color: #FFFFFF;
+  border-radius: 0;
+  background: var(--dp-color1);
+  color: var(--dp-gold-ink);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
   text-align: center;
 }
 
-.dp-badge-red.is-ready {
-  background: var(--dp-color1);
+.dp-top-tab .dp-badge-red {
+  position: absolute;
+  left: calc(50% + 48px);
+  top: 6px;
 }
 
-/* ==================== 5. 页面画布与 4-3-3 战术球场卡 ==================== */
+/* ==================== 5. 页面画布与【主帅+阵型】黑金统一模块 ==================== */
 .dp-page {
+  position: relative;
+  z-index: 1;
   padding: 12px;
 }
 
 #pageVote {
-  padding-bottom: 88px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 #pageRank {
   padding-bottom: 28px;
 }
 
-/* 主帅与最佳阵容同一模块（零外框线、零内部分割框） */
 .dp-pitch-card {
-  background: var(--dp-dark-bg7);
-  border-radius: 12px;
+  background: rgba(24, 24, 23, 0.86);
+  border-radius: 0;
   border: none;
   padding: 12px;
   margin-bottom: 12px;
   color: #FFFFFF;
-  box-shadow: 0 6px 18px rgba(12, 16, 20, 0.10);
-}
-
-.dp-pitch-card-title {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #FFFFFF;
-  white-space: nowrap;
 }
 
 .dp-pitch-topbar {
@@ -649,45 +596,32 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .dp-pitch-title-left {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   min-width: 0;
 }
 
-.dp-formation-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 6px;
-  background: rgba(48, 181, 68, 0.18);
-  border: 0.5px solid rgba(48, 181, 68, 0.55);
-  color: #5CE070;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.dp-formation-pill b {
-  font-size: 13px;
+.dp-pitch-card-title {
+  font-size: 15px;
+  font-weight: 700;
   color: #FFFFFF;
+  white-space: nowrap;
 }
 
 .dp-pitch-progress {
   font-size: 12px;
-  color: var(--dp-dark-txt6);
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .dp-pitch-progress b {
-  color: #FFFFFF;
-  font-size: 13px;
+  color: var(--dp-color1);
+  font-size: 13.5px;
 }
 
 .dp-pitch-actions {
@@ -698,42 +632,134 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-pitch-tool-btn {
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 6px;
-  background: var(--dp-dark-bg5);
-  color: #FFFFFF;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
   font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
 }
 
-.dp-pitch-tool-btn.subtle {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--dp-dark-txt6);
-}
-
 .dp-pitch-tool-btn:active {
-  opacity: 0.8;
+  background: rgba(255, 255, 255, 0.14);
 }
 
-/* 4-3-3 标准绿茵场面板（无外边框线） */
+/* 模块内顶部年度最佳主帅席（与下方阵型同一模块） */
+.dp-coach-bar {
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.045);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dp-coach-bar.is-filled {
+  background: rgba(var(--dp-gold-rgb), 0.11);
+}
+
+.dp-coach-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-coach-ava {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dp-coach-bar.is-filled .dp-coach-ava {
+  border: 1.5px solid var(--dp-color1);
+  background: #18191D;
+}
+
+.dp-coach-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-coach-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-coach-role-tag {
+  font-size: 11px;
+  color: var(--dp-color1);
+  font-weight: 600;
+}
+
+.dp-coach-name {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-coach-empty-txt {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.dp-coach-action-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 0;
+  background: var(--dp-color1);
+  color: var(--dp-gold-ink);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.dp-coach-bar.is-filled .dp-coach-action-pill {
+  background: rgba(var(--dp-gold-rgb), 0.14);
+  color: var(--dp-gold-bright);
+  box-shadow: inset 0 0 0 1px rgba(var(--dp-gold-rgb), 0.45);
+}
+
+/* 黑金盛典暗绿战术球场（直角、无多余外框线） */
 .dp-pitch-field {
   position: relative;
   width: 100%;
-  height: 408px;
-  border-radius: 8px;
+  height: 404px;
+  border-radius: 0;
   overflow: hidden;
   background:
-    radial-gradient(85% 50% at 50% 10%, rgba(48, 181, 68, 0.20) 0%, transparent 72%),
+    radial-gradient(85% 48% at 50% 6%, rgba(var(--dp-gold-rgb), 0.14) 0%, transparent 72%),
     repeating-linear-gradient(
       180deg,
-      #1B4328 0px,
-      #1B4328 41px,
-      #173A22 41px,
-      #173A22 82px
+      #142A1D 0px,
+      #142A1D 40.4px,
+      #102318 40.4px,
+      #102318 80.8px
     );
-  border: none;
 }
 
 .dp-pitch-lines-svg {
@@ -749,7 +775,6 @@ body[data-mode="prod"] .dp-dark-header {
   inset: 0;
 }
 
-/* 球场单位置节点 */
 .dp-pnode {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -768,43 +793,40 @@ body[data-mode="prod"] .dp-dark-header {
 
 .dp-pnode-circle {
   position: relative;
-  width: 48px;
-  height: 48px;
-  border-radius: 100px;
-  background: rgba(10, 18, 13, 0.44);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(12, 14, 18, 0.54);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease;
+  transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
 .dp-pnode.is-empty:hover .dp-pnode-circle,
 .dp-pnode.is-focused .dp-pnode-circle {
-  background: rgba(48, 181, 68, 0.22);
-  box-shadow: inset 0 0 0 1.5px #30B544, 0 0 0 3px rgba(48, 181, 68, 0.22);
+  box-shadow: inset 0 0 0 1.5px var(--dp-color1);
+  background: rgba(var(--dp-gold-rgb), 0.18);
 }
 
 .dp-pnode-plus {
-  color: #5CE070;
+  color: var(--dp-color1);
   font-size: 20px;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1;
 }
 
 .dp-pnode.is-filled .dp-pnode-circle {
-  background: #1D2328;
-  box-shadow: 0 0 0 2px #30B544, 0 3px 10px rgba(0, 0, 0, 0.32);
-}
-
-.dp-pnode.is-voted .dp-pnode-circle {
-  box-shadow: 0 0 0 2px #FFD58D, 0 3px 10px rgba(0, 0, 0, 0.32);
+  border: 2px solid var(--dp-color1);
+  background: #18191E;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .dp-pnode-avatar-wrap {
   width: 100%;
   height: 100%;
-  border-radius: 100px;
+  border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -819,42 +841,29 @@ body[data-mode="prod"] .dp-dark-header {
   display: block;
 }
 
-.dp-pnode-club-badge {
-  position: absolute;
-  right: -3px;
-  bottom: -2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 100px;
-  background: #1D2328;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  padding: 1.5px;
-  object-fit: contain;
-  z-index: 3;
-}
-
 .dp-pnode-remove {
   position: absolute;
   top: -3px;
   right: -3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 100px;
-  background: rgba(12, 16, 20, 0.86);
-  border: none;
-  color: #FFFFFF;
-  font-size: 10px;
-  line-height: 16px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #F4F3F0;
+  color: #171819;
+  box-shadow: 0 0 0 1.5px #101114;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 15px;
   text-align: center;
   z-index: 4;
 }
 
 .dp-pnode-label {
-  margin-top: 4px;
+  margin-top: 3px;
   max-width: 76px;
   padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(12, 16, 20, 0.78);
+  border-radius: 0;
+  background: rgba(12, 14, 18, 0.84);
   color: #FFFFFF;
   font-size: 10.5px;
   line-height: 14px;
@@ -865,147 +874,9 @@ body[data-mode="prod"] .dp-dark-header {
   text-align: center;
 }
 
-/* 模块内顶部年度最佳主帅席栏 (与阵型融合于同一模块，无边框线) */
-.dp-coach-bar {
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.dp-coach-bar.is-filled {
-  background: rgba(48, 181, 68, 0.11);
-}
-
-.dp-coach-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-}
-
-.dp-coach-ava {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-
-.dp-coach-bar.is-filled .dp-coach-ava {
-  box-shadow: 0 0 0 1.5px #30B544;
-  background: #1D2328;
-}
-
-.dp-coach-ava img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-}
-
-.dp-coach-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.dp-coach-role-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #FFD58D;
-  font-weight: 600;
-}
-
-.dp-coach-name {
-  font-size: 13.5px;
-  line-height: 18px;
-  font-weight: 600;
-  color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dp-coach-empty-txt {
-  font-size: 12.5px;
-  color: var(--dp-dark-txt6);
-}
-
-.dp-coach-action-pill {
-  height: 26px;
-  padding: 0 11px;
-  border-radius: 100px;
-  background: rgba(48, 181, 68, 0.20);
-  border: none;
-  color: #5CE070;
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* ==================== 6. 分位置候选池标题与过滤 Chip (§4.1 类型2) ==================== */
-.dp-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
-  margin-bottom: 8px;
-}
-
-.dp-sec-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.dp-sec-title {
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--dp-color2);
-  white-space: nowrap;
-}
-
-.dp-api-live-pill {
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: var(--dp-bg14);
-  color: var(--dp-color1);
-  font-size: 10px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.dp-sec-hint {
-  font-size: 11px;
-  color: var(--dp-color4);
-  white-space: nowrap;
-}
-
+/* ==================== 6. 直角筛选栏（对齐 2026年度MVP .dp-chip） ==================== */
 .dp-filter-bar {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1017,32 +888,40 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-chip-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
-.dp-chip {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 6px;
-  background: var(--dp-bg1);
-  border: none;
-  color: var(--dp-color3);
-  font-size: 12.5px;
-  font-weight: 500;
+.dp-chip,
+.dp-seg-item {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
   white-space: nowrap;
+  border-radius: 0;
+  color: #BDBDC3;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 500;
   flex-shrink: 0;
 }
 
-.dp-chip.active {
-  background: var(--dp-chip-sel-bg);
-  color: var(--dp-color1);
+.dp-chip.active,
+.dp-seg-item.active {
+  background: var(--dp-selected-surface);
+  color: var(--dp-gold-bright);
+  box-shadow: inset 0 0 0 1px rgba(var(--dp-gold-rgb), 0.28);
   font-weight: 600;
 }
 
-/* ==================== 7. 年度MVP同款双列候选卡片网格（零冗余分割线） ==================== */
+.dp-chip .din-num {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ==================== 7. 双列候选球星卡片网格（对齐 2026年度MVP + 左上角国旗 & 队徽底纹 & 无号码） ==================== */
 .dp-candidate-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1050,33 +929,48 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-player-card {
-  background: var(--dp-bg1);
-  border-radius: 8px;
-  border: none;
-  box-shadow: var(--dp-shadow-card);
+  container-type: inline-size;
+  --pad: clamp(8px, 2.6vw, 12px);
+  background: rgba(24, 24, 23, 0.84);
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.16s ease, transform 0.12s ease;
+  position: relative;
+  min-width: 0;
+  user-select: none;
 }
 
 .dp-player-card.is-picked {
-  box-shadow: inset 0 0 0 1.5px var(--dp-color1), 0 4px 12px rgba(48, 181, 68, 0.14);
+  background: rgba(32, 31, 18, 0.88);
 }
 
-/* 卡片顶部暗色球星头像舞台（左上角国旗 + 底层俱乐部队徽水印 + 无号码） */
+.dp-player-card.is-picked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--dp-gold-mid);
+  border-radius: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
 .dp-pcard-stage {
   position: relative;
   width: 100%;
-  height: 128px;
+  height: 142px;
   background:
-    radial-gradient(82% 82% at 50% 44%, var(--club-aura, rgba(48, 181, 68, 0.26)) 0%, transparent 74%),
-    linear-gradient(165deg, #1D2328 0%, #252D34 62%, #181D22 100%);
+    radial-gradient(86% 84% at 62% 38%, var(--club-aura, rgba(var(--dp-gold-rgb), 0.24)) 0%, transparent 74%),
+    linear-gradient(165deg, #171A23 0%, #202531 64%, #12141B 100%);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.dp-pcard-stage:active {
+  opacity: 0.93;
 }
 
 .dp-pcard-flag-tl {
@@ -1087,18 +981,18 @@ body[data-mode="prod"] .dp-dark-header {
   width: 22px;
   height: 22px;
   object-fit: contain;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
   pointer-events: none;
 }
 
 .dp-pcard-crest-bg {
   position: absolute;
-  right: -6px;
+  right: -8px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 1;
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   object-fit: contain;
   opacity: 0.16;
   filter: saturate(0.92);
@@ -1109,20 +1003,20 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-pcard-avatar-ring {
   position: relative;
   z-index: 2;
-  width: 78px;
-  height: 78px;
-  border-radius: 100px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
   overflow: hidden;
-  background: #262E35;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+  background: #20242E;
+  border: 1.5px solid rgba(var(--dp-gold-rgb), 0.36);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.44);
 }
 
 .dp-pcard-avatar-inner {
   width: 100%;
   height: 100%;
-  border-radius: 100px;
+  border-radius: 50%;
   overflow: hidden;
-  background: #262E35;
 }
 
 .dp-pcard-avatar-img {
@@ -1133,24 +1027,15 @@ body[data-mode="prod"] .dp-dark-header {
   display: block;
 }
 
-.dp-pcard-nation-ico {
-  position: absolute;
-  right: -2px;
-  bottom: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 100px;
-  background: #1D2328;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  padding: 1.5px;
-  object-fit: contain;
-}
-
 .dp-pcard-body {
-  padding: 8px 8px 7px;
+  padding: 10px var(--pad) 4px;
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.dp-pcard-body:active {
+  background: rgba(var(--dp-gold-rgb), 0.06);
 }
 
 .dp-pcard-name-row {
@@ -1161,129 +1046,103 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-pcard-name {
-  font-size: 15px;
-  line-height: 21px;
-  font-weight: 600;
-  color: var(--dp-color2);
+  font-size: clamp(15px, 4.3vw, 17.5px);
+  line-height: 22px;
+  font-weight: 700;
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.dp-pcard-role {
-  font-size: 10.5px;
-  color: var(--dp-color4);
-  background: var(--dp-bg2);
-  padding: 1px 5px;
-  border-radius: 4px;
-  flex-shrink: 0;
 }
 
 .dp-pcard-stat {
-  font-size: 11.5px;
-  line-height: 16px;
-  color: var(--dp-color3);
-  font-weight: 500;
+  color: #E4E4E7;
+  font-size: 12.5px;
+  line-height: 19px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.dp-pcard-tag {
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--dp-color4);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.dp-honor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: #B4B3BA;
+  font-size: 12px;
+  height: 26px;
+  gap: 4px;
+  width: fit-content;
 }
 
-.dp-honor-btn {
-  width: 100%;
-  height: 28px;
-  margin-top: 5px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: var(--dp-bg14);
-  border: none;
-  color: var(--dp-color1);
-  font-size: 12px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
+.dp-honor-arrow {
+  font: 17px/1 sans-serif;
+}
+
+.dp-honor-btn:active {
+  color: var(--dp-gold-bright);
 }
 
 .dp-pcard-foot {
   margin-top: auto;
-  padding: 4px 8px 10px;
-  border-top: none;
+  padding: 4px var(--pad) 11px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 6px;
-}
-
-.dp-vote-count {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.dp-vote-prefix {
-  font-size: 10.5px;
-  line-height: 13px;
-  color: var(--dp-color4);
 }
 
 .dp-vote-mainline {
   display: flex;
   align-items: baseline;
   gap: 2px;
+  min-width: 0;
 }
 
 .dp-vote-num {
   font-family: var(--font-din);
-  font-size: 14.5px;
+  font-size: clamp(14.5px, 4.1vw, 18px);
   font-weight: 700;
-  color: var(--dp-color2);
-}
-
-.dp-vote-unit {
-  font-size: 10.5px;
-  color: var(--dp-color4);
-}
-
-.dp-vote-btn {
-  min-width: 78px;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 100px;
-  background: var(--dp-color1);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.dp-vote-btn.picked {
-  background: var(--dp-chip-sel-bg);
-  border: none;
   color: var(--dp-color1);
 }
 
+.dp-vote-unit {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dp-vote-btn {
+  flex: none;
+  width: clamp(68px, 19.5vw, 88px);
+  height: 34px;
+  border-radius: 0;
+  background: var(--dp-color1);
+  color: var(--dp-gold-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.dp-vote-btn:active {
+  transform: scale(0.96);
+}
+
+.dp-vote-btn.picked {
+  background: rgba(var(--dp-gold-rgb), 0.13);
+  color: var(--dp-gold-bright);
+  box-shadow: inset 0 0 0 1px var(--dp-gold-mid);
+}
+
 .dp-vote-btn.voted {
-  background: var(--dp-bg2);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--dp-color4);
   font-weight: 500;
 }
 
-/* ==================== 8. 底部阵容进度与提交栏 (.dp-ballot-bar) ==================== */
+/* ==================== 8. 底部黑曜悬浮选票提交栏（对齐 2026年度MVP） ==================== */
 .dp-ballot-bar {
   position: fixed;
   left: 50%;
@@ -1291,10 +1150,11 @@ body[data-mode="prod"] .dp-dark-header {
   bottom: 0;
   width: 100%;
   max-width: 480px;
-  background: var(--dp-bg1);
-  border-top: none;
-  box-shadow: var(--dp-shadow-bar);
-  padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(16, 18, 24, 0.88) 0%, rgba(10, 11, 15, 0.96) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 -1px 0 #28282C;
+  padding: 10px 12px calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
 }
 
@@ -1307,22 +1167,21 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-line-pills {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
   flex: 1;
   min-width: 0;
 }
 
 .dp-line-pill {
-  height: 38px;
-  border-radius: 6px;
-  background: var(--dp-bg2);
-  border: none;
-  color: var(--dp-color4);
+  height: 44px;
+  border-radius: 0;
+  background: #1F2025;
+  color: #B8B7BD;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.15;
+  line-height: 1.18;
   cursor: pointer;
 }
 
@@ -1333,171 +1192,53 @@ body[data-mode="prod"] .dp-dark-header {
 
 .dp-line-pill .lp-cnt {
   font-family: var(--font-din);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .dp-line-pill.done {
-  background: var(--dp-chip-sel-bg);
-  color: var(--dp-color1);
+  background: var(--dp-selected-surface);
+  color: var(--dp-gold-bright);
+  box-shadow: inset 0 0 0 1px rgba(var(--dp-gold-rgb), 0.30);
 }
 
-/* 主操作胶囊按钮 (遵循规范 §3.1 主按钮高 40px 圆角 100px) */
 .dp-primary-capsule {
-  height: 40px;
-  min-width: 124px;
-  padding: 0 16px;
-  border-radius: 100px;
+  height: 44px;
+  min-width: 132px;
+  padding: 0 12px;
+  border-radius: 0;
   background: var(--dp-color1);
-  color: #FFFFFF;
-  font-size: 13.5px;
-  font-weight: 600;
+  color: var(--dp-gold-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  white-space: nowrap;
-  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
 }
 
-.dp-primary-capsule:disabled {
-  background: var(--dp-bg4);
-  color: var(--dp-color5);
-  cursor: not-allowed;
+.dp-primary-capsule.is-incomplete {
+  background: rgba(255, 255, 255, 0.10);
+  color: #E2E2E6;
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .dp-primary-capsule.is-poster-ready {
-  background: #1D2328;
-  color: #FFD58D;
-  border: 1px solid rgba(255, 213, 141, 0.45);
+  background: rgba(var(--dp-gold-rgb), 0.22);
+  color: var(--dp-gold-bright);
+  box-shadow: inset 0 0 0 1px rgba(var(--dp-gold-rgb), 0.45);
 }
 
-/* ==================== 9. 模块 2：实时票榜（飘屏 + 实时433阵型 + 五榜三甲与排行） ==================== */
-.dp-danmaku-box {
-  background: var(--dp-dark-bg7);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  color: #FFFFFF;
-}
-
-.dp-dm-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.dp-dm-title-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.dp-dm-title {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.dp-dm-sync-tag {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(48, 181, 68, 0.16);
-  color: #5CE070;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dp-dm-tools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.dp-dm-btn {
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 100px;
-  background: var(--dp-dark-bg5);
-  color: #D5D5D5;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.dp-dm-btn.green {
-  background: #30B544;
-  color: #FFFFFF;
-}
-
-.dp-dm-viewport {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow: hidden;
-}
-
-@keyframes dmMarquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.dp-dm-track {
-  display: flex;
-  width: max-content;
-  gap: 10px;
-  animation: dmMarquee 28s linear infinite;
-}
-
-.dp-dm-track.row-2 {
-  animation-duration: 34s;
-  animation-direction: reverse;
-}
-
-.dp-dm-viewport.is-paused .dp-dm-track {
-  animation-play-state: paused;
-}
-
-.dp-dm-pill {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.06);
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: #E5E7EB;
-  white-space: nowrap;
-}
-
-.dp-dm-user {
-  color: #5CE070;
-  font-weight: 500;
-}
-
-.dp-dm-up {
-  color: #FFD58D;
-  font-family: var(--font-din);
-  font-size: 11px;
-}
-
-/* 实时球迷票选最佳主帅 + 4-3-3 统一总览卡（零边框线） */
+/* ==================== 9. 模块 2：实时榜单（对齐 2026年度MVP 领奖台 + 单行热评PK栏 + 黑曜榜单） ==================== */
 .dp-live-xi-card {
-  background: var(--dp-dark-bg7);
-  border-radius: 12px;
+  background: rgba(24, 24, 23, 0.86);
+  border-radius: 0;
   padding: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   color: #FFFFFF;
-  border: none;
-  box-shadow: 0 6px 18px rgba(12, 16, 20, 0.10);
 }
 
 .dp-live-xi-head {
@@ -1509,46 +1250,38 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-live-xi-title {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: #FFFFFF;
 }
 
-.dp-live-xi-sub {
-  font-size: 11px;
-  color: var(--dp-dark-txt6);
-  margin-top: 2px;
-}
-
-.dp-rule-mini-badge {
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 100px;
-  background: rgba(255, 213, 141, 0.14);
-  border: 0.5px solid rgba(255, 213, 141, 0.45);
-  color: #FFD58D;
-  font-size: 10.5px;
-  font-weight: 600;
-  display: inline-flex;
+.dp-live-xi-coach {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.045);
+  display: flex;
   align-items: center;
-  white-space: nowrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
 }
 
 .dp-live-xi-pitch {
   position: relative;
   width: 100%;
-  height: 368px;
-  border-radius: 8px;
+  height: 364px;
+  border-radius: 0;
   overflow: hidden;
   background:
+    radial-gradient(85% 48% at 50% 6%, rgba(var(--dp-gold-rgb), 0.13) 0%, transparent 72%),
     repeating-linear-gradient(
       180deg,
-      #1B4328 0px,
-      #1B4328 37px,
-      #173A22 37px,
-      #173A22 74px
+      #142A1D 0px,
+      #142A1D 36.4px,
+      #102318 36.4px,
+      #102318 72.8px
     );
-  border: none;
 }
 
 .dp-live-node {
@@ -1565,9 +1298,9 @@ body[data-mode="prod"] .dp-dark-header {
   position: relative;
   width: 40px;
   height: 40px;
-  border-radius: 100px;
-  border: 1.5px solid #FFD58D;
-  background: #1D2328;
+  border-radius: 50%;
+  border: 1.5px solid var(--dp-color1);
+  background: #18191E;
   overflow: hidden;
 }
 
@@ -1582,8 +1315,8 @@ body[data-mode="prod"] .dp-dark-header {
   margin-top: 2px;
   max-width: 72px;
   padding: 0 5px;
-  border-radius: 4px;
-  background: rgba(12, 16, 20, 0.85);
+  border-radius: 0;
+  background: rgba(12, 14, 18, 0.85);
   color: #FFFFFF;
   font-size: 10px;
   line-height: 14px;
@@ -1597,228 +1330,301 @@ body[data-mode="prod"] .dp-dark-header {
   font-family: var(--font-din);
   font-size: 9.5px;
   line-height: 12px;
-  color: #FFD58D;
+  color: var(--dp-color1);
 }
 
-.dp-live-xi-coach {
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-}
-
-/* 五榜分段切换（无边框） */
+/* 五榜分段切换（年度MVP同款） */
 .dp-segment-wrap {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .dp-segmented {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  background: var(--dp-bg1);
-  padding: 4px;
-  border-radius: 8px;
-  border: none;
-  box-shadow: var(--dp-shadow-card);
+  gap: 5px;
 }
 
-.dp-seg-item {
-  height: 30px;
-  border-radius: 6px;
-  font-size: 12px;
-  color: var(--dp-color4);
-  font-weight: 500;
-  white-space: nowrap;
+.dp-segmented .dp-seg-item {
+  padding: 0 2px;
+  font-size: 12.5px;
 }
 
-.dp-seg-item.active {
-  background: var(--dp-color1);
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-/* 三甲领跑台 (参照年度MVP同款) */
+/* 三甲金属质感领奖台（年度MVP同款 NO.2 银 / NO.1 暗金 / NO.3 古铜） */
 .dp-podium-grid {
   display: grid;
-  grid-template-columns: 1fr 1.08fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1.14fr 1fr;
   align-items: end;
-  margin-bottom: 12px;
+  gap: 6px;
 }
 
-.dp-podium-card {
-  background: var(--dp-bg1);
-  border-radius: 8px;
-  border: none;
-  padding: 10px 6px;
+.dp-pod-card {
+  --medal: #C8D1DC;
+  --avatar: clamp(58px, 17vw, 78px);
+  min-width: 0;
+  padding: 13px 4px 15px;
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  box-shadow: var(--dp-shadow-card);
+  background: linear-gradient(180deg, #2A303B, #15171C 85%);
   cursor: pointer;
 }
 
-.dp-podium-card.rank-1 {
-  padding-top: 13px;
-  padding-bottom: 12px;
-  box-shadow: inset 0 0 0 1.5px var(--dp-gold-solid), var(--dp-shadow-card);
+.dp-pod-card.place-1 {
+  --medal: var(--dp-color1);
+  --avatar: clamp(72px, 21.5vw, 96px);
+  padding-top: 15px;
+  background:
+    radial-gradient(ellipse 85% 68% at 50% 0%, rgba(var(--dp-gold-rgb), 0.22) 0, transparent 90%),
+    linear-gradient(#262313, #191912 85%);
 }
 
-.dp-podium-rank-tag {
-  height: 18px;
-  padding: 0 7px;
-  border-radius: 4px;
-  background: var(--dp-bg2);
-  color: var(--dp-color3);
-  font-family: var(--font-din);
-  font-size: 11px;
-  font-weight: 700;
-  display: inline-flex;
+.dp-pod-card.place-3 {
+  --medal: #D4AF99;
+  --avatar: clamp(52px, 15.2vw, 72px);
+  padding-top: 11px;
+  background: linear-gradient(180deg, #302826, #19181A 85%);
+}
+
+.dp-pod-top-badges {
+  display: flex;
   align-items: center;
-  margin-bottom: 7px;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 10px;
 }
 
-.dp-podium-card.rank-1 .dp-podium-rank-tag {
-  background: var(--dp-gold-bg);
-  color: var(--dp-amber);
+.place-1 .dp-pod-top-badges {
+  margin-bottom: 13px;
 }
 
-.dp-podium-ava {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  border-radius: 100px;
+.dp-pod-badge {
+  color: var(--medal);
+  font: 700 14px/18px var(--font-din);
+  letter-spacing: 0.5px;
+}
+
+.place-1 .dp-pod-badge {
+  font-size: 17px;
+  color: var(--dp-gold-bright);
+}
+
+.dp-pod-ava {
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: 50%;
+  border: 2px solid var(--medal);
   overflow: hidden;
-  background: #1D2328;
-  border: none;
-  margin-bottom: 6px;
+  background: #252525;
+  margin-bottom: 9px;
 }
 
-.dp-podium-card.rank-1 .dp-podium-ava {
-  width: 62px;
-  height: 62px;
-  box-shadow: 0 0 0 2px var(--dp-gold-solid);
+.place-1 .dp-pod-ava {
+  box-shadow: 0 0 0 3px #2A260E, 0 0 0 4px rgba(var(--dp-gold-rgb), 0.52);
 }
 
-.dp-podium-ava img {
+.dp-pod-ava img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  display: block;
 }
 
-.dp-podium-name {
+.dp-pod-name {
+  font-size: clamp(12px, 3.5vw, 15.5px);
+  font-weight: 600;
+  color: #FFFFFF;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.place-1 .dp-pod-name {
+  font-size: clamp(13.5px, 3.95vw, 17px);
+}
+
+.dp-pod-score {
+  font-family: var(--font-din);
+  font-size: clamp(17px, 4.9vw, 23px);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--medal);
+  margin: 4px 0 2px;
+}
+
+.place-1 .dp-pod-score {
+  font-size: clamp(20px, 5.8vw, 27px);
+  color: var(--dp-gold-bright);
+}
+
+.dp-pod-sub {
+  font-size: 11px;
+  line-height: 15px;
+  color: #C1BEBA;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 单行热评与球员 PK 快捷入口（年度MVP同款 .dp-rank-tools） */
+.dp-rank-tools {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 14px;
+  align-items: center;
+}
+
+.dp-danmaku-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-dm-title {
+  flex: none;
+  color: #E4E4E8;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.dp-dm-viewport {
+  overflow: hidden;
+  flex: 1;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 90%, transparent);
+}
+
+@keyframes dpDanmakuGlide {
+  to { transform: translateX(-50%); }
+}
+
+.dm-track {
+  display: flex;
+  width: max-content;
+  animation: dpDanmakuGlide 32s linear infinite;
+}
+
+.dp-dm-viewport:active .dm-track {
+  animation-play-state: paused;
+}
+
+.dm-bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 16px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 32px;
+  color: #D2D1D3;
+}
+
+.dm-user,
+.dm-up {
+  color: #A5A5AE;
+}
+
+.dp-pk-entry {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
   font-size: 13px;
   font-weight: 600;
-  color: var(--dp-color2);
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dp-podium-club {
-  font-size: 10.5px;
-  color: var(--dp-color4);
-  margin-bottom: 4px;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dp-podium-votes {
-  font-family: var(--font-din);
-  font-size: 15px;
-  font-weight: 700;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(var(--dp-gold-rgb), 0.48);
+  border-radius: 0;
   color: var(--dp-color1);
+  background: #1C1B10;
 }
 
-.dp-podium-in-tag {
-  margin-top: 4px;
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 100px;
-  font-size: 10px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  background: var(--dp-bg14);
-  color: var(--dp-color1);
+.dp-pk-entry:active {
+  transform: scale(0.97);
 }
 
-.dp-podium-in-tag.out {
-  background: var(--dp-bg2);
-  color: var(--dp-color4);
-}
-
-/* 完整得票排行榜列表（零分割线） */
+/* 黑曜完整排行榜列表（年度MVP同款） */
 .dp-standings-card {
-  background: var(--dp-bg1);
-  border-radius: 8px;
-  border: none;
-  overflow: hidden;
-  box-shadow: var(--dp-shadow-card);
-  padding-bottom: 4px;
+  background: transparent;
+  border-radius: 0;
 }
 
 .dp-standings-legend {
-  padding: 11px 12px 6px;
-  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--dp-color4);
+  gap: 4px;
+  padding: 0 4px 10px;
+  font-size: 12px;
+  color: #C3C1C0;
+}
+
+.dp-standings-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-standings-legend b {
+  color: var(--dp-color1);
+  font-weight: 700;
 }
 
 .dp-lg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 100px;
   background: var(--dp-color1);
-  margin-right: 5px;
+}
+
+.dp-standings-list {
+  background: rgba(21, 22, 26, 0.84);
+  border-radius: 0;
+  overflow: hidden;
 }
 
 .dp-rank-row {
-  padding: 10px 12px;
-  border-bottom: none;
+  padding: 12px 10px;
+  border-bottom: 1px solid #242529;
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
 }
 
-.dp-rank-ava {
-  width: 40px;
-  height: 40px;
-  border-radius: 100px;
-  overflow: hidden;
-  background: #1D2328;
-  border: none;
-  flex-shrink: 0;
+.dp-rank-row:last-child {
+  border-bottom: none;
 }
 
 .dp-rank-no {
   width: 22px;
   font-family: var(--font-din);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--dp-color4);
+  color: #C7BEA9;
   text-align: center;
   flex-shrink: 0;
 }
 
 .dp-rank-row.is-qualify .dp-rank-no {
   color: var(--dp-color1);
+}
+
+.dp-rank-ava {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #141821;
+  border: 1px solid rgba(var(--dp-gold-rgb), 0.36);
+  flex-shrink: 0;
 }
 
 .dp-rank-ava img {
@@ -1837,91 +1643,107 @@ body[data-mode="prod"] .dp-dark-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .dp-rank-name-wrap {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .dp-rank-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--dp-color2);
+  font-size: 15px;
+  font-weight: 500;
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.dp-rank-club-crest {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .dp-qualify-chip {
   height: 16px;
   padding: 0 5px;
-  border-radius: 4px;
-  background: var(--dp-bg14);
+  border-radius: 0;
+  background: var(--dp-chip-sel-bg);
   color: var(--dp-color1);
   font-size: 10px;
   font-weight: 600;
+  line-height: 16px;
+  flex-shrink: 0;
+}
+
+.dp-rank-votes-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   flex-shrink: 0;
 }
 
 .dp-rank-votes {
   font-family: var(--font-din);
-  font-size: 14px;
+  font-size: 15.5px;
+  line-height: 18px;
   font-weight: 700;
-  color: var(--dp-color2);
-  flex-shrink: 0;
-}
-
-.dp-rank-sub {
-  font-size: 11px;
-  color: var(--dp-color4);
-  margin: 2px 0 5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #F1F1F4;
 }
 
 .dp-rank-bar-track {
-  height: 5px;
-  border-radius: 100px;
-  background: var(--dp-bg2);
+  width: 100%;
+  height: 5.5px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
 .dp-rank-bar-fill {
   height: 100%;
-  border-radius: 100px;
+  border-radius: 0;
   background: var(--dp-color1);
 }
 
 .dp-rank-bar-fill.muted {
-  background: var(--dp-color5);
-  opacity: 0.45;
+  background: rgba(231, 173, 82, 0.42);
 }
 
-/* ==================== 10. 弹窗体系（位置快选抽屉 / 全年数据及荣誉 / 分享阵型海报 / 规则） ==================== */
+/* ==================== 10. 居中黑金盛典弹窗系统（对齐 2026年度MVP） ==================== */
 .dp-modal-mask {
   position: fixed;
   inset: 0;
   background: var(--dp-alert-dim);
-  z-index: 90;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 100;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding: 10px 14px;
 }
 
 .dp-modal-sheet {
   position: relative;
   width: 100%;
-  max-width: 480px;
-  max-height: 88dvh;
-  background: var(--dp-bg1);
-  border-radius: 12px 12px 0 0;
-  padding: 20px; /* 遵循规范 §3.1 弹窗内边距 20pt */
+  max-width: 430px;
+  max-height: 92dvh;
   overflow-y: auto;
+  background:
+    radial-gradient(110% 44% at 50% 0%, rgba(var(--dp-gold-rgb), 0.11) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(23, 26, 35, 0.96) 0%, rgba(12, 14, 19, 0.98) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--dp-color2);
+  border-radius: 0;
+  padding: 18px 18px 20px;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.82);
 }
 
 .dp-modal-close {
@@ -1930,8 +1752,8 @@ body[data-mode="prod"] .dp-dark-header {
   right: 14px;
   width: 28px;
   height: 28px;
-  border-radius: 100px;
-  background: var(--dp-bg2);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.10);
   color: var(--dp-color3);
   font-size: 14px;
   display: inline-flex;
@@ -1940,28 +1762,22 @@ body[data-mode="prod"] .dp-dark-header {
   z-index: 3;
 }
 
-/* 位置快选抽屉列表 */
+/* 位置快选列表 */
 .dp-picker-head {
   padding-right: 32px;
   margin-bottom: 12px;
 }
 
 .dp-picker-title {
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 600;
-  color: var(--dp-color2);
-}
-
-.dp-picker-sub {
-  font-size: 12px;
-  color: var(--dp-color4);
-  margin-top: 2px;
+  color: #FFFFFF;
 }
 
 .dp-picker-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .dp-picker-item {
@@ -1969,22 +1785,23 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  border-radius: 8px;
-  background: var(--dp-bg2);
-  border: none;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .dp-picker-item.is-here {
-  background: var(--dp-bg14);
+  background: rgba(var(--dp-gold-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--dp-gold-rgb), 0.45);
 }
 
 .dp-picker-ava {
   position: relative;
   width: 44px;
   height: 44px;
-  border-radius: 100px;
+  border-radius: 50%;
   overflow: hidden;
-  background: #1D2328;
+  background: #141821;
+  border: 1px solid rgba(var(--dp-gold-rgb), 0.35);
   flex-shrink: 0;
 }
 
@@ -2003,13 +1820,13 @@ body[data-mode="prod"] .dp-dark-header {
 .dp-picker-name-line {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .dp-picker-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--dp-color2);
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2017,13 +1834,13 @@ body[data-mode="prod"] .dp-dark-header {
 
 .dp-picker-club {
   font-size: 11px;
-  color: var(--dp-color4);
+  color: var(--muted);
   flex-shrink: 0;
 }
 
 .dp-picker-stat {
   font-size: 11.5px;
-  color: var(--dp-color3);
+  color: #D6D6DC;
   margin-top: 1px;
   white-space: nowrap;
   overflow: hidden;
@@ -2031,45 +1848,44 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-picker-votes {
-  font-size: 10.5px;
-  color: var(--dp-color4);
+  font-size: 11px;
+  color: var(--dp-color1);
 }
 
 .dp-picker-btn {
-  height: 30px;
+  height: 32px;
   min-width: 68px;
   padding: 0 10px;
-  border-radius: 100px;
+  border-radius: 0;
   background: var(--dp-color1);
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--dp-gold-ink);
+  font-size: 12.5px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
 .dp-picker-btn.current {
-  background: transparent;
-  border: 1px solid var(--dp-color1);
-  color: var(--dp-color1);
+  background: rgba(var(--dp-gold-rgb), 0.14);
+  color: var(--dp-gold-bright);
+  box-shadow: inset 0 0 0 1px var(--dp-gold-mid);
 }
 
-/* 全年数据及荣誉三栏弹窗 (无冗余分割线) */
+/* 全年数据及荣誉三栏面板（对齐 2026年度MVP ref_mvp_modal.png） */
 .dp-honors-modal-head {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding-bottom: 4px;
-  margin-bottom: 12px;
-  border-bottom: none;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
   padding-right: 28px;
 }
 
 .dp-hm-ava {
   width: 48px;
   height: 48px;
-  border-radius: 100px;
-  background: #1D2328;
-  border: none;
+  border-radius: 50%;
+  background: #141821;
+  border: 1.5px solid var(--dp-gold-solid);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -2082,106 +1898,183 @@ body[data-mode="prod"] .dp-dark-header {
 }
 
 .dp-hm-title {
-  font-size: 16.5px;
+  font-size: 17px;
+  line-height: 22px;
   font-weight: 600;
-  color: var(--dp-color2);
+  color: #FFFFFF;
 }
 
 .dp-hm-sub {
   font-size: 12px;
+  line-height: 18px;
   color: var(--dp-color4);
-  margin-top: 2px;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dp-team-crest-sm {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.dp-team-flag-sm {
+  width: 20px;
+  height: 13.5px;
+  object-fit: cover;
+  vertical-align: middle;
 }
 
 .dp-hm-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: 3px;
+  height: 38px;
   padding: 3px;
-  height: 36px;
   margin-bottom: 12px;
-  background: var(--dp-bg2);
-  border: none;
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 0;
 }
 
 .dp-hm-tab {
-  position: relative;
   height: 100%;
-  border-radius: 6px;
-  color: var(--dp-color4);
+  padding: 0 4px;
+  background: transparent;
+  border-radius: 0;
+  color: rgba(242, 236, 224, 0.84);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .dp-hm-tab.active {
-  background: var(--dp-bg1);
-  color: var(--dp-color1);
+  background: var(--dp-selected-surface);
+  color: #FAFAFB;
+  font-weight: 700;
+}
+
+.dp-hm-scope-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dp-hm-team-pill {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 0;
+  font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(12, 16, 20, 0.06);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-hm-team-pill.club {
+  background: rgba(var(--dp-gold-rgb), 0.16);
+  color: var(--dp-gold-bright);
+}
+
+.dp-hm-team-pill.nt {
+  background: rgba(74, 179, 255, 0.16);
+  color: var(--dp-blue);
+}
+
+.dp-hm-period {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .dp-hm-radar-box {
-  background: var(--dp-bg2);
-  border: none;
-  border-radius: 8px;
-  padding: 8px 4px;
-  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0;
+  padding: 6px 2px 4px;
+  margin-bottom: 10px;
   display: flex;
+  align-items: center;
   justify-content: center;
 }
 
 .dp-hm-radar-svg {
   width: 100%;
-  max-width: 310px;
+  max-width: 332px;
   height: auto;
+  display: block;
 }
 
 .dp-hm-stat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 6px;
 }
 
 .dp-hm-stat-cell {
-  background: var(--dp-bg2);
-  border: none;
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.045);
+  border-radius: 0;
   padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  gap: 2px;
+}
+
+.dp-hm-stat-cell.span-3 {
+  grid-column: span 3;
+}
+
+.dp-hm-stat-cell.span-4 {
+  grid-column: span 4;
 }
 
 .dp-hm-stat-val {
   font-family: var(--font-din);
   font-size: 15.5px;
+  line-height: 19px;
   font-weight: 700;
-  color: var(--dp-color2);
+  color: #FFFFFF;
+}
+
+.dp-hm-stat-cell.is-accent-club .dp-hm-stat-val {
+  color: var(--dp-color1);
+}
+
+.dp-hm-stat-cell.is-accent-nt .dp-hm-stat-val {
+  color: var(--dp-blue);
 }
 
 .dp-hm-stat-lbl {
   font-size: 11px;
-  color: var(--dp-color4);
-  margin-top: 1px;
+  line-height: 14px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .dp-hm-sec + .dp-hm-sec {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .dp-hm-sec-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--dp-color2);
-  margin-bottom: 7px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 8px;
 }
 
 .dp-hm-bar {
   width: 3.5px;
-  height: 13px;
-  border-radius: 4px;
+  height: 14px;
+  border-radius: 0;
   background: var(--dp-color1);
 }
 
@@ -2200,50 +2093,303 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 40px;
-  padding: 5px 12px;
-  border-radius: 8px;
-  background: var(--dp-bg2);
-  border: none;
-  font-size: 13px;
+  min-height: 44px;
+  padding: 5px 12px 5px 14px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 13.5px;
   font-weight: 500;
+  color: #FFFFFF;
 }
 
 .dp-hm-row.is-champ {
-  background: rgba(255, 234, 198, 0.50);
+  background: linear-gradient(90deg, rgba(var(--dp-gold-rgb), 0.18) 0%, rgba(var(--dp-gold-rgb), 0.06) 100%);
   color: var(--dp-amber);
   font-weight: 600;
 }
 
-html[data-theme="dark"] .dp-hm-row.is-champ {
-  background: rgba(73, 65, 51, 0.55);
-}
-
 .dp-hm-trophy-img {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
-/* 海报展示弹窗 */
+/* ==================== 11. 1v1 球员 PK 弹窗（年度MVP同款） ==================== */
+.dp-cmp-head-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 10px;
+}
+
+.dp-cmp-vs-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 4px 0 12px;
+}
+
+.dp-cmp-fighter {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.dp-cmp-f-ava {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #141821;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-cmp-f-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-cmp-fighter.is-left .dp-cmp-f-ava {
+  border: 2px solid var(--dp-color1);
+}
+
+.dp-cmp-fighter.is-right .dp-cmp-f-ava {
+  border: 2px solid #4AB3FF;
+}
+
+.dp-cmp-fighter.is-empty .dp-cmp-f-ava {
+  border: 1.5px dashed #4AB3FF;
+  color: #4AB3FF;
+  font-size: 20px;
+}
+
+.dp-cmp-f-name {
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-cmp-fighter.is-left .dp-cmp-f-name {
+  color: var(--dp-color1);
+}
+
+.dp-cmp-fighter.is-right .dp-cmp-f-name {
+  color: #81CAFF;
+}
+
+.dp-cmp-f-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dp-cmp-vs-emblem {
+  font-size: 22px;
+  font-weight: 700;
+  font-style: italic;
+  color: #CCC6BA;
+}
+
+.dp-cmp-picker-lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 2px 0 8px;
+}
+
+.dp-cmp-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.dp-cmp-pick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0;
+}
+
+.dp-cmp-pick-item.is-selected {
+  background: rgba(74, 179, 255, 0.16);
+  box-shadow: inset 0 0 0 1.5px #4AB3FF;
+}
+
+.dp-cmp-pick-ava {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #141821;
+}
+
+.dp-cmp-pick-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dp-cmp-pick-nm {
+  font-size: 11.5px;
+  color: #FFFFFF;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-cmp-scope-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  padding: 3px;
+  height: 36px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dp-cmp-scope-tab {
+  height: 100%;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dp-cmp-scope-tab.active {
+  background: var(--dp-selected-surface);
+  color: var(--dp-gold-bright);
+  font-weight: 700;
+}
+
+.dp-cmp-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dp-cmp-bar-row {
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.dp-cmp-bar-nums {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dp-cmp-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #C8C8CE;
+}
+
+.dp-cmp-val.is-left { text-align: left; }
+.dp-cmp-val.is-right { text-align: right; }
+.dp-cmp-val.is-left.is-win { color: var(--dp-color1); }
+.dp-cmp-val.is-right.is-win { color: #4AB3FF; }
+
+.dp-cmp-metric-nm {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dp-cmp-dual-track {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.dp-cmp-half-track {
+  height: 4.5px;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+}
+
+.dp-cmp-half-track.is-left {
+  justify-content: flex-end;
+}
+
+.dp-cmp-half-fill.is-left {
+  height: 100%;
+  background: var(--dp-color1);
+}
+
+.dp-cmp-half-fill.is-right {
+  height: 100%;
+  background: #4AB3FF;
+}
+
+/* ==================== 12. 规则弹窗 / 海报弹窗 / 黑金 Toast ==================== */
+.modal-title {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #FFFFFF;
+  padding-right: 32px;
+}
+
+.modal-subtitle {
+  margin-top: 4px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rule-block {
+  background: rgba(255, 255, 255, 0.045);
+  border-radius: 0;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.rule-block h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dp-color1);
+  margin-bottom: 6px;
+}
+
+.rule-block p {
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--dp-color4);
+}
+
 .dp-poster-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .dp-poster-canvas-box {
   width: 100%;
-  max-width: 340px;
-  border-radius: 8px;
+  max-width: 336px;
+  border-radius: 0;
   overflow: hidden;
-  border: none;
-  background: #1D2328;
+  background: #0B0D12;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
 }
 
-.dp-poster-canvas-box canvas,
-.dp-poster-canvas-box img {
+.dp-poster-canvas-box canvas {
   width: 100%;
   height: auto;
   display: block;
@@ -2256,63 +2402,68 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
   width: 100%;
 }
 
-.dp-btn-outline {
+.modal-primary-btn {
+  width: 100%;
   height: 40px;
-  border-radius: 100px;
-  background: var(--dp-bg2);
-  border: none;
-  color: var(--dp-color2);
-  font-size: 13.5px;
+  border-radius: 0;
+  background: var(--dp-color1);
+  color: var(--dp-gold-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.modal-dark-gold-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 0;
+  background: #1C1B10;
+  color: var(--dp-color1);
+  border: 1px solid rgba(var(--dp-gold-rgb), 0.55);
+  font-size: 14px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* 规则说明弹窗 */
-.dp-rules-box h3 {
-  font-size: 16.5px;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-.dp-rule-item {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--dp-bg2);
-  margin-bottom: 8px;
-  font-size: 12.5px;
-  line-height: 18px;
-  color: var(--dp-color3);
-}
-
-.dp-rule-item strong {
-  color: var(--dp-color2);
-  display: block;
-  margin-bottom: 2px;
-}
-
-/* Toast 轻提示 */
 .dp-toast-wrap {
   position: fixed;
+  top: 50%;
   left: 50%;
-  top: 52%;
   transform: translate(-50%, -50%);
-  z-index: 120;
-  pointer-events: none;
+  z-index: 200;
   display: flex;
   flex-direction: column;
-  gap: 6px;
   align-items: center;
+  gap: 8px;
+  pointer-events: none;
 }
 
 .dp-toast {
-  padding: 9px 16px;
-  border-radius: 8px;
-  background: rgba(12, 16, 20, 0.88);
-  color: #FFFFFF;
-  font-size: 13px;
+  background: rgba(18, 21, 29, 0.95);
+  border: 1px solid rgba(var(--dp-gold-rgb), 0.48);
+  color: var(--dp-gold-bright);
+  border-radius: 0;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  line-height: 20px;
   font-weight: 500;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   max-width: 310px;
   text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+}
+
+@media (max-width: 370px) {
+  .dp-player-card { --pad: 8px; }
+  .dp-pcard-name { font-size: 14.5px; }
+  .dp-pcard-stat { font-size: 11.5px; }
+  .dp-vote-num { font-size: 14px; }
+  .dp-vote-btn { width: 64px; font-size: 12.5px; }
+  .dp-primary-capsule { min-width: 118px; font-size: 13px; }
 }
 
   </style>
@@ -2541,68 +2692,65 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
 <body data-layout="top-nav" data-mode="prod">
   <div class="dqd-app-shell layout-top-nav" id="appShell">
 
-    <!-- 顶部赛事沉浸暗色区 (#1D2328 遵循规范 §1.4 matchDetailFaceForcedDark，无任何内部调试控件) -->
+    <!-- 顶部赛事沉浸黑金区（对齐 2026年度MVP 盛典主视觉，无任何调试控件） -->
     <header class="dp-dark-header">
       <div class="dp-hero-stage">
         <div class="dp-hero-mural" aria-hidden="true">
-          <img src="./assets/brand/hero-10-silhouettes-sm.png?v=1.0" alt="" class="dp-hero-mural-img" fetchpriority="high" />
+          <img src="./assets/brand/hero-10-silhouettes-sm.png?v=2.0" alt="" class="dp-hero-mural-img" fetchpriority="high" />
         </div>
 
         <div class="dp-navbar">
           <div class="dp-brand-lockup">
             <img src="data:image/png;base64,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" alt="懂球帝" class="dp-official-logo" width="94" height="24" />
-            <span class="dp-cobrand-sep" aria-hidden="true"></span>
-            <span class="dp-event-sub"><span class="din-num">2026</span>年度评选</span>
           </div>
 
           <div class="dp-nav-actions">
+            <button type="button" class="dp-bgm-toggle" id="btnToggleBgm" aria-label="背景音乐开关" title="背景音乐开关">
+              <svg class="dp-bgm-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+                <line class="dp-bgm-mute-slash" x1="3" y1="3" x2="21" y2="21"/>
+              </svg>
+            </button>
             <button type="button" class="dp-header-pill" id="btnOpenRules">规则</button>
-            <button type="button" class="dp-header-pill green-outline" id="btnTopShare">
+            <button type="button" class="dp-header-pill" id="btnTopShare">
               <span id="topShareText">分享</span>
             </button>
           </div>
         </div>
 
-        <button type="button" class="dp-bgm-toggle" id="btnToggleBgm" aria-label="背景音乐开关" title="背景音乐开关">
-          <svg class="dp-bgm-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l12-2v13"/>
-            <circle cx="6" cy="18" r="3"/>
-            <circle cx="18" cy="16" r="3"/>
-            <line class="dp-bgm-mute-slash" x1="3" y1="3" x2="21" y2="21"/>
-          </svg>
-        </button>
-
         <div class="dp-hero-body">
           <h1 class="dp-hero-title"><span class="dp-hero-year">2026</span>足坛年度最佳阵容</h1>
           <div class="dp-hero-meta">
-            <span><i class="dp-live-dot"></i><b class="din-num" id="statParticipants">386,420</b> 人已参与</span>
+            <span><i class="dp-live-dot"></i><b class="din-num" id="statParticipants">0</b> 人已参与</span>
             <button type="button" class="dp-user-bind-chip hidden" id="btnUserBindChip"></button>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- 一级顶部双栏分割线框导航 -->
+    <!-- 一级顶部双栏导航（对齐 2026年度MVP 吸顶暗金底线导航） -->
     <nav class="dp-top-tabs" id="pageNavTabs" role="tablist" aria-label="页面导航">
       <button type="button" class="dp-top-tab active" data-page="vote">
-        <svg class="dp-top-tab-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="3"/>
-          <line x1="3" y1="12" x2="21" y2="12"/>
-          <circle cx="12" cy="12" r="3"/>
+        <svg class="dp-top-tab-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M9 12l2 2 4-4"/>
         </svg>
-        <span class="dp-tab-txt">排阵主场</span>
+        <span class="dp-tab-txt">投票主场</span>
         <em class="dp-badge-red din-num hidden" id="navPickBadge">0/12</em>
       </button>
       <button type="button" class="dp-top-tab" data-page="rank">
         <svg class="dp-top-tab-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
         </svg>
-        <span class="dp-tab-txt">实时票榜</span>
+        <span class="dp-tab-txt">实时榜单</span>
       </button>
     </nav>
 
-    <!-- ==================== 模块 1：排阵主场 ==================== -->
+    <!-- ==================== 模块 1：投票主场 ==================== -->
     <main class="dp-page" id="pageVote">
+      <!-- 主帅选项与最佳阵型同一模块 -->
       <section class="dp-pitch-card" aria-label="年度最佳阵容与主帅">
         <div class="dp-pitch-topbar">
           <div class="dp-pitch-title-left">
@@ -2610,7 +2758,7 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
             <span class="dp-pitch-progress" id="pitchProgressText">已选 <b class="din-num">0/12</b></span>
           </div>
           <div class="dp-pitch-actions">
-            <button type="button" class="dp-pitch-tool-btn subtle hidden" id="btnClearLineup">清空</button>
+            <button type="button" class="dp-pitch-tool-btn hidden" id="btnClearLineup">清空</button>
           </div>
         </div>
 
@@ -2618,12 +2766,12 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
 
         <div class="dp-pitch-field" id="pitchField">
           <svg class="dp-pitch-lines-svg" viewBox="0 0 340 420" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="92" y="0" width="156" height="52" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-            <path d="M 138 52 A 36 36 0 0 0 202 52" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
-            <line x1="0" y1="210" x2="340" y2="210" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-            <circle cx="170" cy="210" r="40" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-            <rect x="92" y="368" width="156" height="52" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-            <path d="M 138 368 A 36 36 0 0 1 202 368" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+            <rect x="92" y="0" width="156" height="52" fill="none" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+            <path d="M 138 52 A 36 36 0 0 0 202 52" fill="none" stroke="rgba(231,173,82,0.13)" stroke-width="1"/>
+            <line x1="0" y1="210" x2="340" y2="210" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+            <circle cx="170" cy="210" r="40" fill="none" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+            <rect x="92" y="368" width="156" height="52" fill="none" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+            <path d="M 138 368 A 36 36 0 0 1 202 368" fill="none" stroke="rgba(231,173,82,0.13)" stroke-width="1"/>
           </svg>
           <div class="dp-pitch-nodes" id="pitchNodesHost"></div>
         </div>
@@ -2643,21 +2791,8 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
       <div class="dp-candidate-grid" id="candidateGrid"></div>
     </main>
 
-    <!-- ==================== 模块 2：实时票榜 ==================== -->
+    <!-- ==================== 模块 2：实时榜单 ==================== -->
     <main class="dp-page hidden" id="pageRank">
-      <section class="dp-danmaku-box" aria-label="实时热评">
-        <div class="dp-dm-header">
-          <div class="dp-dm-title-group">
-            <span class="dp-dm-title"><i class="dp-live-dot"></i>实时热评</span>
-          </div>
-          <div class="dp-dm-tools">
-            <button type="button" class="dp-dm-btn" id="btnToggleDanmaku">暂停</button>
-            <button type="button" class="dp-dm-btn green" id="btnGoArticleComment">去评论 ›</button>
-          </div>
-        </div>
-        <div class="dp-dm-viewport" id="danmakuViewport"></div>
-      </section>
-
       <section class="dp-live-xi-card" aria-label="实时最佳阵容">
         <div class="dp-live-xi-head">
           <h2 class="dp-live-xi-title"><i class="dp-live-dot"></i>实时最佳阵容</h2>
@@ -2678,6 +2813,18 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
 
       <div class="dp-podium-grid" id="podiumContainer"></div>
 
+      <div class="dp-rank-tools">
+        <section class="dp-danmaku-box" aria-label="实时热评">
+          <span class="dp-dm-title">热评</span>
+          <div class="dp-dm-viewport" id="danmakuViewport"></div>
+        </section>
+        <button type="button" class="dp-pk-entry" id="btnCompare">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h14l-4-4M17 14H3l4 4"/>
+          </svg>球员 PK
+        </button>
+      </div>
+
       <div class="dp-standings-card">
         <div class="dp-standings-legend" id="rankCutoffNotice">
           <span><i class="dp-lg-dot fan"></i>前锋得票前 <b class="din-num">3</b> 名入选年度最佳阵容</span>
@@ -2686,7 +2833,7 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
       </div>
     </main>
 
-    <!-- 底部阵容进度与提交栏 -->
+    <!-- 底部黑曜悬浮选票提交栏（对齐 2026年度MVP） -->
     <div class="dp-ballot-bar" id="votingDock">
       <div class="dp-ballot-inner">
         <div class="dp-line-pills" id="dockLinePills"></div>
@@ -2697,6 +2844,7 @@ html[data-theme="dark"] .dp-hm-row.is-champ {
     </div>
   </div>
 
+  <!-- 居中黑金盛典弹窗遮罩 -->
   <div class="dp-modal-mask hidden" id="modalBackdrop">
     <div class="dp-modal-sheet" id="modalSheet" role="dialog" aria-modal="true">
       <button type="button" class="dp-modal-close" id="btnCloseModal" aria-label="关闭">✕</button>
@@ -7262,11 +7410,11 @@ window.BEST_XI_DATA = {
   <script>
 /* [inlined] app.js */
 /**
- * 2026足坛年度最佳阵容评选 · 前端核心交互引擎
+ * 2026足坛年度最佳阵容评选 · 前端核心交互引擎（黑金盛典版 · 对齐 2026年度MVP UI 与布局体系）
  * 规则配置：
- * - 固定 4-3-3 官方阵型：前锋10选3 + 中场10选3 + 后卫10选4 + 门将5选1 + 年度最佳主帅5选1（共11球员+1主帅）
- * - 球员头像与队徽：实时对接懂球帝官方球员库接口 (/api/dqd/roster) + 同源防跨域代理 (/api/dqd/image)
- * - 计票排名：纯按球迷投票得票数分位置实时排名，每个懂球帝账号限投 1 次
+ * - 固定 4-3-3 官方阵型：主帅5选1 + 前锋10选3 + 中场10选3 + 后卫10选4 + 门将5选1（共11球员+1主帅统一模块）
+ * - 球员头像、队徽与国旗：对接懂球帝官方球员库同源高清素材包
+ * - 计票排名：纯按球迷得票分位置实时排名，每个懂球帝账号限投 1 次
  */
 (function () {
   'use strict';
@@ -7285,7 +7433,7 @@ window.BEST_XI_DATA = {
 
   const PITCH_SLOTS = DATA.formation433.slots; // 11 slots
   const COACH_SLOT = DATA.formation433.coachSlot;
-  const ALL_SLOTS = [COACH_SLOT, ...PITCH_SLOTS]; // 12 slots total (Coach first at top)
+  const ALL_SLOTS = [COACH_SLOT, ...PITCH_SLOTS]; // 12 slots total (Coach at top)
   const LINE_ORDER = ['COACH', 'FW', 'MF', 'DF', 'GK'];
   const SLOTS_BY_LINE = {
     FW: ['LW', 'ST', 'RW'],
@@ -7339,7 +7487,11 @@ window.BEST_XI_DATA = {
   }
 
   function hasCloudDatabase() {
-    return Boolean(window.BEST_XI_CLOUD && typeof window.BEST_XI_CLOUD.isConfigured === 'function' && window.BEST_XI_CLOUD.isConfigured());
+    return Boolean(
+      window.BEST_XI_CLOUD &&
+        typeof window.BEST_XI_CLOUD.isConfigured === 'function' &&
+        window.BEST_XI_CLOUD.isConfigured()
+    );
   }
 
   function getCurrentVoterKey() {
@@ -7378,14 +7530,12 @@ window.BEST_XI_DATA = {
     return rawUrl;
   }
 
-  function buildFallbackAvatarSvg(name, color) {
+  function buildFallbackAvatarSvg(name) {
     const ch = String(name || '球员').slice(0, 2);
-    const bg = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#262E35';
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="${bg}"/><text x="48" y="55" text-anchor="middle" fill="#FFFFFF" font-family="PingFang SC, sans-serif" font-size="24" font-weight="600">${ch}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#20242E"/><text x="48" y="55" text-anchor="middle" fill="#E7AD52" font-family="PingFang SC, sans-serif" font-size="24" font-weight="600">${ch}</text></svg>`;
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
 
-  // 全局头像降级容灾：同源代理不可用时自动退回懂球帝官方 CDN 直连图，再次失败退回姓名徽章
   window.__onDqdImgErr = function (imgEl) {
     if (!imgEl) return;
     const raw = imgEl.getAttribute('data-raw-src') || '';
@@ -7397,7 +7547,7 @@ window.BEST_XI_DATA = {
     }
     if (step <= 1) {
       imgEl.setAttribute('data-err-step', '2');
-      imgEl.src = buildFallbackAvatarSvg(imgEl.getAttribute('alt') || '', '#262E35');
+      imgEl.src = buildFallbackAvatarSvg(imgEl.getAttribute('alt') || '');
     }
   };
 
@@ -7439,8 +7589,6 @@ window.BEST_XI_DATA = {
   });
 
   const saved = loadSaved();
-  const systemPrefersDark =
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const rawHash = (location.hash || '').replace('#', '');
 
   function sanitizeLineupObj(rawObj) {
@@ -7456,17 +7604,20 @@ window.BEST_XI_DATA = {
   }
 
   const state = {
-    theme: IS_PROD_VIEW ? (systemPrefersDark ? 'dark' : 'light') : saved.theme === 'dark' ? 'dark' : 'light',
+    theme: 'dark',
     activePage: rawHash === 'rank' ? 'rank' : 'vote',
-    stage: IS_PROD_VIEW ? 'voting' : saved.stage || 'voting', // 'voting' | 'finale'
+    stage: IS_PROD_VIEW ? 'voting' : saved.stage || 'voting',
     env: IS_IN_DQD_APP ? 'app_guest' : 'app_logged',
     dqdAuth: { inApp: IS_IN_DQD_APP, authorization: '', uuid: '' },
     dqdUser: { uid: '', username: '', avatar: '', isLogged: false },
-    lineFilter: 'ALL',        // 'ALL' | 'FW' | 'MF' | 'DF' | 'GK' | 'COACH'
-    leaderboardTab: 'FW',     // 'FW' | 'MF' | 'DF' | 'GK' | 'COACH'
+    lineFilter: 'ALL',
+    leaderboardTab: 'FW',
     focusedSlotId: null,
     draftLineup: sanitizeLineupObj(saved.draftLineup) || emptyLineupMap(),
-    votedLineup: saved.votedLineup && Object.values(sanitizeLineupObj(saved.votedLineup) || {}).every(Boolean) ? sanitizeLineupObj(saved.votedLineup) : null,
+    votedLineup:
+      saved.votedLineup && Object.values(sanitizeLineupObj(saved.votedLineup) || {}).every(Boolean)
+        ? sanitizeLineupObj(saved.votedLineup)
+        : null,
     myReviewerNo: saved.myReviewerNo || null,
     votesById: Object.assign({}, defaultVotes, saved.votesById || {}),
     participantCount:
@@ -7475,13 +7626,11 @@ window.BEST_XI_DATA = {
         : START_ZERO_OFFLINE
         ? 0
         : DATA.meta.baseParticipantCount,
-    danmakuPaused: false,
     danmaku: JSON.parse(JSON.stringify(DATA.initialDanmaku || [])),
     articleId: resolveBoundArticleId(),
     bgmPlaying: false
   };
 
-  // URL ?picks=slot:id,slot:id 支持从微信外链唤起懂球帝 APP 时无缝带入已排阵容
   (function restoreLineupFromQuery() {
     if (state.votedLineup) return;
     try {
@@ -7524,7 +7673,6 @@ window.BEST_XI_DATA = {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          theme: state.theme,
           stage: state.stage,
           draftLineup: state.draftLineup,
           votedLineup: state.votedLineup,
@@ -7600,7 +7748,6 @@ window.BEST_XI_DATA = {
       .sort((a, b) => (state.votesById[b.id] || 0) - (state.votesById[a.id] || 0));
   }
 
-  // 计算实时球迷票选最高得票 4-3-3 最佳阵 + 最佳主帅
   function computeLiveFanBestXi() {
     const topFW = getCandidatesByLineSorted('FW').slice(0, 3);
     const topMF = getCandidatesByLineSorted('MF').slice(0, 3);
@@ -7611,7 +7758,6 @@ window.BEST_XI_DATA = {
     function assignSmartSlots(players, slotIds) {
       const assigned = {};
       const remaining = players.slice();
-      // 先按球员惯用槽位分配
       remaining.slice().forEach((p) => {
         if (p.preferredSlot && slotIds.includes(p.preferredSlot) && !assigned[p.preferredSlot]) {
           assigned[p.preferredSlot] = p;
@@ -7637,18 +7783,13 @@ window.BEST_XI_DATA = {
     };
   }
 
-  /* ==================== 懂球帝官方球员库实时头像同步 (/api/dqd/roster) ==================== */
+  /* ==================== 懂球帝官方球员库实时头像同步 ==================== */
   async function syncLiveDqdAvatars(forceRefresh = false) {
-    const badge = document.getElementById('avatarApiStatus');
-    if (!hasLocalPythonApi()) {
-      if (badge) badge.textContent = `懂球帝库头像已连通(${DATA.candidates.length})`;
-      return;
-    }
+    if (!hasLocalPythonApi()) return;
     try {
-      if (forceRefresh && badge) badge.textContent = '同步懂球帝库中...';
       const url = resolveApiUrl(`/api/dqd/roster${forceRefresh ? '?refresh=1' : ''}`);
       const resp = await fetch(url, { cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      if (!resp.ok) return;
       const payload = await resp.json();
       const map = (payload && payload.players) || {};
       let updated = 0;
@@ -7660,30 +7801,16 @@ window.BEST_XI_DATA = {
         if (remote.nationLogoUrl) c.nationLogoUrl = remote.nationLogoUrl;
         updated++;
       });
-      if (badge) {
-        badge.textContent = `懂球帝库头像已连通(${updated})`;
-      }
       if (forceRefresh) {
         renderAll();
-        showToast(`已从懂球帝球员库实时刷新 ${updated} 位候选头像`);
+        showToast(`已从懂球帝球员库刷新 ${updated} 位候选头像`);
       } else if (updated > 0) {
         renderAll();
       }
-    } catch (_) {
-      if (badge) badge.textContent = '懂球帝库 CDN 头像直连';
-    }
+    } catch (_) {}
   }
 
   /* ==================== 懂球帝端内 JSBridge 账号识别与投票服务通信 ==================== */
-  function hasNativeDqdContainer() {
-    return Boolean(
-      IS_IN_DQD_APP ||
-        (window.DQDBridge && typeof window.DQDBridge.findNative === 'function' && window.DQDBridge.findNative()) ||
-        window.WebViewJavascriptBridge ||
-        window.$bridge
-    );
-  }
-
   function buildAuthHeaders() {
     const h = {
       'Content-Type': 'application/json',
@@ -7719,7 +7846,6 @@ window.BEST_XI_DATA = {
   }
 
   async function fetchRemoteVoteState() {
-    // 1. 优先直连 24 小时云端实时票库 (Supabase Singapore)
     if (hasCloudDatabase()) {
       try {
         const data = await window.BEST_XI_CLOUD.fetchState(getCurrentVoterKey());
@@ -7737,10 +7863,13 @@ window.BEST_XI_DATA = {
           if (data.votingClosed) {
             state.stage = 'finale';
           }
-          if (data.myLineup && typeof data.myLineup === 'object' && Object.keys(data.myLineup).length === 12) {
-            state.votedLineup = data.myLineup;
-            state.draftLineup = Object.assign(emptyLineupMap(), data.myLineup);
-            if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+          if (data.myLineup && typeof data.myLineup === 'object') {
+            const cleanVoted = sanitizeLineupObj(data.myLineup);
+            if (cleanVoted && Object.values(cleanVoted).every(Boolean)) {
+              state.votedLineup = cleanVoted;
+              state.draftLineup = Object.assign(emptyLineupMap(), cleanVoted);
+              if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+            }
           }
           persistState();
           renderAll();
@@ -7749,7 +7878,6 @@ window.BEST_XI_DATA = {
       } catch (_) {}
     }
 
-    // 2. 本地 Python 服务兜底
     if (!hasLocalPythonApi()) return;
     try {
       const resp = await fetch(resolveApiUrl('/api/vote-state'), {
@@ -7773,10 +7901,13 @@ window.BEST_XI_DATA = {
       if (data.votingClosed) {
         state.stage = 'finale';
       }
-      if (data.myLineup && typeof data.myLineup === 'object' && Object.keys(data.myLineup).length === 12) {
-        state.votedLineup = data.myLineup;
-        state.draftLineup = Object.assign(emptyLineupMap(), data.myLineup);
-        if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+      if (data.myLineup && typeof data.myLineup === 'object') {
+        const cleanVoted = sanitizeLineupObj(data.myLineup);
+        if (cleanVoted && Object.values(cleanVoted).every(Boolean)) {
+          state.votedLineup = cleanVoted;
+          state.draftLineup = Object.assign(emptyLineupMap(), cleanVoted);
+          if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+        }
       }
       persistState();
       renderAll();
@@ -7784,14 +7915,6 @@ window.BEST_XI_DATA = {
   }
 
   /* ==================== 渲染引擎 ==================== */
-  function applyTheme() {
-    document.documentElement.setAttribute('data-theme', state.theme);
-    const btn = document.getElementById('btnToggleTheme');
-    if (btn) {
-      btn.textContent = state.theme === 'dark' ? '☀️ 日间' : '🌙 夜间';
-    }
-  }
-
   function renderHeaderMeta() {
     const partEl = document.getElementById('statParticipants');
     if (partEl) partEl.textContent = formatNumber(state.participantCount);
@@ -7800,10 +7923,10 @@ window.BEST_XI_DATA = {
     if (bindChip) {
       if (state.dqdUser.isLogged && state.dqdUser.username) {
         bindChip.className = 'dp-user-bind-chip is-bound';
-        bindChip.textContent = `✓ @${state.dqdUser.username}`;
-      } else if (IS_IN_DQD_APP || state.env === 'app_guest') {
+        bindChip.textContent = `✓ 已绑定 @${state.dqdUser.username}`;
+      } else if (IS_IN_DQD_APP || (!IS_PROD_VIEW && state.env === 'app_guest')) {
         bindChip.className = 'dp-user-bind-chip is-unlogged';
-        bindChip.textContent = '点击登录懂球帝账号';
+        bindChip.textContent = '登录懂球帝账号 ›';
       } else {
         bindChip.className = 'dp-user-bind-chip hidden';
       }
@@ -7813,10 +7936,10 @@ window.BEST_XI_DATA = {
     const badge = document.getElementById('navPickBadge');
     if (badge) {
       if (hasVoted()) {
-        badge.className = 'dp-badge-red din-num is-ready';
+        badge.className = 'dp-badge-red din-num';
         badge.textContent = '已投';
       } else if (totalPicked > 0) {
-        badge.className = `dp-badge-red din-num${totalPicked === 12 ? ' is-ready' : ''}`;
+        badge.className = 'dp-badge-red din-num';
         badge.textContent = `${totalPicked}/12`;
       } else {
         badge.className = 'dp-badge-red din-num hidden';
@@ -7843,7 +7966,7 @@ window.BEST_XI_DATA = {
     const btnClr = document.getElementById('btnClearLineup');
     if (btnClr) btnClr.classList.toggle('hidden', locked || pickedTotal === 0);
 
-    // 1. 模块内顶部：年度最佳主帅席栏
+    // 1. 模块内顶部：年度最佳主帅席
     const coachId = lineup.COACH;
     const coach = coachId ? candidateMap[coachId] : null;
     coachHost.className = `dp-coach-bar${coach ? ' is-filled' : ''}`;
@@ -7874,7 +7997,7 @@ window.BEST_XI_DATA = {
       `;
     }
 
-    // 2. 下方：年度最佳阵容绿茵场（空头像框下不展示任何位置小标注）
+    // 2. 模块内下方：11人战术球场（空头像框无小标注）
     host.innerHTML = PITCH_SLOTS.map((slot) => {
       const cid = lineup[slot.slotId];
       const player = cid ? candidateMap[cid] : null;
@@ -7931,41 +8054,34 @@ window.BEST_XI_DATA = {
 
     const dockPills = document.getElementById('dockLinePills');
     if (dockPills) {
-      dockPills.innerHTML = LINE_ORDER
-        .map((lc) => {
-          const cnt = getPickedCount(lc);
-          const lim = LINE_META[lc].limit;
-          const done = cnt >= lim;
-          return `
-            <button type="button" class="dp-line-pill${done ? ' done' : ''}" data-dock-line="${lc}">
-              <span class="lp-name">${LINE_META[lc].name}</span>
-              <span class="lp-cnt">${cnt}/${lim}</span>
-            </button>
-          `;
-        })
-        .join('');
+      dockPills.innerHTML = LINE_ORDER.map((lc) => {
+        const cnt = getPickedCount(lc);
+        const lim = LINE_META[lc].limit;
+        const done = cnt >= lim;
+        return `
+          <button type="button" class="dp-line-pill${done ? ' done' : ''}" data-dock-line="${lc}">
+            <span class="lp-name">${LINE_META[lc].name}</span>
+            <span class="lp-cnt">${cnt}/${lim}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     const submitBtn = document.getElementById('btnSubmitBallot');
     const submitTxt = document.getElementById('submitMainText');
     if (submitBtn && submitTxt) {
       const total = getPickedCount();
+      submitBtn.disabled = false;
       if (hasVoted()) {
-        submitBtn.disabled = false;
         submitBtn.className = 'dp-primary-capsule is-poster-ready';
-        submitTxt.textContent = '已投 · 查看阵型海报';
+        submitTxt.textContent = '已投 · 查看海报';
       } else if (state.stage === 'finale') {
-        submitBtn.disabled = false;
         submitBtn.className = 'dp-primary-capsule';
         submitTxt.textContent = '查看最终最佳阵';
       } else if (total < 12) {
-        submitBtn.disabled = false;
-        submitBtn.className = 'dp-primary-capsule';
-        submitBtn.style.opacity = '0.92';
+        submitBtn.className = 'dp-primary-capsule is-incomplete';
         submitTxt.textContent = `还差 ${12 - total} 人 · 继续选`;
       } else {
-        submitBtn.disabled = false;
-        submitBtn.style.opacity = '1';
         submitBtn.className = 'dp-primary-capsule';
         submitTxt.textContent = '提交我的最佳阵';
       }
@@ -7991,7 +8107,7 @@ window.BEST_XI_DATA = {
         const avaSrc = getCandidateAvatarSrc(c);
         const clubSrc = getCandidateClubLogoSrc(c);
         const natSrc = getCandidateNationLogoSrc(c);
-        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}50` : 'rgba(48,181,68,0.25)';
+        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}48` : 'rgba(231,173,82,0.22)';
 
         let btnClass = 'dp-vote-btn';
         let btnLabel = '+ 选TA';
@@ -8031,24 +8147,21 @@ window.BEST_XI_DATA = {
               </div>
             </div>
 
-            <div class="dp-pcard-body">
+            <div class="dp-pcard-body" data-open-detail="${c.id}">
               <div class="dp-pcard-name-row">
                 <h3 class="dp-pcard-name">${escapeHtml(c.name)}</h3>
               </div>
               <p class="dp-pcard-stat">${escapeHtml(c.statHeadline)}</p>
               <button type="button" class="dp-honor-btn" data-open-detail="${c.id}">
                 <span>${c.line === 'COACH' ? '执教战绩及荣誉' : '全年数据及荣誉'}</span>
-                <span>›</span>
+                <span class="dp-honor-arrow" aria-hidden="true">›</span>
               </button>
             </div>
 
             <div class="dp-pcard-foot">
-              <div class="dp-vote-count">
-                <span class="dp-vote-prefix">球迷得票</span>
-                <div class="dp-vote-mainline">
-                  <span class="dp-vote-num">${formatNumber(votes)}</span>
-                  <span class="dp-vote-unit">票</span>
-                </div>
+              <div class="dp-vote-mainline">
+                <span class="dp-vote-num din-num">${formatNumber(votes)}</span>
+                <span class="dp-vote-unit">票</span>
               </div>
               <button type="button" class="${btnClass}" data-pick-btn="${c.id}" ${locked && !isPicked ? 'disabled' : ''}>
                 ${btnLabel}
@@ -8060,44 +8173,61 @@ window.BEST_XI_DATA = {
       .join('');
   }
 
-  /* ==================== 模块 2：实时票榜渲染 ==================== */
+  /* ==================== 模块 2：实时榜单渲染（年度MVP同款单行热评 + 金属三甲台 + 黑曜榜单） ==================== */
+  let lastDanmakuSig = '';
   function renderDanmaku() {
     const vp = document.getElementById('danmakuViewport');
     if (!vp) return;
-    vp.classList.toggle('is-paused', state.danmakuPaused);
-    const list = state.danmaku.length ? state.danmaku : DATA.initialDanmaku;
-    const half = Math.ceil(list.length / 2);
-    const row1 = list.slice(0, half);
-    const row2 = list.slice(half).length ? list.slice(half) : row1;
+    const list = state.danmaku && state.danmaku.length ? state.danmaku : DATA.initialDanmaku;
+    const sig = list.map((d) => `${d.id}:${d.text}`).join('|');
+    if (vp.dataset.sig === sig && sig === lastDanmakuSig && vp.children.length > 0) {
+      return;
+    }
+    lastDanmakuSig = sig;
+    vp.dataset.sig = sig;
 
-    const renderRow = (items, cls) => {
-      const doubled = [...items, ...items];
-      return `<div class="dp-dm-track ${cls}">${doubled
-        .map(
-          (d) => `
-          <span class="dp-dm-pill">
-            <span class="dp-dm-user">@${escapeHtml(d.user)}：</span>
-            <span>${escapeHtml(d.text)}</span>
-            ${d.up ? `<span class="dp-dm-up">👍${d.up}</span>` : ''}
-          </span>`
-        )
-        .join('')}</div>`;
-    };
-    vp.innerHTML = renderRow(row1, 'row-1') + renderRow(row2, 'row-2');
+    const doubled = [...list, ...list];
+    vp.innerHTML = `<div class="dm-track">${doubled
+      .map(
+        (d) => `
+        <div class="dm-bubble">
+          ${d.user ? `<span class="dm-user">@${escapeHtml(d.user)}</span>` : ''}
+          <span>${escapeHtml(d.text)}</span>
+        </div>`
+      )
+      .join('')}</div>`;
   }
 
   function renderRankPage() {
-    // 1. 实时最高票 4-3-3 最佳阵球场图
     const liveXi = computeLiveFanBestXi();
     const livePitch = document.getElementById('liveBestXiPitch');
     const liveCoachEl = document.getElementById('liveBestXiCoach');
+
+    if (liveCoachEl) {
+      const topCoach = liveXi.slots.COACH;
+      if (topCoach) {
+        const cv = state.votesById[topCoach.id] || 0;
+        const cAva = getCandidateAvatarSrc(topCoach);
+        liveCoachEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
+            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #E7AD52;" onerror="window.__onDqdImgErr(this)" />
+            <div style="min-width:0;">
+              <div style="font-size:10.5px;color:#E7AD52;font-weight:600;">领跑年度最佳主帅</div>
+              <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
+            </div>
+          </div>
+          <span class="din-num" style="color:#E7AD52;font-weight:700;font-size:13.5px;flex-shrink:0;">${formatNumber(cv)} 票</span>
+        `;
+      }
+    }
+
     if (livePitch) {
       const svgBg = `
         <svg class="dp-pitch-lines-svg" viewBox="0 0 340 336" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="0" y1="168" x2="340" y2="168" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-          <circle cx="170" cy="168" r="34" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-          <rect x="96" y="0" width="148" height="44" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-          <rect x="96" y="292" width="148" height="44" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+          <line x1="0" y1="168" x2="340" y2="168" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+          <circle cx="170" cy="168" r="34" fill="none" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+          <rect x="96" y="0" width="148" height="44" fill="none" stroke="rgba(231,173,82,0.13)" stroke-width="1"/>
+          <rect x="96" y="292" width="148" height="44" fill="none" stroke="rgba(231,173,82,0.13)" stroke-width="1"/>
         </svg>
       `;
       const nodesHtml = PITCH_SLOTS.map((slot) => {
@@ -8118,25 +8248,6 @@ window.BEST_XI_DATA = {
       livePitch.innerHTML = svgBg + nodesHtml;
     }
 
-    if (liveCoachEl) {
-      const topCoach = liveXi.slots.COACH;
-      if (topCoach) {
-        const cv = state.votesById[topCoach.id] || 0;
-        const cAva = getCandidateAvatarSrc(topCoach);
-        liveCoachEl.innerHTML = `
-          <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:34px;height:34px;border-radius:100px;object-fit:cover;box-shadow:0 0 0 1.5px #FFD58D;" onerror="window.__onDqdImgErr(this)" />
-            <div style="min-width:0;">
-              <div style="font-size:10.5px;color:#FFD58D;font-weight:600;">领跑年度最佳主帅</div>
-              <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
-            </div>
-          </div>
-          <span class="din-num" style="color:#5CE070;font-weight:700;font-size:13px;flex-shrink:0;">${formatNumber(cv)} 票</span>
-        `;
-      }
-    }
-
-    // 2. 五大分榜切换状态
     document.querySelectorAll('#leaderboardTabs .dp-seg-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === state.leaderboardTab);
     });
@@ -8149,11 +8260,11 @@ window.BEST_XI_DATA = {
     const noticeEl = document.getElementById('rankCutoffNotice');
     if (noticeEl) {
       noticeEl.innerHTML = `
-        <span><i class="dp-lg-dot fan"></i>${LINE_META[tabLine].name}得票前 <b class="din-num">${cutoff}</b> 名入选${tabLine === 'COACH' ? '年度最佳主帅' : '年度最佳阵容'}</span>
+        <span><i class="dp-lg-dot"></i>${LINE_META[tabLine].name}得票前 <b class="din-num">${cutoff}</b> 名入选${tabLine === 'COACH' ? '年度最佳主帅' : '年度最佳阵容'}</span>
       `;
     }
 
-    // 三甲台 (NO.2 | NO.1 | NO.3)
+    // 年度MVP同款金属质感三甲领奖台 (NO.2 | NO.1 | NO.3)
     const podiumEl = document.getElementById('podiumContainer');
     if (podiumEl && sorted.length >= 3) {
       const order = [
@@ -8164,36 +8275,39 @@ window.BEST_XI_DATA = {
       podiumEl.innerHTML = order
         .map(({ item, rk }) => {
           const v = state.votesById[item.id] || 0;
-          const inXi = rk <= cutoff;
           const isMyVote = Boolean(findCandidateSlot(item.id));
           const ava = getCandidateAvatarSrc(item);
           return `
-            <div class="dp-podium-card rank-${rk}" data-open-detail="${item.id}">
-              <span class="dp-podium-rank-tag">NO.${rk}${isMyVote ? ' · 已选' : ''}</span>
-              <div class="dp-podium-ava">
+            <div class="dp-pod-card place-${rk}" data-open-detail="${item.id}">
+              <div class="dp-pod-top-badges">
+                <span class="dp-pod-badge">${state.stage === 'finale' && rk === 1 ? '👑 NO.1' : `NO.${rk}`}</span>
+                ${isMyVote ? `<span class="dp-qualify-chip">已选</span>` : ''}
+              </div>
+              <div class="dp-pod-ava">
                 <img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(item.avatarUrl)}" alt="${escapeHtml(item.name)}" onerror="window.__onDqdImgErr(this)" />
               </div>
-              <div class="dp-podium-name">${escapeHtml(item.name)}</div>
-              <div class="dp-podium-club">${escapeHtml(item.club)}</div>
-              <div class="dp-podium-votes">${formatWanVotes(v)}</div>
-              <span class="dp-podium-in-tag${inXi ? '' : ' out'}">${inXi ? '当前入围最佳阵' : '提名追赶中'}</span>
+              <div class="dp-pod-name">${escapeHtml(item.name)}</div>
+              <div class="dp-pod-score">${formatWanVotes(v)}</div>
+              <div class="dp-pod-sub">${escapeHtml(item.club)}</div>
             </div>
           `;
         })
         .join('');
     }
 
-    // 完整列表
+    // 年度MVP同款 04 名起黑曜排行榜列表（不与三甲台重复）
     const listHost = document.getElementById('rankListContainer');
     if (listHost) {
-      listHost.innerHTML = sorted
+      const rest = sorted.slice(3);
+      listHost.innerHTML = rest
         .map((c, idx) => {
-          const rk = idx + 1;
+          const rk = idx + 4;
           const v = state.votesById[c.id] || 0;
-          const pct = Math.max(4, Math.round((v / maxVotes) * 100));
+          const pct = v > 0 ? Math.max(5, Math.round((v / maxVotes) * 100)) : 0;
           const inXi = rk <= cutoff;
           const isMyVote = Boolean(findCandidateSlot(c.id));
           const ava = getCandidateAvatarSrc(c);
+          const clubSrc = getCandidateClubLogoSrc(c);
           return `
             <div class="dp-rank-row${inXi ? ' is-qualify' : ''}" data-open-detail="${c.id}">
               <span class="dp-rank-no">${String(rk).padStart(2, '0')}</span>
@@ -8204,12 +8318,14 @@ window.BEST_XI_DATA = {
                 <div class="dp-rank-top">
                   <div class="dp-rank-name-wrap">
                     <span class="dp-rank-name">${escapeHtml(c.name)}</span>
-                    ${inXi ? `<span class="dp-qualify-chip">入选线</span>` : ''}
-                    ${isMyVote ? `<span class="dp-qualify-chip">✓已选</span>` : ''}
+                    ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-rank-club-crest" onerror="this.style.display='none'" />` : ''}
+                    ${inXi ? `<span class="dp-qualify-chip">入围</span>` : ''}
+                    ${isMyVote ? `<span class="dp-qualify-chip">已选</span>` : ''}
                   </div>
-                  <span class="dp-rank-votes">${formatNumber(v)} 票</span>
+                  <div class="dp-rank-votes-col">
+                    <span class="dp-rank-votes">${formatNumber(v)} 票</span>
+                  </div>
                 </div>
-                <div class="dp-rank-sub">${escapeHtml(c.club)} · ${escapeHtml(c.statHeadline)}</div>
                 <div class="dp-rank-bar-track">
                   <div class="dp-rank-bar-fill${inXi ? '' : ' muted'}" style="width:${pct}%;"></div>
                 </div>
@@ -8222,7 +8338,7 @@ window.BEST_XI_DATA = {
   }
 
   function renderAll() {
-    applyTheme();
+    document.documentElement.setAttribute('data-theme', 'dark');
     renderHeaderMeta();
     renderPitchStage();
     renderFilterChipsAndDock();
@@ -8238,14 +8354,13 @@ window.BEST_XI_DATA = {
     document.getElementById('votingDock')?.classList.toggle('hidden', state.activePage !== 'vote');
   }
 
-  /* ==================== 选人 / 换人 / 提交交互逻辑 ==================== */
+  /* ==================== 选人 / 换人交互逻辑 ==================== */
   function placeCandidateIntoSlot(candidateId, targetSlotId) {
     if (hasVoted() || state.stage === 'finale') return;
     const c = candidateMap[candidateId];
     const slotDef = ALL_SLOTS.find((s) => s.slotId === targetSlotId);
     if (!c || !slotDef || c.line !== slotDef.line) return;
 
-    // 若该球员已在其他同线槽位，先清空旧槽位或与目标槽位互换
     const prevSlot = findCandidateSlot(candidateId, state.draftLineup);
     const prevOccupant = state.draftLineup[targetSlotId];
     if (prevSlot && prevSlot !== targetSlotId) {
@@ -8275,13 +8390,12 @@ window.BEST_XI_DATA = {
       state.draftLineup[existingSlot] = null;
       persistState();
       renderAll();
-      showToast(`已从阵中撤下 ${c.name}`);
+      showToast(`已撤下 ${c.name}`);
       return;
     }
 
     const lineSlots = SLOTS_BY_LINE[c.line] || [];
-    // 优先放入球员惯用位置，其次放入该线第一个空位
-    let emptySlot =
+    const emptySlot =
       c.preferredSlot && lineSlots.includes(c.preferredSlot) && !state.draftLineup[c.preferredSlot]
         ? c.preferredSlot
         : lineSlots.find((sid) => !state.draftLineup[sid]);
@@ -8291,7 +8405,6 @@ window.BEST_XI_DATA = {
       return;
     }
 
-    // 该位置线已满：若是单席位（门将/主帅）直接替换，多席位弹出“替换哪一位”抽屉
     if (lineSlots.length === 1) {
       placeCandidateIntoSlot(candidateId, lineSlots[0]);
       return;
@@ -8303,6 +8416,7 @@ window.BEST_XI_DATA = {
     const mask = document.getElementById('modalBackdrop');
     const body = document.getElementById('modalBody');
     if (!mask || !body) return;
+    body.onclick = null;
     body.innerHTML = html;
     mask.classList.remove('hidden');
   }
@@ -8314,7 +8428,6 @@ window.BEST_XI_DATA = {
     renderPitchStage();
   }
 
-  // 点击球场任一位置：弹出该位置候选快选抽屉
   function openSlotPickerModal(slotId) {
     const slotDef = ALL_SLOTS.find((s) => s.slotId === slotId);
     if (!slotDef) return;
@@ -8371,7 +8484,7 @@ window.BEST_XI_DATA = {
   function openSwapTargetModal(newCandidate, lineSlots) {
     const html = `
       <div class="dp-picker-head">
-        <div class="dp-picker-title">${LINE_META[newCandidate.line].name}已选满 ${lineSlots.length} 人 · 请选择要替换的球员</div>
+        <div class="dp-picker-title">${LINE_META[newCandidate.line].name}已选满 ${lineSlots.length} 人 · 请选择替换人选</div>
       </div>
       <div class="dp-picker-list">
         ${lineSlots
@@ -8399,7 +8512,7 @@ window.BEST_XI_DATA = {
     openModal(html);
   }
 
-  /* ==================== 全年数据及荣誉三栏弹窗 (俱乐部与国家队各自独立量纲多维图) ==================== */
+  /* ==================== 全年数据及荣誉三栏弹窗（对齐 2026年度MVP ref_mvp_modal.png · 俱乐部/国家队独立量纲） ==================== */
   const RADAR_SCOPE_BENCHMARKS = (function computeScopeBenchmarks() {
     const out = { club: {}, nt: {} };
     ['FW', 'MF', 'DF', 'GK'].forEach((line) => {
@@ -8415,6 +8528,7 @@ window.BEST_XI_DATA = {
         };
         out[scope][line] = {
           apps: rangeOf((s) => s.apps),
+          starts: rangeOf((s) => s.starts),
           goals: rangeOf((s) => s.goals),
           assists: rangeOf((s) => s.assists),
           ga: rangeOf((s) => Number(s.goals || 0) + Number(s.assists || 0)),
@@ -8437,115 +8551,132 @@ window.BEST_XI_DATA = {
 
   function normalizeScopeAxis(val, rangeObj, isRate) {
     const v = Number(val || 0);
-    if (!rangeObj || rangeObj.max <= 0) return 0.2;
+    if (!rangeObj || rangeObj.max <= 0) return 0.22;
     if (isRate) {
-      if (v <= 0) return 0.18;
+      if (v <= 0) return 0.20;
       const span = Math.max(0.01, rangeObj.max - rangeObj.min);
       const low = rangeObj.min - span * 0.35;
       const high = rangeObj.max + span * 0.12;
       const ratio = (v - low) / Math.max(0.01, high - low);
-      return Math.min(0.97, Math.max(0.32, ratio));
+      return Math.min(0.98, Math.max(0.32, ratio));
     }
-    if (v <= 0) return 0.16;
+    if (v <= 0) return 0.18;
     const ratio = v / rangeObj.max;
-    return Math.min(0.97, Math.max(0.24, 0.20 + 0.77 * ratio));
+    return Math.min(0.98, Math.max(0.24, 0.20 + 0.78 * ratio));
+  }
+
+  function getCandidateDimsForScope(candidate, scopeData, scopeKey) {
+    const bm = (RADAR_SCOPE_BENCHMARKS[scopeKey] && RADAR_SCOPE_BENCHMARKS[scopeKey][candidate.line]) || {};
+    if (candidate.line === 'FW') {
+      return [
+        { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+        { key: 'goals', label: '进球', display: String(scopeData.goals), raw: Number(scopeData.goals || 0), norm: normalizeScopeAxis(scopeData.goals, bm.goals, false), accent: true },
+        { key: 'assists', label: '助攻', display: String(scopeData.assists), raw: Number(scopeData.assists || 0), norm: normalizeScopeAxis(scopeData.assists, bm.assists, false), accent: true },
+        { key: 'keyPasses', label: '关键传球', display: String(scopeData.keyPasses), raw: Number(scopeData.keyPasses || 0), norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
+        { key: 'xg', label: '预期进球', display: Number(scopeData.xg || 0).toFixed(2), raw: Number(scopeData.xg || 0), norm: normalizeScopeAxis(scopeData.xg, bm.xg, false) },
+        { key: 'dribblesWon', label: '成功过人', display: String(scopeData.dribblesWon), raw: Number(scopeData.dribblesWon || 0), norm: normalizeScopeAxis(scopeData.dribblesWon, bm.dribblesWon, false) }
+      ];
+    }
+    if (candidate.line === 'MF') {
+      const ga = Number(scopeData.goals || 0) + Number(scopeData.assists || 0);
+      return [
+        { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+        { key: 'ga', label: '进球+助攻', display: String(ga), raw: ga, norm: normalizeScopeAxis(ga, bm.ga, false), accent: true },
+        { key: 'passAccuracy', label: '传球成功率', display: `${scopeData.passAccuracy}%`, raw: Number(scopeData.passAccuracy || 0), norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true), accent: true },
+        { key: 'keyPasses', label: '关键传球', display: String(scopeData.keyPasses), raw: Number(scopeData.keyPasses || 0), norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
+        { key: 'ballRecovery', label: '夺回球权', display: String(scopeData.ballRecovery), raw: Number(scopeData.ballRecovery || 0), norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { key: 'tackles', label: '抢断', display: String(scopeData.tackles), raw: Number(scopeData.tackles || 0), norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) }
+      ];
+    }
+    if (candidate.line === 'DF') {
+      return [
+        { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+        { key: 'cleanSheets', label: '零封场次', display: String(scopeData.cleanSheets), raw: Number(scopeData.cleanSheets || 0), norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false), accent: true },
+        { key: 'passAccuracy', label: '传球成功率', display: `${scopeData.passAccuracy}%`, raw: Number(scopeData.passAccuracy || 0), norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true), accent: true },
+        { key: 'ballRecovery', label: '夺回球权', display: String(scopeData.ballRecovery), raw: Number(scopeData.ballRecovery || 0), norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { key: 'tackles', label: '抢断', display: String(scopeData.tackles), raw: Number(scopeData.tackles || 0), norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
+        { key: 'clearances', label: '解围', display: String(scopeData.clearances), raw: Number(scopeData.clearances || 0), norm: normalizeScopeAxis(scopeData.clearances, bm.clearances, false) }
+      ];
+    }
+    return [
+      { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+      { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+      { key: 'cleanSheets', label: '零封场次', display: String(scopeData.cleanSheets), raw: Number(scopeData.cleanSheets || 0), norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false), accent: true },
+      { key: 'saves', label: '总扑救', display: String(scopeData.saves), raw: Number(scopeData.saves || 0), norm: normalizeScopeAxis(scopeData.saves, bm.saves, false), accent: true },
+      { key: 'boxSaves', label: '禁区扑救', display: String(scopeData.boxSaves), raw: Number(scopeData.boxSaves || 0), norm: normalizeScopeAxis(scopeData.boxSaves, bm.boxSaves, false) },
+      { key: 'ballRecovery', label: '夺回球权', display: String(scopeData.ballRecovery), raw: Number(scopeData.ballRecovery || 0), norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) }
+    ];
   }
 
   function buildRadarSvg(candidate, scopeData, scopeKey = 'club') {
-    const bm = (RADAR_SCOPE_BENCHMARKS[scopeKey] && RADAR_SCOPE_BENCHMARKS[scopeKey][candidate.line]) || {};
-    let axes = [];
-    if (candidate.line === 'FW') {
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '进球', display: scopeData.goals, norm: normalizeScopeAxis(scopeData.goals, bm.goals, false) },
-        { label: '助攻', display: scopeData.assists, norm: normalizeScopeAxis(scopeData.assists, bm.assists, false) },
-        { label: '关键传球', display: scopeData.keyPasses, norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
-        { label: '预期进球', display: scopeData.xg, norm: normalizeScopeAxis(scopeData.xg, bm.xg, false) },
-        { label: '成功过人', display: scopeData.dribblesWon, norm: normalizeScopeAxis(scopeData.dribblesWon, bm.dribblesWon, false) }
-      ];
-    } else if (candidate.line === 'MF') {
-      const ga = Number(scopeData.goals || 0) + Number(scopeData.assists || 0);
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '传球成功率', display: `${scopeData.passAccuracy}%`, norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true) },
-        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
-        { label: '关键传球', display: scopeData.keyPasses, norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
-        { label: '抢断', display: scopeData.tackles, norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
-        { label: '进球+助攻', display: ga, norm: normalizeScopeAxis(ga, bm.ga, false) }
-      ];
-    } else if (candidate.line === 'DF') {
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '零封', display: scopeData.cleanSheets, norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false) },
-        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
-        { label: '抢断', display: scopeData.tackles, norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
-        { label: '解围', display: scopeData.clearances, norm: normalizeScopeAxis(scopeData.clearances, bm.clearances, false) },
-        { label: '传球成功率', display: `${scopeData.passAccuracy}%`, norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true) }
-      ];
-    } else {
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '零封', display: scopeData.cleanSheets, norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false) },
-        { label: '总扑救', display: scopeData.saves, norm: normalizeScopeAxis(scopeData.saves, bm.saves, false) },
-        { label: '禁区扑救', display: scopeData.boxSaves, norm: normalizeScopeAxis(scopeData.boxSaves, bm.boxSaves, false) },
-        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
-        { label: '官方均分', display: scopeData.rating, norm: normalizeScopeAxis(scopeData.rating, bm.rating, true) }
-      ];
-    }
-
+    const axes = getCandidateDimsForScope(candidate, scopeData, scopeKey);
     const isNt = scopeKey === 'nt';
-    const strokeCol = isNt ? '#1D9FF9' : '#30B544';
-    const fillCol = isNt ? 'rgba(29, 159, 249, 0.20)' : 'rgba(48, 181, 68, 0.20)';
+    const strokeCol = isNt ? '#4AB3FF' : '#E7AD52';
+    const fillCol = isNt ? 'rgba(74, 179, 255, 0.20)' : 'rgba(231, 173, 82, 0.20)';
 
-    const cx = 156;
-    const cy = 108;
-    const R = 66;
     const N = axes.length;
-    const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / N;
+    const cx = 175;
+    const cy = 134;
+    const maxR = 80;
+    const labelR = 95;
+    const angles = axes.map((_, i) => -Math.PI / 2 + (2 * Math.PI * i) / N);
 
-    const rings = [0.5, 1.0]
+    const rings = [0.25, 0.5, 0.75, 1.0]
       .map((ratio) => {
-        const pts = axes
-          .map((_, i) => {
-            const a = angleAt(i);
-            return `${(cx + R * ratio * Math.cos(a)).toFixed(1)},${(cy + R * ratio * Math.sin(a)).toFixed(1)}`;
-          })
+        const pts = angles
+          .map((a) => `${(cx + maxR * ratio * Math.cos(a)).toFixed(1)},${(cy + maxR * ratio * Math.sin(a)).toFixed(1)}`)
           .join(' ');
         return `<polygon points="${pts}" fill="none" stroke="var(--dp-radar-grid)" stroke-width="1"/>`;
       })
       .join('');
 
-    const spokes = axes
-      .map((_, i) => {
-        const a = angleAt(i);
-        return `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(a)).toFixed(1)}" y2="${(cy + R * Math.sin(a)).toFixed(1)}" stroke="var(--dp-radar-grid)" stroke-width="1"/>`;
-      })
+    const spokes = angles
+      .map(
+        (a) =>
+          `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * Math.cos(a)).toFixed(1)}" y2="${(cy + maxR * Math.sin(a)).toFixed(1)}" stroke="var(--dp-radar-grid)" stroke-width="1"/>`
+      )
       .join('');
 
-    const dataPts = axes
-      .map((ax, i) => {
-        const a = angleAt(i);
-        return `${(cx + R * ax.norm * Math.cos(a)).toFixed(1)},${(cy + R * ax.norm * Math.sin(a)).toFixed(1)}`;
-      })
-      .join(' ');
+    const coords = axes.map((ax, i) => [
+      cx + maxR * ax.norm * Math.cos(angles[i]),
+      cy + maxR * ax.norm * Math.sin(angles[i])
+    ]);
+    const ptsStr = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const dots = coords
+      .map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${strokeCol}" />`)
+      .join('');
 
     const labels = axes
       .map((ax, i) => {
-        const a = angleAt(i);
-        const lx = cx + (R + 34) * Math.cos(a);
-        const ly = cy + (R + 22) * Math.sin(a);
+        const a = angles[i];
+        const cosA = Math.cos(a);
+        const sinA = Math.sin(a);
+        const lx = cx + labelR * cosA;
+        let ly = cy + labelR * sinA - 2;
+        let anchor = 'middle';
+        if (cosA > 0.24) anchor = 'start';
+        else if (cosA < -0.24) anchor = 'end';
+        if (sinA < -0.85) ly -= 7;
+        else if (sinA > 0.82) ly += 5;
+
         return `
-          <text x="${lx.toFixed(1)}" y="${(ly - 4).toFixed(1)}" text-anchor="middle" fill="var(--dp-color3)" font-size="10.5" font-weight="500">${ax.label}</text>
-          <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" fill="${strokeCol}" font-family="D-DIN Exp, sans-serif" font-size="11" font-weight="700">${ax.display}</text>
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="12.5" fill="#FFFFFF" font-weight="600">
+            <tspan x="${lx.toFixed(1)}" dy="0">${escapeHtml(ax.label)}</tspan>
+            <tspan x="${lx.toFixed(1)}" dy="15" font-family="D-DIN Exp, sans-serif" font-size="12.5" fill="${strokeCol}" font-weight="700">${escapeHtml(ax.display)}</tspan>
+          </text>
         `;
       })
       .join('');
 
     return `
-      <svg class="dp-hm-radar-svg" viewBox="0 0 312 216" aria-label="${isNt ? '2026国家队独立多维图' : '2026俱乐部独立多维图'}">
+      <svg class="dp-hm-radar-svg" viewBox="0 0 350 268" aria-label="${isNt ? '2026国家队独立多维图' : '2026俱乐部独立多维图'}">
         ${rings}
         ${spokes}
-        <polygon points="${dataPts}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2"/>
+        <polygon points="${ptsStr}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.2"/>
+        ${dots}
         ${labels}
       </svg>
     `;
@@ -8555,6 +8686,8 @@ window.BEST_XI_DATA = {
     const c = candidateMap[candidateId];
     if (!c) return;
     const ava = getCandidateAvatarSrc(c);
+    const clubSrc = getCandidateClubLogoSrc(c);
+    const natSrc = getCandidateNationLogoSrc(c);
 
     if (c.line === 'COACH') {
       const cr = c.stats;
@@ -8576,23 +8709,26 @@ window.BEST_XI_DATA = {
           <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
           <div>
             <div class="dp-hm-title">${escapeHtml(c.name)}</div>
-            <div class="dp-hm-sub">${escapeHtml(c.club)} · 年度最佳主帅候选</div>
+            <div class="dp-hm-sub">
+              ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />` : ''}
+              <span>${escapeHtml(c.club)}</span>
+            </div>
           </div>
         </div>
-        <div class="dp-hm-stat-grid" style="margin-bottom:12px;">
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.matches}</div><div class="dp-hm-stat-lbl">执教场次</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val" style="color:var(--dp-color1);">${cr.wins}</div><div class="dp-hm-stat-lbl">年度胜场</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val" style="color:var(--dp-color1);">${cr.winRate}</div><div class="dp-hm-stat-lbl">年度胜率</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.draws}/${cr.losses}</div><div class="dp-hm-stat-lbl">平 / 负</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.goalsFor}</div><div class="dp-hm-stat-lbl">球队总进球</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.trophies}冠</div><div class="dp-hm-stat-lbl">2026冠军数</div></div>
+        <div class="dp-hm-stat-grid" style="margin-bottom:14px;">
+          <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.matches}</strong><span class="dp-hm-stat-lbl">执教场次</span></div>
+          <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.wins}</strong><span class="dp-hm-stat-lbl">年度胜场</span></div>
+          <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.winRate}</strong><span class="dp-hm-stat-lbl">年度胜率</span></div>
+          <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.draws}/${cr.losses}</strong><span class="dp-hm-stat-lbl">平 / 负</span></div>
+          <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.goalsFor}</strong><span class="dp-hm-stat-lbl">球队进球</span></div>
+          <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.trophies}冠</strong><span class="dp-hm-stat-lbl">2026冠军数</span></div>
         </div>
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i>2026 执教集体荣誉</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 执教集体荣誉</span></div>
           <div class="dp-hm-list">${trophyRows}</div>
         </div>
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i>2026 个人荣誉</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
           <div class="dp-hm-list">${(c.honors.personal || []).map((p) => `<div class="dp-hm-row"><span>${escapeHtml(p)}</span></div>`).join('')}</div>
         </div>
       `);
@@ -8600,7 +8736,8 @@ window.BEST_XI_DATA = {
     }
 
     const tab = activeTab;
-    const scopeObj = tab === 'nt' ? c.annualSplit.nt : c.annualSplit.club;
+    const isNt = tab === 'nt';
+    const scopeObj = isNt ? c.annualSplit.nt : c.annualSplit.club;
     let bodySection = '';
 
     if (tab === 'honors') {
@@ -8629,72 +8766,48 @@ window.BEST_XI_DATA = {
         .join('');
       bodySection = `
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</span></div>
           <div class="dp-hm-list">${teamList || '<div class="dp-hm-row">2026核心赛事主力</div>'}</div>
         </div>
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i>2026 个人奖项与最佳阵</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
           <div class="dp-hm-list">${personalList || '<div class="dp-hm-row">懂球帝年度最佳阵官方提名</div>'}</div>
         </div>
       `;
     } else {
-      let cells = [];
-      if (c.line === 'FW') {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['进球', scopeObj.goals],
-          ['助攻', scopeObj.assists],
-          ['关键传球', scopeObj.keyPasses],
-          ['预期进球 xG', scopeObj.xg],
-          ['成功过人', scopeObj.dribblesWon]
-        ];
-      } else if (c.line === 'MF') {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['进球 / 助攻', `${scopeObj.goals} / ${scopeObj.assists}`],
-          ['传球成功率', `${scopeObj.passAccuracy}%`],
-          ['关键传球', scopeObj.keyPasses],
-          ['夺回球权', scopeObj.ballRecovery],
-          ['抢断 / 拦截', `${scopeObj.tackles} / ${scopeObj.interceptions}`]
-        ];
-      } else if (c.line === 'DF') {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['球队零封', `${scopeObj.cleanSheets}场`],
-          ['进球 / 助攻', `${scopeObj.goals} / ${scopeObj.assists}`],
-          ['夺回球权', scopeObj.ballRecovery],
-          ['抢断 / 拦截', `${scopeObj.tackles} / ${scopeObj.interceptions}`],
-          ['解围 / 传球成功率', `${scopeObj.clearances} / ${scopeObj.passAccuracy}%`]
-        ];
-      } else {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['零封场次', `${scopeObj.cleanSheets}场`],
-          ['总扑救', `${scopeObj.saves}次`],
-          ['禁区内扑救', `${scopeObj.boxSaves}次`],
-          ['夺回球权', scopeObj.ballRecovery],
-          ['官方均分', scopeObj.rating || '-']
-        ];
-      }
+      const dims = getCandidateDimsForScope(c, scopeObj, isNt ? 'nt' : 'club');
+      const isSeven = dims.length === 7;
+      const cellsHtml = dims
+        .map((d, idx) => {
+          const spanCls = isSeven && idx < 4 ? 'span-3' : 'span-4';
+          const accentCls = d.accent ? (isNt ? ' is-accent-nt' : ' is-accent-club') : '';
+          return `
+            <div class="dp-hm-stat-cell ${spanCls}${accentCls}">
+              <strong class="dp-hm-stat-val">${escapeHtml(d.display)}</strong>
+              <span class="dp-hm-stat-lbl">${escapeHtml(d.label)}</span>
+            </div>
+          `;
+        })
+        .join('');
 
-      const scopeAccent = tab === 'nt' ? 'var(--dp-blue)' : 'var(--dp-color1)';
       bodySection = `
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dp-color4);margin-bottom:8px;">
-          <span style="color:${scopeAccent};font-weight:600;">● ${tab === 'club' ? escapeHtml(c.club) : escapeHtml(c.nation)}</span>
-          <span class="din-num">2026.01 - 12</span>
+        <div class="dp-hm-scope-meta">
+          <span class="dp-hm-team-pill ${isNt ? 'nt' : 'club'}">
+            ${
+              isNt
+                ? natSrc
+                  ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />`
+                  : ''
+                : clubSrc
+                ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />`
+                : ''
+            }
+            <span>${escapeHtml(isNt ? c.nation : c.club)}</span>
+          </span>
+          <span class="dp-hm-period">${isNt ? '2026国家队赛事独立统计' : '2026俱乐部赛事独立统计'}</span>
         </div>
-        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, tab === 'nt' ? 'nt' : 'club')}</div>
-        <div class="dp-hm-stat-grid">
-          ${cells
-            .map(
-              ([lbl, val]) => `
-            <div class="dp-hm-stat-cell">
-              <div class="dp-hm-stat-val">${escapeHtml(val)}</div>
-              <div class="dp-hm-stat-lbl">${escapeHtml(lbl)}</div>
-            </div>`
-            )
-            .join('')}
-        </div>
+        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, isNt ? 'nt' : 'club')}</div>
+        <div class="dp-hm-stat-grid">${cellsHtml}</div>
       `;
     }
 
@@ -8703,16 +8816,203 @@ window.BEST_XI_DATA = {
         <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
         <div>
           <div class="dp-hm-title">${escapeHtml(c.name)}</div>
-          <div class="dp-hm-sub">${escapeHtml(c.club)} / ${escapeHtml(c.nation)}（全年 ${c.stats.apps} 场）</div>
+          <div class="dp-hm-sub">
+            ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />` : ''}
+            <span>/</span>
+            ${natSrc ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />` : ''}
+            <span>全年 ${c.stats.apps} 场</span>
+          </div>
         </div>
       </div>
       <div class="dp-hm-tabs">
-        <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部(${c.annualSplit.club.apps}场)</button>
-        <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队(${c.annualSplit.nt.apps}场)</button>
+        <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部数据</button>
+        <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队数据</button>
         <button type="button" class="dp-hm-tab${tab === 'honors' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="honors">全年荣誉</button>
       </div>
       ${bodySection}
     `);
+  }
+
+  /* ==================== 1v1 球员 PK 多维数据对比（对齐 2026年度MVP，俱乐部/国家队独立对比） ==================== */
+  function open1v1CompareModal() {
+    const compareLine = state.leaderboardTab === 'COACH' ? 'FW' : state.leaderboardTab;
+    const pool = getCandidatesByLineSorted(compareLine);
+    if (pool.length < 2) return;
+
+    const pair = [pool[0], pool[1]];
+    let editingSide = null;
+    let scopeKey = 'club';
+
+    function buildDualRadar(candA, candB, sk) {
+      const dimsA = getCandidateDimsForScope(candA, candA.annualSplit[sk], sk);
+      const dimsB = getCandidateDimsForScope(candB, candB.annualSplit[sk], sk);
+      const N = dimsA.length;
+      const cx = 175;
+      const cy = 134;
+      const maxR = 78;
+      const labelR = 94;
+      const angles = dimsA.map((_, i) => -Math.PI / 2 + (2 * Math.PI * i) / N);
+
+      const rings = [0.25, 0.5, 0.75, 1.0]
+        .map((r) => {
+          const pts = angles
+            .map((a) => `${(cx + maxR * r * Math.cos(a)).toFixed(1)},${(cy + maxR * r * Math.sin(a)).toFixed(1)}`)
+            .join(' ');
+          return `<polygon points="${pts}" fill="none" stroke="var(--dp-radar-grid)" stroke-width="1"/>`;
+        })
+        .join('');
+      const spokes = angles
+        .map((a) => `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * Math.cos(a)).toFixed(1)}" y2="${(cy + maxR * Math.sin(a)).toFixed(1)}" stroke="var(--dp-radar-grid)" stroke-width="1"/>`)
+        .join('');
+
+      const ptsFor = (dims) =>
+        dims
+          .map((d, i) => `${(cx + maxR * d.norm * Math.cos(angles[i])).toFixed(1)},${(cy + maxR * d.norm * Math.sin(angles[i])).toFixed(1)}`)
+          .join(' ');
+
+      const labels = dimsA
+        .map((d, i) => {
+          const a = angles[i];
+          const cosA = Math.cos(a);
+          const sinA = Math.sin(a);
+          const lx = cx + labelR * cosA;
+          let ly = cy + labelR * sinA - 2;
+          let anchor = 'middle';
+          if (cosA > 0.24) anchor = 'start';
+          else if (cosA < -0.24) anchor = 'end';
+          if (sinA < -0.85) ly -= 7;
+          else if (sinA > 0.82) ly += 5;
+
+          return `
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="11.5" fill="#FFFFFF" font-weight="600">
+              <tspan x="${lx.toFixed(1)}" dy="0">${escapeHtml(d.label)}</tspan>
+              <tspan x="${lx.toFixed(1)}" dy="14" font-family="D-DIN Exp, sans-serif" font-weight="700">
+                <tspan fill="#E7AD52">${escapeHtml(d.display)}</tspan><tspan fill="#888"> / </tspan><tspan fill="#4AB3FF">${escapeHtml(dimsB[i].display)}</tspan>
+              </tspan>
+            </text>
+          `;
+        })
+        .join('');
+
+      return `
+        <svg class="dp-hm-radar-svg" viewBox="0 0 350 268">
+          ${rings}
+          ${spokes}
+          <polygon points="${ptsFor(dimsB)}" fill="rgba(74,179,255,0.18)" stroke="#4AB3FF" stroke-width="2"/>
+          <polygon points="${ptsFor(dimsA)}" fill="rgba(231,173,82,0.20)" stroke="#E7AD52" stroke-width="2.2"/>
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function renderPkBody() {
+      const modalBody = document.getElementById('modalBody');
+      if (!modalBody) return;
+      const [leftP, rightP] = pair;
+      const dimsA = getCandidateDimsForScope(leftP, leftP.annualSplit[scopeKey], scopeKey);
+      const dimsB = getCandidateDimsForScope(rightP, rightP.annualSplit[scopeKey], scopeKey);
+
+      const fighterHtml = (p, side) => {
+        const cls = side === 0 ? 'is-left' : 'is-right';
+        const ava = getCandidateAvatarSrc(p);
+        const isEditing = editingSide === side;
+        return `
+          <button type="button" class="dp-cmp-fighter ${cls}" data-pk-side="${side}">
+            <span class="dp-cmp-f-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" /></span>
+            <span class="dp-cmp-f-name">${escapeHtml(p.name)}</span>
+            <span class="dp-cmp-f-meta">${escapeHtml(scopeKey === 'nt' ? p.nation : p.club)} · ${isEditing ? '取消' : '换人'}</span>
+          </button>
+        `;
+      };
+
+      let mainContent = '';
+      if (editingSide !== null) {
+        const other = pair[1 - editingSide];
+        mainContent = `
+          <div class="dp-cmp-picker-lbl">选择同位置对比球员（${LINE_META[compareLine].name}）</div>
+          <div class="dp-cmp-picker-grid">
+            ${pool
+              .filter((p) => p.id !== other.id)
+              .map((p) => {
+                const ava = getCandidateAvatarSrc(p);
+                const sel = p.id === pair[editingSide].id;
+                return `
+                  <button type="button" class="dp-cmp-pick-item${sel ? ' is-selected' : ''}" data-pk-pick="${p.id}">
+                    <span class="dp-cmp-pick-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" /></span>
+                    <span class="dp-cmp-pick-nm">${escapeHtml(p.name)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else {
+        const barsHtml = dimsA
+          .map((d, idx) => {
+            const b = dimsB[idx];
+            const winA = d.raw > b.raw + 1e-6;
+            const winB = b.raw > d.raw + 1e-6;
+            return `
+              <div class="dp-cmp-bar-row">
+                <div class="dp-cmp-bar-nums">
+                  <span class="dp-cmp-val is-left${winA ? ' is-win' : ''} din-num">${escapeHtml(d.display)}</span>
+                  <span class="dp-cmp-metric-nm">${escapeHtml(d.label)}</span>
+                  <span class="dp-cmp-val is-right${winB ? ' is-win' : ''} din-num">${escapeHtml(b.display)}</span>
+                </div>
+                <div class="dp-cmp-dual-track">
+                  <div class="dp-cmp-half-track is-left"><div class="dp-cmp-half-fill is-left" style="width:${(d.norm * 100).toFixed(1)}%"></div></div>
+                  <div class="dp-cmp-half-track is-right"><div class="dp-cmp-half-fill is-right" style="width:${(b.norm * 100).toFixed(1)}%"></div></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        mainContent = `
+          <div class="dp-cmp-scope-tabs">
+            <button type="button" class="dp-cmp-scope-tab${scopeKey === 'club' ? ' active' : ''}" data-pk-scope="club">俱乐部数据</button>
+            <button type="button" class="dp-cmp-scope-tab${scopeKey === 'nt' ? ' active' : ''}" data-pk-scope="nt">国家队数据</button>
+          </div>
+          <div class="dp-hm-radar-box">${buildDualRadar(leftP, rightP, scopeKey)}</div>
+          <div class="dp-cmp-bars-list">${barsHtml}</div>
+        `;
+      }
+
+      modalBody.innerHTML = `
+        <div class="dp-cmp-head-title">球员 PK · ${LINE_META[compareLine].name}</div>
+        <div class="dp-cmp-vs-stage">
+          ${fighterHtml(leftP, 0)}
+          <span class="dp-cmp-vs-emblem din-num">VS</span>
+          ${fighterHtml(rightP, 1)}
+        </div>
+        ${mainContent}
+      `;
+    }
+
+    openModal('');
+    renderPkBody();
+    const modalBody = document.getElementById('modalBody');
+    if (modalBody) {
+      modalBody.onclick = (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.pkSide !== undefined) {
+          const s = Number(btn.dataset.pkSide);
+          editingSide = editingSide === s ? null : s;
+          renderPkBody();
+        } else if (btn.dataset.pkPick && editingSide !== null) {
+          const found = candidateMap[btn.dataset.pkPick];
+          if (found) {
+            pair[editingSide] = found;
+            editingSide = null;
+            renderPkBody();
+          }
+        } else if (btn.dataset.pkScope) {
+          scopeKey = btn.dataset.pkScope;
+          renderPkBody();
+        }
+      };
+    }
   }
 
   /* ==================== 投票提交与规则 / 端外拦截弹窗 ==================== */
@@ -8752,7 +9052,6 @@ window.BEST_XI_DATA = {
 
     const payloadLineup = Object.assign({}, state.draftLineup);
 
-    // 1. 优先提交至 24 小时云端实时票库
     if (hasCloudDatabase()) {
       try {
         const res = await window.BEST_XI_CLOUD.submitLineup({
@@ -8764,7 +9063,7 @@ window.BEST_XI_DATA = {
         });
         if (res && res.ok) {
           const latest = res.data || {};
-          state.votedLineup = latest.myLineup || payloadLineup;
+          state.votedLineup = sanitizeLineupObj(latest.myLineup) || payloadLineup;
           state.myReviewerNo = latest.reviewerNo || state.participantCount + 1;
           if (latest.votesById) Object.assign(state.votesById, latest.votesById);
           if (typeof latest.participantCount === 'number') state.participantCount = latest.participantCount;
@@ -8776,7 +9075,7 @@ window.BEST_XI_DATA = {
         if (res && res.error) {
           showToast(res.error);
           if (res.data && res.data.myLineup) {
-            state.votedLineup = res.data.myLineup;
+            state.votedLineup = sanitizeLineupObj(res.data.myLineup) || state.votedLineup;
             if (res.data.votesById) Object.assign(state.votesById, res.data.votesById);
             if (typeof res.data.participantCount === 'number') state.participantCount = res.data.participantCount;
             persistState();
@@ -8787,7 +9086,6 @@ window.BEST_XI_DATA = {
       } catch (_) {}
     }
 
-    // 2. 本地同源实时票库服务兜底
     if (hasLocalPythonApi()) {
       try {
         const resp = await fetch(resolveApiUrl('/api/vote'), {
@@ -8797,7 +9095,7 @@ window.BEST_XI_DATA = {
         });
         const res = await resp.json();
         if (res && res.ok) {
-          state.votedLineup = res.myLineup || payloadLineup;
+          state.votedLineup = sanitizeLineupObj(res.myLineup) || payloadLineup;
           state.myReviewerNo = res.reviewerNo || state.participantCount + 1;
           if (res.votesById) Object.assign(state.votesById, res.votesById);
           if (typeof res.participantCount === 'number') state.participantCount = res.participantCount;
@@ -8808,19 +9106,11 @@ window.BEST_XI_DATA = {
         }
         if (res && res.error) {
           showToast(res.error);
-          if (res.myLineup) {
-            state.votedLineup = res.myLineup;
-            persistState();
-            renderAll();
-          }
           return;
         }
-      } catch (_) {
-        // 离线回退至本地状态保存
-      }
+      } catch (_) {}
     }
 
-    // 纯静态/离线模式本地计票兜底
     Object.values(payloadLineup).forEach((cid) => {
       if (cid && state.votesById[cid] != null) {
         state.votesById[cid] += 1;
@@ -8843,38 +9133,35 @@ window.BEST_XI_DATA = {
     const scheme = `dongqiudi:///url/${encodeURIComponent(url.toString())}`;
 
     openModal(`
-      <div class="dp-rules-box">
-        <h3>${mode === 'wechat' ? '请前往懂球帝 APP 提交最佳阵' : '请登录懂球帝账号'}</h3>
-        <div class="dp-rule-item">
-          <strong>已为你自动保留当前排好的 4-3-3 阵容</strong>
-          为保障评选公平真实，每个懂球帝账号限投 1 次。点击下方按钮一键唤起懂球帝 APP 即可直接提交选票。
-        </div>
-        <a href="${escapeHtml(scheme)}" class="dp-primary-capsule" style="width:100%;text-decoration:none;margin-top:8px;">一键打开懂球帝 APP 提交</a>
+      <h3 class="modal-title">${mode === 'wechat' ? '请在懂球帝 APP 内提交最佳阵' : '请登录懂球帝账号'}</h3>
+      <p class="modal-subtitle">每个懂球帝账号限投一次，已自动保留你排好的阵容</p>
+      <div class="rule-block">
+        <p>为确保选票与真实懂球帝账号唯一绑定，点击下方按钮将一键唤起懂球帝客户端并带入你已选的最佳阵容。</p>
       </div>
+      <a href="${escapeHtml(scheme)}" class="modal-primary-btn">打开懂球帝 APP 提交选票</a>
     `);
   }
 
   function openRulesModal() {
     openModal(`
-      <div class="dp-rules-box">
-        <h3>2026足坛年度最佳阵容 · 评选规则</h3>
-        <div class="dp-rule-item">
-          <strong>1. 阵型与候选编制（4-3-3 + 最佳主帅）</strong>
-          本次评选采用经典 <span class="din-num">4-3-3</span> 阵型，由官方基于 <span class="din-num">2026</span> 自然年（<span class="din-num">2026.01.01 - 12.20</span>）俱乐部与国家队表现提名 <span class="din-num">35</span> 名球员（门将 <span class="din-num">5</span> 人、后卫 <span class="din-num">10</span> 人、中场 <span class="din-num">10</span> 人、前锋 <span class="din-num">10</span> 人）及 <span class="din-num">5</span> 名年度主帅候选。
-        </div>
-        <div class="dp-rule-item">
-          <strong>2. 纯球迷得票排名机制</strong>
-          最佳阵容与最佳主帅 <span class="din-num">100%</span> 纯按懂球帝球迷真实投票得票数决定：前锋前 <span class="din-num">3</span> 名、中场前 <span class="din-num">3</span> 名、后卫前 <span class="din-num">4</span> 名、门将第 <span class="din-num">1</span> 名与主帅第 <span class="din-num">1</span> 名最终加冕年度最佳阵容。
-        </div>
-        <div class="dp-rule-item">
-          <strong>3. 账号防刷与选票要求</strong>
-          每个懂球帝账号限提交 <span class="din-num">1</span> 次完整阵容（须选满 <span class="din-num">11</span> 名球员 + <span class="din-num">1</span> 名主教练共 <span class="din-num">12</span> 人），提交后即可生成带懂球帝昵称的专属 <span class="din-num">4-3-3</span> 绿茵阵型海报。
-        </div>
+      <h3 class="modal-title">2026足坛年度最佳阵容评选规则</h3>
+      <p class="modal-subtitle">统计周期 2026.01.01 - 2026.12.20</p>
+      <div class="rule-block">
+        <h4>一、 阵型与候选编制</h4>
+        <p>采用经典 <span class="din-num">4-3-3</span> 阵型，官方基于 <span class="din-num">2026</span> 自然年俱乐部与国家队表现提名 <span class="din-num">35</span> 名球员（前锋 <span class="din-num">10</span> 人、中场 <span class="din-num">10</span> 人、后卫 <span class="din-num">10</span> 人、门将 <span class="din-num">5</span> 人）及 <span class="din-num">5</span> 名年度最佳主帅候选。</p>
+      </div>
+      <div class="rule-block">
+        <h4>二、 球迷票选入选规则</h4>
+        <p>最佳阵容与最佳主帅 <span class="din-num">100%</span> 按懂球帝球迷真实得票数产生：前锋前 <span class="din-num">3</span> 名、中场前 <span class="din-num">3</span> 名、后卫前 <span class="din-num">4</span> 名、门将第 <span class="din-num">1</span> 名与主帅第 <span class="din-num">1</span> 名最终入选。</p>
+      </div>
+      <div class="rule-block" style="margin-bottom:0;">
+        <h4>三、 投票说明</h4>
+        <p>每个懂球帝账号限提交 <span class="din-num">1</span> 次完整选票（须选满 <span class="din-num">11</span> 名球员 + <span class="din-num">1</span> 名主帅共 <span class="din-num">12</span> 人），提交后可生成专属黑金盛典阵型海报。</p>
       </div>
     `);
   }
 
-  /* ==================== 专属 4-3-3 绿茵阵型分享海报 Canvas 高清绘制 ==================== */
+  /* ==================== 黑金盛典专属分享海报 Canvas 高清绘制（对齐 2026年度MVP） ==================== */
   function loadPosterImg(url, fallbackRawUrl) {
     return new Promise((resolve) => {
       if (!url) return resolve(null);
@@ -8898,14 +9185,13 @@ window.BEST_XI_DATA = {
     });
   }
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+  function fillItalicText(ctx, text, x, y, maxW) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.transform(1, 0, -0.14, 1, 0, 0);
+    if (maxW) ctx.fillText(text, 0, 0, maxW);
+    else ctx.fillText(text, 0, 0);
+    ctx.restore();
   }
 
   async function drawBestXiPoster(canvas, mode) {
@@ -8926,6 +9212,7 @@ window.BEST_XI_DATA = {
       }
     });
 
+    const silkPromise = loadPosterImg(resolveAssetUrl('./assets/brand/black-gold-silk-bg.jpg'));
     const brandImgPromise = loadPosterImg(resolveAssetUrl('./assets/brand/dqd-logo-white.png'));
     const avatarPromises = {};
     ALL_SLOTS.forEach((s) => {
@@ -8935,7 +9222,7 @@ window.BEST_XI_DATA = {
       }
     });
 
-    const brandImg = await brandImgPromise;
+    const [silkImg, brandImg] = await Promise.all([silkPromise, brandImgPromise]);
     const loadedAvatars = {};
     for (const s of ALL_SLOTS) {
       loadedAvatars[s.slotId] = avatarPromises[s.slotId] ? await avatarPromises[s.slotId] : null;
@@ -8944,81 +9231,74 @@ window.BEST_XI_DATA = {
 
     const ctx = canvas.getContext('2d');
     const W = canvas.width;  // 720
-    const H = canvas.height; // 1160
+    const H = canvas.height; // 1120
+    const accent = '#E7AD52';
 
-    // 1. 赛事暗色底
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#1D2328');
-    bg.addColorStop(0.6, '#161B1F');
-    bg.addColorStop(1, '#111518');
-    ctx.fillStyle = bg;
+    // 1. 黑金丝缎主底纹
+    ctx.fillStyle = '#090A0C';
     ctx.fillRect(0, 0, W, H);
+    if (silkImg) {
+      ctx.drawImage(silkImg, 0, 0, W, H);
+    }
 
-    const glow = ctx.createRadialGradient(W / 2, 95, 20, W / 2, 95, 340);
-    glow.addColorStop(0, 'rgba(48, 181, 68, 0.24)');
-    glow.addColorStop(1, 'rgba(48, 181, 68, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, 380);
+    // 2. 顶部懂球帝 Logo + 金色 2026 + 斜体大标题
+    if (brandImg) {
+      const logoH = 38;
+      const logoW = Math.round(logoH * (423 / 108));
+      ctx.drawImage(brandImg, (W - logoW) / 2, 42, logoW, logoH);
+    }
 
-    // 2. 顶部懂球帝官方横版联合标识
-    const logoH = 36;
-    const logoW = Math.round(logoH * (423 / 108));
-    const logoX = 176;
-    const logoY = 50;
-    if (brandImg) ctx.drawImage(brandImg, logoX, logoY, logoW, logoH);
-    ctx.fillStyle = 'rgba(255,255,255,0.4)';
-    ctx.fillRect(logoX + logoW + 18, logoY + 4, 1.5, 28);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 21px "Source Han Sans SC", "PingFang SC", sans-serif';
-    ctx.fillText('2026年度评选', logoX + logoW + 36, logoY + 26);
-
-    // 主标题
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#30B544';
-    ctx.font = '700 44px "D-DIN Exp", sans-serif';
-    const yStr = '2026 ';
+    const yStr = '2026';
     const tStr = '足坛年度最佳阵容';
+    ctx.font = '700 54px "D-DIN Exp", sans-serif';
     const yW = ctx.measureText(yStr).width;
-    ctx.font = '800 42px "Source Han Sans SC", "PingFang SC", sans-serif';
+    ctx.font = '800 48px "Source Han Sans SC", "PingFang SC", sans-serif';
     const tW = ctx.measureText(tStr).width;
-    const sx = (W - (yW + tW)) / 2;
+    const gap = 14;
+    const sx = (W - (yW + gap + tW)) / 2;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 12;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#30B544';
-    ctx.font = '700 44px "D-DIN Exp", sans-serif';
-    ctx.fillText(yStr, sx, 142);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 42px "Source Han Sans SC", "PingFang SC", sans-serif';
-    ctx.fillText(tStr, sx + yW, 142);
+    ctx.fillStyle = accent;
+    ctx.font = '700 54px "D-DIN Exp", sans-serif';
+    ctx.fillText(yStr, sx, 140);
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = '800 48px "Source Han Sans SC", "PingFang SC", sans-serif';
+    fillItalicText(ctx, tStr, sx + yW + gap, 140);
+    ctx.restore();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFD58D';
-    ctx.font = '500 19px "PingFang SC", sans-serif';
+    ctx.fillStyle = '#D6D1C4';
+    ctx.font = '500 18px "PingFang SC", sans-serif';
     const nick = state.dqdUser.username ? `@${state.dqdUser.username} · ` : '';
     const subTxt = isPersonal
       ? `${nick}第 ${formatNumber(state.myReviewerNo || state.participantCount)} 位懂球帝最佳阵评选官`
       : `实时球迷票选年度最佳阵容 · 已有 ${formatNumber(state.participantCount)} 人参与`;
-    ctx.fillText(subTxt, W / 2, 178, W - 88);
+    ctx.fillText(subTxt, W / 2, 174, W - 88);
 
-    const px = 48;
-    const pw = W - 96; // 624
+    // 3. 主帅 + 4-3-3 球场统一直角黑曜模块
+    const mx = 40;
+    const my = 196;
+    const mw = W - 80; // 640
+    const mh = 724;
+    ctx.fillStyle = 'rgba(20, 20, 19, 0.86)';
+    ctx.fillRect(mx, my, mw, mh);
 
-    // 3. 主帅与最佳阵容统一模块背景（无碎线外框）
-    ctx.fillStyle = '#20272D';
-    roundRect(ctx, 32, 194, W - 64, 766, 16);
-    ctx.fill();
+    const px = 56;
+    const pw = W - 112; // 608
 
+    // 模块顶部主帅栏
     const coach = slotPlayerMap.COACH;
-    const cyBar = 210;
+    const cyBar = 212;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-    roundRect(ctx, px, cyBar, pw, 74, 10);
-    ctx.fill();
-
+    ctx.fillRect(px, cyBar, pw, 72);
     if (coach) {
       const cImg = loadedAvatars.COACH;
-      const cr = 26;
-      const ccx = px + 44;
-      const ccy = cyBar + 39;
+      const cr = 25;
+      const ccx = px + 42;
+      const ccy = cyBar + 36;
       ctx.save();
       ctx.beginPath();
       ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
@@ -9027,116 +9307,100 @@ window.BEST_XI_DATA = {
       ctx.restore();
       ctx.beginPath();
       ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
-      ctx.strokeStyle = '#FFD58D';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFD58D';
-      ctx.font = '600 16px "PingFang SC", sans-serif';
-      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 84, cyBar + 31);
+      ctx.fillStyle = accent;
+      ctx.font = '600 15px "PingFang SC", sans-serif';
+      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 80, cyBar + 29);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 22px "PingFang SC", sans-serif';
-      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 84, cyBar + 60, pw - 104);
+      ctx.font = '600 21px "PingFang SC", sans-serif';
+      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 80, cyBar + 56, pw - 96);
     }
 
-    // 4. 最佳阵容绿茵球场主舞台
+    // 模块下方绿茵场
     const py = 296;
-    const ph = 648;
-
-    ctx.save();
-    roundRect(ctx, px, py, pw, ph, 12);
-    ctx.clip();
+    const ph = 608;
     for (let i = 0; i < 10; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#1B4328' : '#173A22';
+      ctx.fillStyle = i % 2 === 0 ? '#142A1D' : '#102318';
       ctx.fillRect(px, py + i * (ph / 10), pw, ph / 10 + 1);
     }
-    // 球场简洁白线（无冗余外框线）
-    ctx.strokeStyle = 'rgba(255,255,255,0.13)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(231, 173, 82, 0.16)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(px, py + ph / 2);
     ctx.lineTo(px + pw, py + ph / 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(px + pw / 2, py + ph / 2, 62, 0, Math.PI * 2);
+    ctx.arc(px + pw / 2, py + ph / 2, 58, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeRect(px + pw / 2 - 136, py, 272, 82);
-    ctx.strokeRect(px + pw / 2 - 136, py + ph - 82, 272, 82);
-    ctx.restore();
+    ctx.strokeRect(px + pw / 2 - 132, py, 264, 76);
+    ctx.strokeRect(px + pw / 2 - 132, py + ph - 76, 264, 76);
 
-    // 绘制 11 名球员真实懂球帝头像节点
     PITCH_SLOTS.forEach((slot) => {
       const p = slotPlayerMap[slot.slotId];
       if (!p) return;
       const cx = px + (slot.x / 100) * pw;
       const cy = py + (slot.y / 100) * ph;
-      const r = 40;
+      const r = 38;
 
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#1D2328';
+      ctx.fillStyle = '#18191E';
       ctx.fill();
       ctx.clip();
       const avaImg = loadedAvatars[slot.slotId];
       if (avaImg) {
         ctx.drawImage(avaImg, cx - r, cy - r, r * 2, r * 2);
-      } else {
-        ctx.fillStyle = '#262E35';
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textAlign = 'center';
-        ctx.font = '600 20px "PingFang SC", sans-serif';
-        ctx.fillText(p.name.slice(0, 2), cx, cy + 7);
       }
       ctx.restore();
 
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = isPersonal ? '#30B544' : '#FFD58D';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // 姓名铭牌
       const label = p.name;
-      ctx.font = '600 17px "PingFang SC", sans-serif';
-      const tw = Math.min(138, ctx.measureText(label).width + 20);
-      ctx.fillStyle = 'rgba(12, 16, 20, 0.88)';
-      roundRect(ctx, cx - tw / 2, cy + r + 5, tw, 26, 6);
-      ctx.fill();
+      ctx.font = '600 16.5px "PingFang SC", sans-serif';
+      const tw = Math.min(138, ctx.measureText(label).width + 18);
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.88)';
+      ctx.fillRect(cx - tw / 2, cy + r + 5, tw, 25);
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
-      ctx.fillText(label, cx, cy + r + 23, tw - 10);
+      ctx.fillText(label, cx, cy + r + 23, tw - 8);
     });
 
-    // 5. 底部扫码引导卡
-    const fy = 968;
-    const fh = 144;
-    ctx.fillStyle = '#262E35';
-    roundRect(ctx, px, fy, pw, fh, 12);
-    ctx.fill();
+    // 4. 底部无框扫码引导区（对齐 2026年度MVP 海报风格）
+    const vig = ctx.createLinearGradient(0, 915, 0, H);
+    vig.addColorStop(0, 'rgba(7, 8, 11, 0)');
+    vig.addColorStop(0.45, 'rgba(7, 8, 11, 0.50)');
+    vig.addColorStop(1, 'rgba(7, 8, 11, 0.82)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 915, W, H - 915);
 
-    const qrSize = 100;
-    const qrX = px + pw - 22 - qrSize;
-    const qrY = fy + 22;
-    const maxTxtW = qrX - (px + 24) - 16;
+    const qrSize = 116;
+    const qrX = W - 44 - qrSize;
+    const qrY = 962;
+    const maxLeftW = qrX - 44 - 20;
 
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 10;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '600 22px "PingFang SC", sans-serif';
-    ctx.fillText('上懂球帝 APP · 排出你的年度最佳11人', px + 24, fy + 48, maxTxtW);
-    ctx.fillStyle = '#929CAD';
-    ctx.font = '400 15.5px "PingFang SC", sans-serif';
-    ctx.fillText('35大球星+5大名帅提名 · 100%纯按球迷得票排名', px + 24, fy + 82, maxTxtW);
-    ctx.fillStyle = '#30B544';
-    ctx.font = '500 16px "PingFang SC", sans-serif';
-    ctx.fillText('每个懂球帝账号限投一次 · 长按保存分享你的专属阵型', px + 24, fy + 114, maxTxtW);
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = '700 31px "Source Han Sans SC", "PingFang SC", sans-serif';
+    fillItalicText(ctx, '上懂球帝，排出你的年度最佳阵', 44, qrY + 54, maxLeftW);
+    ctx.fillStyle = accent;
+    ctx.font = '500 17px "PingFang SC", sans-serif';
+    ctx.fillText('35位球星+5位名帅提名 · 长按保存分享你的专属阵型', 44, qrY + 90, maxLeftW);
+    ctx.restore();
 
     ctx.fillStyle = '#FFFFFF';
-    roundRect(ctx, qrX, qrY, qrSize, qrSize, 8);
-    ctx.fill();
-
+    ctx.fillRect(qrX, qrY, qrSize, qrSize);
     const shareUrl = window.location.href.split('?')[0].split('#')[0];
     if (window.MVP_QR && typeof window.MVP_QR.encode === 'function') {
       const qr = window.MVP_QR.encode(shareUrl);
@@ -9158,15 +9422,14 @@ window.BEST_XI_DATA = {
     openModal(`
       <div class="dp-poster-wrap">
         <div style="text-align:center;">
-          <div style="font-size:16px;font-weight:600;color:var(--dp-color2);">${useMode === 'ballot' ? '我的 2026 足坛年度最佳阵容海报' : '2026 足坛年度最佳阵 · 实时领跑海报'}</div>
-          <div style="font-size:11.5px;color:var(--dp-color4);margin-top:2px;">支持一键保存高清 PNG 或复制链接分享好友</div>
+          <div style="font-size:16px;font-weight:600;color:#FFFFFF;">${useMode === 'ballot' ? '我的 2026 足坛年度最佳阵容海报' : '2026 足坛年度最佳阵容海报'}</div>
         </div>
         <div class="dp-poster-canvas-box" id="posterBox">
-          <canvas id="bestXiPosterCanvas" width="720" height="1160"></canvas>
+          <canvas id="bestXiPosterCanvas" width="720" height="1120"></canvas>
         </div>
         <div class="dp-poster-actions">
-          <button type="button" class="dp-btn-outline" id="btnCopyShareLink">复制分享链接</button>
-          <button type="button" class="dp-primary-capsule" id="btnDownloadPoster">保存高清海报</button>
+          <button type="button" class="modal-dark-gold-btn" id="btnCopyShareLink">复制分享链接</button>
+          <button type="button" class="modal-primary-btn" id="btnDownloadPoster">保存高清海报</button>
         </div>
       </div>
     `);
@@ -9188,15 +9451,15 @@ window.BEST_XI_DATA = {
         a.href = dataUrl;
         a.download = '2026-懂球帝足坛年度最佳阵容.png';
         a.click();
-        showToast('高清阵型海报已触发下载/长按可保存');
+        showToast('高清海报已触发保存');
       } catch (_) {
-        showToast('请直接长按上方阵型图保存至相册');
+        showToast('请长按上方海报保存至相册');
       }
     });
 
     document.getElementById('btnCopyShareLink')?.addEventListener('click', async () => {
       const shareUrl = window.location.href.split('?')[0].split('#')[0];
-      const text = `我在懂球帝排出了2026足坛年度最佳4-3-3阵容，快来选出你的年度最佳11人+主帅：${shareUrl}`;
+      const text = `我在懂球帝排出了2026足坛年度最佳阵容，快来选出你的年度最佳11人+主帅：${shareUrl}`;
       if (IS_MOBILE_TOUCH && typeof navigator.share === 'function') {
         try {
           await navigator.share({ title: '2026足坛年度最佳阵容 · 懂球帝', text, url: shareUrl });
@@ -9207,12 +9470,12 @@ window.BEST_XI_DATA = {
         await navigator.clipboard.writeText(text);
         showToast('分享文案与链接已复制');
       } catch (_) {
-        showToast(`请复制分享链接：${shareUrl}`);
+        showToast(`分享链接：${shareUrl}`);
       }
     });
   }
 
-  /* ==================== 背景音乐随机循环控制 (参照年度MVP) ==================== */
+  /* ==================== 背景音乐随机循环控制 ==================== */
   let bgmAudio = null;
   let bgmIndex = Math.floor(Math.random() * ((DATA.bgmPlaylist && DATA.bgmPlaylist.length) || 1));
 
@@ -9242,14 +9505,13 @@ window.BEST_XI_DATA = {
           showToast(`🎵 正在播放：${list[bgmIndex].title}`);
         })
         .catch(() => {
-          showToast('当前浏览器需轻触交互后开启音频');
+          showToast('请轻触页面后开启背景音乐');
         });
     }
   }
 
   /* ==================== 全局事件委托绑定 ==================== */
   function bindEvents() {
-    // 顶部主导航切换
     document.getElementById('pageNavTabs')?.addEventListener('click', (ev) => {
       const tab = ev.target.closest('.dp-top-tab');
       if (!tab) return;
@@ -9259,7 +9521,6 @@ window.BEST_XI_DATA = {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // 球场 11 槽位点击 / 移除
     document.getElementById('pitchNodesHost')?.addEventListener('click', (ev) => {
       const rmBtn = ev.target.closest('[data-remove-slot]');
       if (rmBtn) {
@@ -9280,21 +9541,8 @@ window.BEST_XI_DATA = {
       }
     });
 
-    // 主帅席点击
     document.getElementById('coachSlotHost')?.addEventListener('click', () => {
       openSlotPickerModal('COACH');
-    });
-
-    // 热榜一键参考排阵 & 清空
-    document.getElementById('btnAutoHotFill')?.addEventListener('click', () => {
-      if (hasVoted() || state.stage === 'finale') return;
-      const liveXi = computeLiveFanBestXi();
-      ALL_SLOTS.forEach((s) => {
-        state.draftLineup[s.slotId] = liveXi.slots[s.slotId]?.id || null;
-      });
-      persistState();
-      renderAll();
-      showToast('已按当前球迷票榜领跑人选填入 4-3-3，可自由微调');
     });
 
     document.getElementById('btnClearLineup')?.addEventListener('click', () => {
@@ -9302,10 +9550,9 @@ window.BEST_XI_DATA = {
       state.draftLineup = emptyLineupMap();
       persistState();
       renderAll();
-      showToast('已清空当前草稿阵容');
+      showToast('已清空当前已选阵容');
     });
 
-    // 候选位置过滤 Chip
     document.getElementById('positionFilters')?.addEventListener('click', (ev) => {
       const chip = ev.target.closest('.dp-chip');
       if (!chip) return;
@@ -9314,7 +9561,6 @@ window.BEST_XI_DATA = {
       renderCandidateGrid();
     });
 
-    // 底部 5 线状态胶囊点击快速跳转对应空位抽屉
     document.getElementById('dockLinePills')?.addEventListener('click', (ev) => {
       const pill = ev.target.closest('[data-dock-line]');
       if (!pill) return;
@@ -9330,7 +9576,6 @@ window.BEST_XI_DATA = {
       }
     });
 
-    // 候选卡片网格：查看数据弹窗 & +选TA
     document.getElementById('candidateGrid')?.addEventListener('click', (ev) => {
       const pickBtn = ev.target.closest('[data-pick-btn]');
       if (pickBtn) {
@@ -9344,12 +9589,15 @@ window.BEST_XI_DATA = {
       }
     });
 
-    // 榜单页分榜切换 & 点击球员查看数据
     document.getElementById('leaderboardTabs')?.addEventListener('click', (ev) => {
       const seg = ev.target.closest('.dp-seg-item');
       if (!seg) return;
       state.leaderboardTab = seg.dataset.tab || 'FW';
       renderRankPage();
+    });
+
+    document.getElementById('btnCompare')?.addEventListener('click', () => {
+      open1v1CompareModal();
     });
 
     document.getElementById('pageRank')?.addEventListener('click', (ev) => {
@@ -9359,27 +9607,7 @@ window.BEST_XI_DATA = {
       }
     });
 
-    // 飘屏暂停 & 去评论区
-    document.getElementById('btnToggleDanmaku')?.addEventListener('click', (ev) => {
-      state.danmakuPaused = !state.danmakuPaused;
-      ev.currentTarget.textContent = state.danmakuPaused ? '继续' : '暂停';
-      document.getElementById('danmakuViewport')?.classList.toggle('is-paused', state.danmakuPaused);
-    });
-
-    document.getElementById('btnGoArticleComment')?.addEventListener('click', () => {
-      if (state.articleId) {
-        location.href = IS_IN_DQD_APP
-          ? `dongqiudi:///news/${state.articleId}`
-          : `https://m.dongqiudi.com/article/${state.articleId}.html`;
-      } else {
-        showToast('发布主贴后在链接附带 ?article_id=文章ID 即可直跳评论区');
-      }
-    });
-
-    // 底部提交胶囊
     document.getElementById('btnSubmitBallot')?.addEventListener('click', submitBallot);
-
-    // 顶栏：规则 / 分享 / BGM / 账号芯片
     document.getElementById('btnOpenRules')?.addEventListener('click', openRulesModal);
     document.getElementById('btnTopShare')?.addEventListener('click', () => openSharePosterModal('invite'));
     document.getElementById('btnToggleBgm')?.addEventListener('click', toggleBgm);
@@ -9389,7 +9617,6 @@ window.BEST_XI_DATA = {
       }
     });
 
-    // 弹窗内部委托（位置上阵、数据三栏切换、关闭）
     document.getElementById('modalBackdrop')?.addEventListener('click', (ev) => {
       if (ev.target.id === 'modalBackdrop' || ev.target.closest('#btnCloseModal')) {
         closeModal();
@@ -9412,13 +9639,6 @@ window.BEST_XI_DATA = {
       if (detailFromPicker) {
         openCandidateDetailModal(detailFromPicker.dataset.openDetail);
       }
-    });
-
-    // 预览页调试工具条
-    document.getElementById('btnToggleTheme')?.addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      persistState();
-      applyTheme();
     });
 
     document.getElementById('btnToggleDevPanel')?.addEventListener('click', () => {
@@ -9484,21 +9704,17 @@ window.BEST_XI_DATA = {
       const payload = await resp.json();
       if (payload && Array.isArray(payload.comments) && payload.comments.length > 0) {
         state.danmaku = payload.comments;
-        const badge = document.getElementById('danmakuSyncBadge');
-        if (badge) badge.textContent = `已同步主贴 ${payload.comments.length} 条热评`;
         renderDanmaku();
       }
     } catch (_) {}
   }
 
-  /* ==================== 启动初始化 ==================== */
   bindEvents();
   renderAll();
   syncLiveDqdAvatars(false);
   fetchRemoteVoteState();
   syncArticleComments();
 
-  // 每 12 秒静默轮询一次实时票数，保证多端投票实时跳票
   if (hasCloudDatabase() || hasLocalPythonApi()) {
     setInterval(() => {
       if (!document.hidden) fetchRemoteVoteState();

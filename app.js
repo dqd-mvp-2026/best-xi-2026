@@ -1,9 +1,9 @@
 /**
- * 2026足坛年度最佳阵容评选 · 前端核心交互引擎
+ * 2026足坛年度最佳阵容评选 · 前端核心交互引擎（黑金盛典版 · 对齐 2026年度MVP UI 与布局体系）
  * 规则配置：
- * - 固定 4-3-3 官方阵型：前锋10选3 + 中场10选3 + 后卫10选4 + 门将5选1 + 年度最佳主帅5选1（共11球员+1主帅）
- * - 球员头像与队徽：实时对接懂球帝官方球员库接口 (/api/dqd/roster) + 同源防跨域代理 (/api/dqd/image)
- * - 计票排名：纯按球迷投票得票数分位置实时排名，每个懂球帝账号限投 1 次
+ * - 固定 4-3-3 官方阵型：主帅5选1 + 前锋10选3 + 中场10选3 + 后卫10选4 + 门将5选1（共11球员+1主帅统一模块）
+ * - 球员头像、队徽与国旗：对接懂球帝官方球员库同源高清素材包
+ * - 计票排名：纯按球迷得票分位置实时排名，每个懂球帝账号限投 1 次
  */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
 
   const PITCH_SLOTS = DATA.formation433.slots; // 11 slots
   const COACH_SLOT = DATA.formation433.coachSlot;
-  const ALL_SLOTS = [COACH_SLOT, ...PITCH_SLOTS]; // 12 slots total (Coach first at top)
+  const ALL_SLOTS = [COACH_SLOT, ...PITCH_SLOTS]; // 12 slots total (Coach at top)
   const LINE_ORDER = ['COACH', 'FW', 'MF', 'DF', 'GK'];
   const SLOTS_BY_LINE = {
     FW: ['LW', 'ST', 'RW'],
@@ -76,7 +76,11 @@
   }
 
   function hasCloudDatabase() {
-    return Boolean(window.BEST_XI_CLOUD && typeof window.BEST_XI_CLOUD.isConfigured === 'function' && window.BEST_XI_CLOUD.isConfigured());
+    return Boolean(
+      window.BEST_XI_CLOUD &&
+        typeof window.BEST_XI_CLOUD.isConfigured === 'function' &&
+        window.BEST_XI_CLOUD.isConfigured()
+    );
   }
 
   function getCurrentVoterKey() {
@@ -115,14 +119,12 @@
     return rawUrl;
   }
 
-  function buildFallbackAvatarSvg(name, color) {
+  function buildFallbackAvatarSvg(name) {
     const ch = String(name || '球员').slice(0, 2);
-    const bg = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#262E35';
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="${bg}"/><text x="48" y="55" text-anchor="middle" fill="#FFFFFF" font-family="PingFang SC, sans-serif" font-size="24" font-weight="600">${ch}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#20242E"/><text x="48" y="55" text-anchor="middle" fill="#E7AD52" font-family="PingFang SC, sans-serif" font-size="24" font-weight="600">${ch}</text></svg>`;
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
 
-  // 全局头像降级容灾：同源代理不可用时自动退回懂球帝官方 CDN 直连图，再次失败退回姓名徽章
   window.__onDqdImgErr = function (imgEl) {
     if (!imgEl) return;
     const raw = imgEl.getAttribute('data-raw-src') || '';
@@ -134,7 +136,7 @@
     }
     if (step <= 1) {
       imgEl.setAttribute('data-err-step', '2');
-      imgEl.src = buildFallbackAvatarSvg(imgEl.getAttribute('alt') || '', '#262E35');
+      imgEl.src = buildFallbackAvatarSvg(imgEl.getAttribute('alt') || '');
     }
   };
 
@@ -176,8 +178,6 @@
   });
 
   const saved = loadSaved();
-  const systemPrefersDark =
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const rawHash = (location.hash || '').replace('#', '');
 
   function sanitizeLineupObj(rawObj) {
@@ -193,17 +193,20 @@
   }
 
   const state = {
-    theme: IS_PROD_VIEW ? (systemPrefersDark ? 'dark' : 'light') : saved.theme === 'dark' ? 'dark' : 'light',
+    theme: 'dark',
     activePage: rawHash === 'rank' ? 'rank' : 'vote',
-    stage: IS_PROD_VIEW ? 'voting' : saved.stage || 'voting', // 'voting' | 'finale'
+    stage: IS_PROD_VIEW ? 'voting' : saved.stage || 'voting',
     env: IS_IN_DQD_APP ? 'app_guest' : 'app_logged',
     dqdAuth: { inApp: IS_IN_DQD_APP, authorization: '', uuid: '' },
     dqdUser: { uid: '', username: '', avatar: '', isLogged: false },
-    lineFilter: 'ALL',        // 'ALL' | 'FW' | 'MF' | 'DF' | 'GK' | 'COACH'
-    leaderboardTab: 'FW',     // 'FW' | 'MF' | 'DF' | 'GK' | 'COACH'
+    lineFilter: 'ALL',
+    leaderboardTab: 'FW',
     focusedSlotId: null,
     draftLineup: sanitizeLineupObj(saved.draftLineup) || emptyLineupMap(),
-    votedLineup: saved.votedLineup && Object.values(sanitizeLineupObj(saved.votedLineup) || {}).every(Boolean) ? sanitizeLineupObj(saved.votedLineup) : null,
+    votedLineup:
+      saved.votedLineup && Object.values(sanitizeLineupObj(saved.votedLineup) || {}).every(Boolean)
+        ? sanitizeLineupObj(saved.votedLineup)
+        : null,
     myReviewerNo: saved.myReviewerNo || null,
     votesById: Object.assign({}, defaultVotes, saved.votesById || {}),
     participantCount:
@@ -212,13 +215,11 @@
         : START_ZERO_OFFLINE
         ? 0
         : DATA.meta.baseParticipantCount,
-    danmakuPaused: false,
     danmaku: JSON.parse(JSON.stringify(DATA.initialDanmaku || [])),
     articleId: resolveBoundArticleId(),
     bgmPlaying: false
   };
 
-  // URL ?picks=slot:id,slot:id 支持从微信外链唤起懂球帝 APP 时无缝带入已排阵容
   (function restoreLineupFromQuery() {
     if (state.votedLineup) return;
     try {
@@ -261,7 +262,6 @@
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          theme: state.theme,
           stage: state.stage,
           draftLineup: state.draftLineup,
           votedLineup: state.votedLineup,
@@ -337,7 +337,6 @@
       .sort((a, b) => (state.votesById[b.id] || 0) - (state.votesById[a.id] || 0));
   }
 
-  // 计算实时球迷票选最高得票 4-3-3 最佳阵 + 最佳主帅
   function computeLiveFanBestXi() {
     const topFW = getCandidatesByLineSorted('FW').slice(0, 3);
     const topMF = getCandidatesByLineSorted('MF').slice(0, 3);
@@ -348,7 +347,6 @@
     function assignSmartSlots(players, slotIds) {
       const assigned = {};
       const remaining = players.slice();
-      // 先按球员惯用槽位分配
       remaining.slice().forEach((p) => {
         if (p.preferredSlot && slotIds.includes(p.preferredSlot) && !assigned[p.preferredSlot]) {
           assigned[p.preferredSlot] = p;
@@ -374,18 +372,13 @@
     };
   }
 
-  /* ==================== 懂球帝官方球员库实时头像同步 (/api/dqd/roster) ==================== */
+  /* ==================== 懂球帝官方球员库实时头像同步 ==================== */
   async function syncLiveDqdAvatars(forceRefresh = false) {
-    const badge = document.getElementById('avatarApiStatus');
-    if (!hasLocalPythonApi()) {
-      if (badge) badge.textContent = `懂球帝库头像已连通(${DATA.candidates.length})`;
-      return;
-    }
+    if (!hasLocalPythonApi()) return;
     try {
-      if (forceRefresh && badge) badge.textContent = '同步懂球帝库中...';
       const url = resolveApiUrl(`/api/dqd/roster${forceRefresh ? '?refresh=1' : ''}`);
       const resp = await fetch(url, { cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      if (!resp.ok) return;
       const payload = await resp.json();
       const map = (payload && payload.players) || {};
       let updated = 0;
@@ -397,30 +390,16 @@
         if (remote.nationLogoUrl) c.nationLogoUrl = remote.nationLogoUrl;
         updated++;
       });
-      if (badge) {
-        badge.textContent = `懂球帝库头像已连通(${updated})`;
-      }
       if (forceRefresh) {
         renderAll();
-        showToast(`已从懂球帝球员库实时刷新 ${updated} 位候选头像`);
+        showToast(`已从懂球帝球员库刷新 ${updated} 位候选头像`);
       } else if (updated > 0) {
         renderAll();
       }
-    } catch (_) {
-      if (badge) badge.textContent = '懂球帝库 CDN 头像直连';
-    }
+    } catch (_) {}
   }
 
   /* ==================== 懂球帝端内 JSBridge 账号识别与投票服务通信 ==================== */
-  function hasNativeDqdContainer() {
-    return Boolean(
-      IS_IN_DQD_APP ||
-        (window.DQDBridge && typeof window.DQDBridge.findNative === 'function' && window.DQDBridge.findNative()) ||
-        window.WebViewJavascriptBridge ||
-        window.$bridge
-    );
-  }
-
   function buildAuthHeaders() {
     const h = {
       'Content-Type': 'application/json',
@@ -456,7 +435,6 @@
   }
 
   async function fetchRemoteVoteState() {
-    // 1. 优先直连 24 小时云端实时票库 (Supabase Singapore)
     if (hasCloudDatabase()) {
       try {
         const data = await window.BEST_XI_CLOUD.fetchState(getCurrentVoterKey());
@@ -474,10 +452,13 @@
           if (data.votingClosed) {
             state.stage = 'finale';
           }
-          if (data.myLineup && typeof data.myLineup === 'object' && Object.keys(data.myLineup).length === 12) {
-            state.votedLineup = data.myLineup;
-            state.draftLineup = Object.assign(emptyLineupMap(), data.myLineup);
-            if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+          if (data.myLineup && typeof data.myLineup === 'object') {
+            const cleanVoted = sanitizeLineupObj(data.myLineup);
+            if (cleanVoted && Object.values(cleanVoted).every(Boolean)) {
+              state.votedLineup = cleanVoted;
+              state.draftLineup = Object.assign(emptyLineupMap(), cleanVoted);
+              if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+            }
           }
           persistState();
           renderAll();
@@ -486,7 +467,6 @@
       } catch (_) {}
     }
 
-    // 2. 本地 Python 服务兜底
     if (!hasLocalPythonApi()) return;
     try {
       const resp = await fetch(resolveApiUrl('/api/vote-state'), {
@@ -510,10 +490,13 @@
       if (data.votingClosed) {
         state.stage = 'finale';
       }
-      if (data.myLineup && typeof data.myLineup === 'object' && Object.keys(data.myLineup).length === 12) {
-        state.votedLineup = data.myLineup;
-        state.draftLineup = Object.assign(emptyLineupMap(), data.myLineup);
-        if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+      if (data.myLineup && typeof data.myLineup === 'object') {
+        const cleanVoted = sanitizeLineupObj(data.myLineup);
+        if (cleanVoted && Object.values(cleanVoted).every(Boolean)) {
+          state.votedLineup = cleanVoted;
+          state.draftLineup = Object.assign(emptyLineupMap(), cleanVoted);
+          if (data.reviewerNo) state.myReviewerNo = data.reviewerNo;
+        }
       }
       persistState();
       renderAll();
@@ -521,14 +504,6 @@
   }
 
   /* ==================== 渲染引擎 ==================== */
-  function applyTheme() {
-    document.documentElement.setAttribute('data-theme', state.theme);
-    const btn = document.getElementById('btnToggleTheme');
-    if (btn) {
-      btn.textContent = state.theme === 'dark' ? '☀️ 日间' : '🌙 夜间';
-    }
-  }
-
   function renderHeaderMeta() {
     const partEl = document.getElementById('statParticipants');
     if (partEl) partEl.textContent = formatNumber(state.participantCount);
@@ -537,10 +512,10 @@
     if (bindChip) {
       if (state.dqdUser.isLogged && state.dqdUser.username) {
         bindChip.className = 'dp-user-bind-chip is-bound';
-        bindChip.textContent = `✓ @${state.dqdUser.username}`;
-      } else if (IS_IN_DQD_APP || state.env === 'app_guest') {
+        bindChip.textContent = `✓ 已绑定 @${state.dqdUser.username}`;
+      } else if (IS_IN_DQD_APP || (!IS_PROD_VIEW && state.env === 'app_guest')) {
         bindChip.className = 'dp-user-bind-chip is-unlogged';
-        bindChip.textContent = '点击登录懂球帝账号';
+        bindChip.textContent = '登录懂球帝账号 ›';
       } else {
         bindChip.className = 'dp-user-bind-chip hidden';
       }
@@ -550,10 +525,10 @@
     const badge = document.getElementById('navPickBadge');
     if (badge) {
       if (hasVoted()) {
-        badge.className = 'dp-badge-red din-num is-ready';
+        badge.className = 'dp-badge-red din-num';
         badge.textContent = '已投';
       } else if (totalPicked > 0) {
-        badge.className = `dp-badge-red din-num${totalPicked === 12 ? ' is-ready' : ''}`;
+        badge.className = 'dp-badge-red din-num';
         badge.textContent = `${totalPicked}/12`;
       } else {
         badge.className = 'dp-badge-red din-num hidden';
@@ -580,7 +555,7 @@
     const btnClr = document.getElementById('btnClearLineup');
     if (btnClr) btnClr.classList.toggle('hidden', locked || pickedTotal === 0);
 
-    // 1. 模块内顶部：年度最佳主帅席栏
+    // 1. 模块内顶部：年度最佳主帅席
     const coachId = lineup.COACH;
     const coach = coachId ? candidateMap[coachId] : null;
     coachHost.className = `dp-coach-bar${coach ? ' is-filled' : ''}`;
@@ -611,7 +586,7 @@
       `;
     }
 
-    // 2. 下方：年度最佳阵容绿茵场（空头像框下不展示任何位置小标注）
+    // 2. 模块内下方：11人战术球场（空头像框无小标注）
     host.innerHTML = PITCH_SLOTS.map((slot) => {
       const cid = lineup[slot.slotId];
       const player = cid ? candidateMap[cid] : null;
@@ -668,41 +643,34 @@
 
     const dockPills = document.getElementById('dockLinePills');
     if (dockPills) {
-      dockPills.innerHTML = LINE_ORDER
-        .map((lc) => {
-          const cnt = getPickedCount(lc);
-          const lim = LINE_META[lc].limit;
-          const done = cnt >= lim;
-          return `
-            <button type="button" class="dp-line-pill${done ? ' done' : ''}" data-dock-line="${lc}">
-              <span class="lp-name">${LINE_META[lc].name}</span>
-              <span class="lp-cnt">${cnt}/${lim}</span>
-            </button>
-          `;
-        })
-        .join('');
+      dockPills.innerHTML = LINE_ORDER.map((lc) => {
+        const cnt = getPickedCount(lc);
+        const lim = LINE_META[lc].limit;
+        const done = cnt >= lim;
+        return `
+          <button type="button" class="dp-line-pill${done ? ' done' : ''}" data-dock-line="${lc}">
+            <span class="lp-name">${LINE_META[lc].name}</span>
+            <span class="lp-cnt">${cnt}/${lim}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     const submitBtn = document.getElementById('btnSubmitBallot');
     const submitTxt = document.getElementById('submitMainText');
     if (submitBtn && submitTxt) {
       const total = getPickedCount();
+      submitBtn.disabled = false;
       if (hasVoted()) {
-        submitBtn.disabled = false;
         submitBtn.className = 'dp-primary-capsule is-poster-ready';
-        submitTxt.textContent = '已投 · 查看阵型海报';
+        submitTxt.textContent = '已投 · 查看海报';
       } else if (state.stage === 'finale') {
-        submitBtn.disabled = false;
         submitBtn.className = 'dp-primary-capsule';
         submitTxt.textContent = '查看最终最佳阵';
       } else if (total < 12) {
-        submitBtn.disabled = false;
-        submitBtn.className = 'dp-primary-capsule';
-        submitBtn.style.opacity = '0.92';
+        submitBtn.className = 'dp-primary-capsule is-incomplete';
         submitTxt.textContent = `还差 ${12 - total} 人 · 继续选`;
       } else {
-        submitBtn.disabled = false;
-        submitBtn.style.opacity = '1';
         submitBtn.className = 'dp-primary-capsule';
         submitTxt.textContent = '提交我的最佳阵';
       }
@@ -728,7 +696,7 @@
         const avaSrc = getCandidateAvatarSrc(c);
         const clubSrc = getCandidateClubLogoSrc(c);
         const natSrc = getCandidateNationLogoSrc(c);
-        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}50` : 'rgba(48,181,68,0.25)';
+        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}48` : 'rgba(231,173,82,0.22)';
 
         let btnClass = 'dp-vote-btn';
         let btnLabel = '+ 选TA';
@@ -768,24 +736,21 @@
               </div>
             </div>
 
-            <div class="dp-pcard-body">
+            <div class="dp-pcard-body" data-open-detail="${c.id}">
               <div class="dp-pcard-name-row">
                 <h3 class="dp-pcard-name">${escapeHtml(c.name)}</h3>
               </div>
               <p class="dp-pcard-stat">${escapeHtml(c.statHeadline)}</p>
               <button type="button" class="dp-honor-btn" data-open-detail="${c.id}">
                 <span>${c.line === 'COACH' ? '执教战绩及荣誉' : '全年数据及荣誉'}</span>
-                <span>›</span>
+                <span class="dp-honor-arrow" aria-hidden="true">›</span>
               </button>
             </div>
 
             <div class="dp-pcard-foot">
-              <div class="dp-vote-count">
-                <span class="dp-vote-prefix">球迷得票</span>
-                <div class="dp-vote-mainline">
-                  <span class="dp-vote-num">${formatNumber(votes)}</span>
-                  <span class="dp-vote-unit">票</span>
-                </div>
+              <div class="dp-vote-mainline">
+                <span class="dp-vote-num din-num">${formatNumber(votes)}</span>
+                <span class="dp-vote-unit">票</span>
               </div>
               <button type="button" class="${btnClass}" data-pick-btn="${c.id}" ${locked && !isPicked ? 'disabled' : ''}>
                 ${btnLabel}
@@ -797,44 +762,61 @@
       .join('');
   }
 
-  /* ==================== 模块 2：实时票榜渲染 ==================== */
+  /* ==================== 模块 2：实时榜单渲染（年度MVP同款单行热评 + 金属三甲台 + 黑曜榜单） ==================== */
+  let lastDanmakuSig = '';
   function renderDanmaku() {
     const vp = document.getElementById('danmakuViewport');
     if (!vp) return;
-    vp.classList.toggle('is-paused', state.danmakuPaused);
-    const list = state.danmaku.length ? state.danmaku : DATA.initialDanmaku;
-    const half = Math.ceil(list.length / 2);
-    const row1 = list.slice(0, half);
-    const row2 = list.slice(half).length ? list.slice(half) : row1;
+    const list = state.danmaku && state.danmaku.length ? state.danmaku : DATA.initialDanmaku;
+    const sig = list.map((d) => `${d.id}:${d.text}`).join('|');
+    if (vp.dataset.sig === sig && sig === lastDanmakuSig && vp.children.length > 0) {
+      return;
+    }
+    lastDanmakuSig = sig;
+    vp.dataset.sig = sig;
 
-    const renderRow = (items, cls) => {
-      const doubled = [...items, ...items];
-      return `<div class="dp-dm-track ${cls}">${doubled
-        .map(
-          (d) => `
-          <span class="dp-dm-pill">
-            <span class="dp-dm-user">@${escapeHtml(d.user)}：</span>
-            <span>${escapeHtml(d.text)}</span>
-            ${d.up ? `<span class="dp-dm-up">👍${d.up}</span>` : ''}
-          </span>`
-        )
-        .join('')}</div>`;
-    };
-    vp.innerHTML = renderRow(row1, 'row-1') + renderRow(row2, 'row-2');
+    const doubled = [...list, ...list];
+    vp.innerHTML = `<div class="dm-track">${doubled
+      .map(
+        (d) => `
+        <div class="dm-bubble">
+          ${d.user ? `<span class="dm-user">@${escapeHtml(d.user)}</span>` : ''}
+          <span>${escapeHtml(d.text)}</span>
+        </div>`
+      )
+      .join('')}</div>`;
   }
 
   function renderRankPage() {
-    // 1. 实时最高票 4-3-3 最佳阵球场图
     const liveXi = computeLiveFanBestXi();
     const livePitch = document.getElementById('liveBestXiPitch');
     const liveCoachEl = document.getElementById('liveBestXiCoach');
+
+    if (liveCoachEl) {
+      const topCoach = liveXi.slots.COACH;
+      if (topCoach) {
+        const cv = state.votesById[topCoach.id] || 0;
+        const cAva = getCandidateAvatarSrc(topCoach);
+        liveCoachEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
+            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #E7AD52;" onerror="window.__onDqdImgErr(this)" />
+            <div style="min-width:0;">
+              <div style="font-size:10.5px;color:#E7AD52;font-weight:600;">领跑年度最佳主帅</div>
+              <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
+            </div>
+          </div>
+          <span class="din-num" style="color:#E7AD52;font-weight:700;font-size:13.5px;flex-shrink:0;">${formatNumber(cv)} 票</span>
+        `;
+      }
+    }
+
     if (livePitch) {
       const svgBg = `
         <svg class="dp-pitch-lines-svg" viewBox="0 0 340 336" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="0" y1="168" x2="340" y2="168" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-          <circle cx="170" cy="168" r="34" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-          <rect x="96" y="0" width="148" height="44" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
-          <rect x="96" y="292" width="148" height="44" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+          <line x1="0" y1="168" x2="340" y2="168" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+          <circle cx="170" cy="168" r="34" fill="none" stroke="rgba(231,173,82,0.14)" stroke-width="1"/>
+          <rect x="96" y="0" width="148" height="44" fill="none" stroke="rgba(231,173,82,0.13)" stroke-width="1"/>
+          <rect x="96" y="292" width="148" height="44" fill="none" stroke="rgba(231,173,82,0.13)" stroke-width="1"/>
         </svg>
       `;
       const nodesHtml = PITCH_SLOTS.map((slot) => {
@@ -855,25 +837,6 @@
       livePitch.innerHTML = svgBg + nodesHtml;
     }
 
-    if (liveCoachEl) {
-      const topCoach = liveXi.slots.COACH;
-      if (topCoach) {
-        const cv = state.votesById[topCoach.id] || 0;
-        const cAva = getCandidateAvatarSrc(topCoach);
-        liveCoachEl.innerHTML = `
-          <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:34px;height:34px;border-radius:100px;object-fit:cover;box-shadow:0 0 0 1.5px #FFD58D;" onerror="window.__onDqdImgErr(this)" />
-            <div style="min-width:0;">
-              <div style="font-size:10.5px;color:#FFD58D;font-weight:600;">领跑年度最佳主帅</div>
-              <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
-            </div>
-          </div>
-          <span class="din-num" style="color:#5CE070;font-weight:700;font-size:13px;flex-shrink:0;">${formatNumber(cv)} 票</span>
-        `;
-      }
-    }
-
-    // 2. 五大分榜切换状态
     document.querySelectorAll('#leaderboardTabs .dp-seg-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === state.leaderboardTab);
     });
@@ -886,11 +849,11 @@
     const noticeEl = document.getElementById('rankCutoffNotice');
     if (noticeEl) {
       noticeEl.innerHTML = `
-        <span><i class="dp-lg-dot fan"></i>${LINE_META[tabLine].name}得票前 <b class="din-num">${cutoff}</b> 名入选${tabLine === 'COACH' ? '年度最佳主帅' : '年度最佳阵容'}</span>
+        <span><i class="dp-lg-dot"></i>${LINE_META[tabLine].name}得票前 <b class="din-num">${cutoff}</b> 名入选${tabLine === 'COACH' ? '年度最佳主帅' : '年度最佳阵容'}</span>
       `;
     }
 
-    // 三甲台 (NO.2 | NO.1 | NO.3)
+    // 年度MVP同款金属质感三甲领奖台 (NO.2 | NO.1 | NO.3)
     const podiumEl = document.getElementById('podiumContainer');
     if (podiumEl && sorted.length >= 3) {
       const order = [
@@ -901,36 +864,39 @@
       podiumEl.innerHTML = order
         .map(({ item, rk }) => {
           const v = state.votesById[item.id] || 0;
-          const inXi = rk <= cutoff;
           const isMyVote = Boolean(findCandidateSlot(item.id));
           const ava = getCandidateAvatarSrc(item);
           return `
-            <div class="dp-podium-card rank-${rk}" data-open-detail="${item.id}">
-              <span class="dp-podium-rank-tag">NO.${rk}${isMyVote ? ' · 已选' : ''}</span>
-              <div class="dp-podium-ava">
+            <div class="dp-pod-card place-${rk}" data-open-detail="${item.id}">
+              <div class="dp-pod-top-badges">
+                <span class="dp-pod-badge">${state.stage === 'finale' && rk === 1 ? '👑 NO.1' : `NO.${rk}`}</span>
+                ${isMyVote ? `<span class="dp-qualify-chip">已选</span>` : ''}
+              </div>
+              <div class="dp-pod-ava">
                 <img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(item.avatarUrl)}" alt="${escapeHtml(item.name)}" onerror="window.__onDqdImgErr(this)" />
               </div>
-              <div class="dp-podium-name">${escapeHtml(item.name)}</div>
-              <div class="dp-podium-club">${escapeHtml(item.club)}</div>
-              <div class="dp-podium-votes">${formatWanVotes(v)}</div>
-              <span class="dp-podium-in-tag${inXi ? '' : ' out'}">${inXi ? '当前入围最佳阵' : '提名追赶中'}</span>
+              <div class="dp-pod-name">${escapeHtml(item.name)}</div>
+              <div class="dp-pod-score">${formatWanVotes(v)}</div>
+              <div class="dp-pod-sub">${escapeHtml(item.club)}</div>
             </div>
           `;
         })
         .join('');
     }
 
-    // 完整列表
+    // 年度MVP同款 04 名起黑曜排行榜列表（不与三甲台重复）
     const listHost = document.getElementById('rankListContainer');
     if (listHost) {
-      listHost.innerHTML = sorted
+      const rest = sorted.slice(3);
+      listHost.innerHTML = rest
         .map((c, idx) => {
-          const rk = idx + 1;
+          const rk = idx + 4;
           const v = state.votesById[c.id] || 0;
-          const pct = Math.max(4, Math.round((v / maxVotes) * 100));
+          const pct = v > 0 ? Math.max(5, Math.round((v / maxVotes) * 100)) : 0;
           const inXi = rk <= cutoff;
           const isMyVote = Boolean(findCandidateSlot(c.id));
           const ava = getCandidateAvatarSrc(c);
+          const clubSrc = getCandidateClubLogoSrc(c);
           return `
             <div class="dp-rank-row${inXi ? ' is-qualify' : ''}" data-open-detail="${c.id}">
               <span class="dp-rank-no">${String(rk).padStart(2, '0')}</span>
@@ -941,12 +907,14 @@
                 <div class="dp-rank-top">
                   <div class="dp-rank-name-wrap">
                     <span class="dp-rank-name">${escapeHtml(c.name)}</span>
-                    ${inXi ? `<span class="dp-qualify-chip">入选线</span>` : ''}
-                    ${isMyVote ? `<span class="dp-qualify-chip">✓已选</span>` : ''}
+                    ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-rank-club-crest" onerror="this.style.display='none'" />` : ''}
+                    ${inXi ? `<span class="dp-qualify-chip">入围</span>` : ''}
+                    ${isMyVote ? `<span class="dp-qualify-chip">已选</span>` : ''}
                   </div>
-                  <span class="dp-rank-votes">${formatNumber(v)} 票</span>
+                  <div class="dp-rank-votes-col">
+                    <span class="dp-rank-votes">${formatNumber(v)} 票</span>
+                  </div>
                 </div>
-                <div class="dp-rank-sub">${escapeHtml(c.club)} · ${escapeHtml(c.statHeadline)}</div>
                 <div class="dp-rank-bar-track">
                   <div class="dp-rank-bar-fill${inXi ? '' : ' muted'}" style="width:${pct}%;"></div>
                 </div>
@@ -959,7 +927,7 @@
   }
 
   function renderAll() {
-    applyTheme();
+    document.documentElement.setAttribute('data-theme', 'dark');
     renderHeaderMeta();
     renderPitchStage();
     renderFilterChipsAndDock();
@@ -975,14 +943,13 @@
     document.getElementById('votingDock')?.classList.toggle('hidden', state.activePage !== 'vote');
   }
 
-  /* ==================== 选人 / 换人 / 提交交互逻辑 ==================== */
+  /* ==================== 选人 / 换人交互逻辑 ==================== */
   function placeCandidateIntoSlot(candidateId, targetSlotId) {
     if (hasVoted() || state.stage === 'finale') return;
     const c = candidateMap[candidateId];
     const slotDef = ALL_SLOTS.find((s) => s.slotId === targetSlotId);
     if (!c || !slotDef || c.line !== slotDef.line) return;
 
-    // 若该球员已在其他同线槽位，先清空旧槽位或与目标槽位互换
     const prevSlot = findCandidateSlot(candidateId, state.draftLineup);
     const prevOccupant = state.draftLineup[targetSlotId];
     if (prevSlot && prevSlot !== targetSlotId) {
@@ -1012,13 +979,12 @@
       state.draftLineup[existingSlot] = null;
       persistState();
       renderAll();
-      showToast(`已从阵中撤下 ${c.name}`);
+      showToast(`已撤下 ${c.name}`);
       return;
     }
 
     const lineSlots = SLOTS_BY_LINE[c.line] || [];
-    // 优先放入球员惯用位置，其次放入该线第一个空位
-    let emptySlot =
+    const emptySlot =
       c.preferredSlot && lineSlots.includes(c.preferredSlot) && !state.draftLineup[c.preferredSlot]
         ? c.preferredSlot
         : lineSlots.find((sid) => !state.draftLineup[sid]);
@@ -1028,7 +994,6 @@
       return;
     }
 
-    // 该位置线已满：若是单席位（门将/主帅）直接替换，多席位弹出“替换哪一位”抽屉
     if (lineSlots.length === 1) {
       placeCandidateIntoSlot(candidateId, lineSlots[0]);
       return;
@@ -1040,6 +1005,7 @@
     const mask = document.getElementById('modalBackdrop');
     const body = document.getElementById('modalBody');
     if (!mask || !body) return;
+    body.onclick = null;
     body.innerHTML = html;
     mask.classList.remove('hidden');
   }
@@ -1051,7 +1017,6 @@
     renderPitchStage();
   }
 
-  // 点击球场任一位置：弹出该位置候选快选抽屉
   function openSlotPickerModal(slotId) {
     const slotDef = ALL_SLOTS.find((s) => s.slotId === slotId);
     if (!slotDef) return;
@@ -1108,7 +1073,7 @@
   function openSwapTargetModal(newCandidate, lineSlots) {
     const html = `
       <div class="dp-picker-head">
-        <div class="dp-picker-title">${LINE_META[newCandidate.line].name}已选满 ${lineSlots.length} 人 · 请选择要替换的球员</div>
+        <div class="dp-picker-title">${LINE_META[newCandidate.line].name}已选满 ${lineSlots.length} 人 · 请选择替换人选</div>
       </div>
       <div class="dp-picker-list">
         ${lineSlots
@@ -1136,7 +1101,7 @@
     openModal(html);
   }
 
-  /* ==================== 全年数据及荣誉三栏弹窗 (俱乐部与国家队各自独立量纲多维图) ==================== */
+  /* ==================== 全年数据及荣誉三栏弹窗（对齐 2026年度MVP ref_mvp_modal.png · 俱乐部/国家队独立量纲） ==================== */
   const RADAR_SCOPE_BENCHMARKS = (function computeScopeBenchmarks() {
     const out = { club: {}, nt: {} };
     ['FW', 'MF', 'DF', 'GK'].forEach((line) => {
@@ -1152,6 +1117,7 @@
         };
         out[scope][line] = {
           apps: rangeOf((s) => s.apps),
+          starts: rangeOf((s) => s.starts),
           goals: rangeOf((s) => s.goals),
           assists: rangeOf((s) => s.assists),
           ga: rangeOf((s) => Number(s.goals || 0) + Number(s.assists || 0)),
@@ -1174,115 +1140,132 @@
 
   function normalizeScopeAxis(val, rangeObj, isRate) {
     const v = Number(val || 0);
-    if (!rangeObj || rangeObj.max <= 0) return 0.2;
+    if (!rangeObj || rangeObj.max <= 0) return 0.22;
     if (isRate) {
-      if (v <= 0) return 0.18;
+      if (v <= 0) return 0.20;
       const span = Math.max(0.01, rangeObj.max - rangeObj.min);
       const low = rangeObj.min - span * 0.35;
       const high = rangeObj.max + span * 0.12;
       const ratio = (v - low) / Math.max(0.01, high - low);
-      return Math.min(0.97, Math.max(0.32, ratio));
+      return Math.min(0.98, Math.max(0.32, ratio));
     }
-    if (v <= 0) return 0.16;
+    if (v <= 0) return 0.18;
     const ratio = v / rangeObj.max;
-    return Math.min(0.97, Math.max(0.24, 0.20 + 0.77 * ratio));
+    return Math.min(0.98, Math.max(0.24, 0.20 + 0.78 * ratio));
+  }
+
+  function getCandidateDimsForScope(candidate, scopeData, scopeKey) {
+    const bm = (RADAR_SCOPE_BENCHMARKS[scopeKey] && RADAR_SCOPE_BENCHMARKS[scopeKey][candidate.line]) || {};
+    if (candidate.line === 'FW') {
+      return [
+        { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+        { key: 'goals', label: '进球', display: String(scopeData.goals), raw: Number(scopeData.goals || 0), norm: normalizeScopeAxis(scopeData.goals, bm.goals, false), accent: true },
+        { key: 'assists', label: '助攻', display: String(scopeData.assists), raw: Number(scopeData.assists || 0), norm: normalizeScopeAxis(scopeData.assists, bm.assists, false), accent: true },
+        { key: 'keyPasses', label: '关键传球', display: String(scopeData.keyPasses), raw: Number(scopeData.keyPasses || 0), norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
+        { key: 'xg', label: '预期进球', display: Number(scopeData.xg || 0).toFixed(2), raw: Number(scopeData.xg || 0), norm: normalizeScopeAxis(scopeData.xg, bm.xg, false) },
+        { key: 'dribblesWon', label: '成功过人', display: String(scopeData.dribblesWon), raw: Number(scopeData.dribblesWon || 0), norm: normalizeScopeAxis(scopeData.dribblesWon, bm.dribblesWon, false) }
+      ];
+    }
+    if (candidate.line === 'MF') {
+      const ga = Number(scopeData.goals || 0) + Number(scopeData.assists || 0);
+      return [
+        { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+        { key: 'ga', label: '进球+助攻', display: String(ga), raw: ga, norm: normalizeScopeAxis(ga, bm.ga, false), accent: true },
+        { key: 'passAccuracy', label: '传球成功率', display: `${scopeData.passAccuracy}%`, raw: Number(scopeData.passAccuracy || 0), norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true), accent: true },
+        { key: 'keyPasses', label: '关键传球', display: String(scopeData.keyPasses), raw: Number(scopeData.keyPasses || 0), norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
+        { key: 'ballRecovery', label: '夺回球权', display: String(scopeData.ballRecovery), raw: Number(scopeData.ballRecovery || 0), norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { key: 'tackles', label: '抢断', display: String(scopeData.tackles), raw: Number(scopeData.tackles || 0), norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) }
+      ];
+    }
+    if (candidate.line === 'DF') {
+      return [
+        { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+        { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+        { key: 'cleanSheets', label: '零封场次', display: String(scopeData.cleanSheets), raw: Number(scopeData.cleanSheets || 0), norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false), accent: true },
+        { key: 'passAccuracy', label: '传球成功率', display: `${scopeData.passAccuracy}%`, raw: Number(scopeData.passAccuracy || 0), norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true), accent: true },
+        { key: 'ballRecovery', label: '夺回球权', display: String(scopeData.ballRecovery), raw: Number(scopeData.ballRecovery || 0), norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
+        { key: 'tackles', label: '抢断', display: String(scopeData.tackles), raw: Number(scopeData.tackles || 0), norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
+        { key: 'clearances', label: '解围', display: String(scopeData.clearances), raw: Number(scopeData.clearances || 0), norm: normalizeScopeAxis(scopeData.clearances, bm.clearances, false) }
+      ];
+    }
+    return [
+      { key: 'apps', label: '出场数', display: String(scopeData.apps), raw: Number(scopeData.apps || 0), norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
+      { key: 'starts', label: '首发数', display: String(scopeData.starts), raw: Number(scopeData.starts || 0), norm: normalizeScopeAxis(scopeData.starts, bm.starts, false) },
+      { key: 'cleanSheets', label: '零封场次', display: String(scopeData.cleanSheets), raw: Number(scopeData.cleanSheets || 0), norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false), accent: true },
+      { key: 'saves', label: '总扑救', display: String(scopeData.saves), raw: Number(scopeData.saves || 0), norm: normalizeScopeAxis(scopeData.saves, bm.saves, false), accent: true },
+      { key: 'boxSaves', label: '禁区扑救', display: String(scopeData.boxSaves), raw: Number(scopeData.boxSaves || 0), norm: normalizeScopeAxis(scopeData.boxSaves, bm.boxSaves, false) },
+      { key: 'ballRecovery', label: '夺回球权', display: String(scopeData.ballRecovery), raw: Number(scopeData.ballRecovery || 0), norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) }
+    ];
   }
 
   function buildRadarSvg(candidate, scopeData, scopeKey = 'club') {
-    const bm = (RADAR_SCOPE_BENCHMARKS[scopeKey] && RADAR_SCOPE_BENCHMARKS[scopeKey][candidate.line]) || {};
-    let axes = [];
-    if (candidate.line === 'FW') {
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '进球', display: scopeData.goals, norm: normalizeScopeAxis(scopeData.goals, bm.goals, false) },
-        { label: '助攻', display: scopeData.assists, norm: normalizeScopeAxis(scopeData.assists, bm.assists, false) },
-        { label: '关键传球', display: scopeData.keyPasses, norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
-        { label: '预期进球', display: scopeData.xg, norm: normalizeScopeAxis(scopeData.xg, bm.xg, false) },
-        { label: '成功过人', display: scopeData.dribblesWon, norm: normalizeScopeAxis(scopeData.dribblesWon, bm.dribblesWon, false) }
-      ];
-    } else if (candidate.line === 'MF') {
-      const ga = Number(scopeData.goals || 0) + Number(scopeData.assists || 0);
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '传球成功率', display: `${scopeData.passAccuracy}%`, norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true) },
-        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
-        { label: '关键传球', display: scopeData.keyPasses, norm: normalizeScopeAxis(scopeData.keyPasses, bm.keyPasses, false) },
-        { label: '抢断', display: scopeData.tackles, norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
-        { label: '进球+助攻', display: ga, norm: normalizeScopeAxis(ga, bm.ga, false) }
-      ];
-    } else if (candidate.line === 'DF') {
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '零封', display: scopeData.cleanSheets, norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false) },
-        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
-        { label: '抢断', display: scopeData.tackles, norm: normalizeScopeAxis(scopeData.tackles, bm.tackles, false) },
-        { label: '解围', display: scopeData.clearances, norm: normalizeScopeAxis(scopeData.clearances, bm.clearances, false) },
-        { label: '传球成功率', display: `${scopeData.passAccuracy}%`, norm: normalizeScopeAxis(scopeData.passAccuracy, bm.passAccuracy, true) }
-      ];
-    } else {
-      axes = [
-        { label: '出场', display: scopeData.apps, norm: normalizeScopeAxis(scopeData.apps, bm.apps, false) },
-        { label: '零封', display: scopeData.cleanSheets, norm: normalizeScopeAxis(scopeData.cleanSheets, bm.cleanSheets, false) },
-        { label: '总扑救', display: scopeData.saves, norm: normalizeScopeAxis(scopeData.saves, bm.saves, false) },
-        { label: '禁区扑救', display: scopeData.boxSaves, norm: normalizeScopeAxis(scopeData.boxSaves, bm.boxSaves, false) },
-        { label: '夺回球权', display: scopeData.ballRecovery, norm: normalizeScopeAxis(scopeData.ballRecovery, bm.ballRecovery, false) },
-        { label: '官方均分', display: scopeData.rating, norm: normalizeScopeAxis(scopeData.rating, bm.rating, true) }
-      ];
-    }
-
+    const axes = getCandidateDimsForScope(candidate, scopeData, scopeKey);
     const isNt = scopeKey === 'nt';
-    const strokeCol = isNt ? '#1D9FF9' : '#30B544';
-    const fillCol = isNt ? 'rgba(29, 159, 249, 0.20)' : 'rgba(48, 181, 68, 0.20)';
+    const strokeCol = isNt ? '#4AB3FF' : '#E7AD52';
+    const fillCol = isNt ? 'rgba(74, 179, 255, 0.20)' : 'rgba(231, 173, 82, 0.20)';
 
-    const cx = 156;
-    const cy = 108;
-    const R = 66;
     const N = axes.length;
-    const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / N;
+    const cx = 175;
+    const cy = 134;
+    const maxR = 80;
+    const labelR = 95;
+    const angles = axes.map((_, i) => -Math.PI / 2 + (2 * Math.PI * i) / N);
 
-    const rings = [0.5, 1.0]
+    const rings = [0.25, 0.5, 0.75, 1.0]
       .map((ratio) => {
-        const pts = axes
-          .map((_, i) => {
-            const a = angleAt(i);
-            return `${(cx + R * ratio * Math.cos(a)).toFixed(1)},${(cy + R * ratio * Math.sin(a)).toFixed(1)}`;
-          })
+        const pts = angles
+          .map((a) => `${(cx + maxR * ratio * Math.cos(a)).toFixed(1)},${(cy + maxR * ratio * Math.sin(a)).toFixed(1)}`)
           .join(' ');
         return `<polygon points="${pts}" fill="none" stroke="var(--dp-radar-grid)" stroke-width="1"/>`;
       })
       .join('');
 
-    const spokes = axes
-      .map((_, i) => {
-        const a = angleAt(i);
-        return `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(a)).toFixed(1)}" y2="${(cy + R * Math.sin(a)).toFixed(1)}" stroke="var(--dp-radar-grid)" stroke-width="1"/>`;
-      })
+    const spokes = angles
+      .map(
+        (a) =>
+          `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * Math.cos(a)).toFixed(1)}" y2="${(cy + maxR * Math.sin(a)).toFixed(1)}" stroke="var(--dp-radar-grid)" stroke-width="1"/>`
+      )
       .join('');
 
-    const dataPts = axes
-      .map((ax, i) => {
-        const a = angleAt(i);
-        return `${(cx + R * ax.norm * Math.cos(a)).toFixed(1)},${(cy + R * ax.norm * Math.sin(a)).toFixed(1)}`;
-      })
-      .join(' ');
+    const coords = axes.map((ax, i) => [
+      cx + maxR * ax.norm * Math.cos(angles[i]),
+      cy + maxR * ax.norm * Math.sin(angles[i])
+    ]);
+    const ptsStr = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const dots = coords
+      .map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${strokeCol}" />`)
+      .join('');
 
     const labels = axes
       .map((ax, i) => {
-        const a = angleAt(i);
-        const lx = cx + (R + 34) * Math.cos(a);
-        const ly = cy + (R + 22) * Math.sin(a);
+        const a = angles[i];
+        const cosA = Math.cos(a);
+        const sinA = Math.sin(a);
+        const lx = cx + labelR * cosA;
+        let ly = cy + labelR * sinA - 2;
+        let anchor = 'middle';
+        if (cosA > 0.24) anchor = 'start';
+        else if (cosA < -0.24) anchor = 'end';
+        if (sinA < -0.85) ly -= 7;
+        else if (sinA > 0.82) ly += 5;
+
         return `
-          <text x="${lx.toFixed(1)}" y="${(ly - 4).toFixed(1)}" text-anchor="middle" fill="var(--dp-color3)" font-size="10.5" font-weight="500">${ax.label}</text>
-          <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" fill="${strokeCol}" font-family="D-DIN Exp, sans-serif" font-size="11" font-weight="700">${ax.display}</text>
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="12.5" fill="#FFFFFF" font-weight="600">
+            <tspan x="${lx.toFixed(1)}" dy="0">${escapeHtml(ax.label)}</tspan>
+            <tspan x="${lx.toFixed(1)}" dy="15" font-family="D-DIN Exp, sans-serif" font-size="12.5" fill="${strokeCol}" font-weight="700">${escapeHtml(ax.display)}</tspan>
+          </text>
         `;
       })
       .join('');
 
     return `
-      <svg class="dp-hm-radar-svg" viewBox="0 0 312 216" aria-label="${isNt ? '2026国家队独立多维图' : '2026俱乐部独立多维图'}">
+      <svg class="dp-hm-radar-svg" viewBox="0 0 350 268" aria-label="${isNt ? '2026国家队独立多维图' : '2026俱乐部独立多维图'}">
         ${rings}
         ${spokes}
-        <polygon points="${dataPts}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2"/>
+        <polygon points="${ptsStr}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.2"/>
+        ${dots}
         ${labels}
       </svg>
     `;
@@ -1292,6 +1275,8 @@
     const c = candidateMap[candidateId];
     if (!c) return;
     const ava = getCandidateAvatarSrc(c);
+    const clubSrc = getCandidateClubLogoSrc(c);
+    const natSrc = getCandidateNationLogoSrc(c);
 
     if (c.line === 'COACH') {
       const cr = c.stats;
@@ -1313,23 +1298,26 @@
           <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
           <div>
             <div class="dp-hm-title">${escapeHtml(c.name)}</div>
-            <div class="dp-hm-sub">${escapeHtml(c.club)} · 年度最佳主帅候选</div>
+            <div class="dp-hm-sub">
+              ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />` : ''}
+              <span>${escapeHtml(c.club)}</span>
+            </div>
           </div>
         </div>
-        <div class="dp-hm-stat-grid" style="margin-bottom:12px;">
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.matches}</div><div class="dp-hm-stat-lbl">执教场次</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val" style="color:var(--dp-color1);">${cr.wins}</div><div class="dp-hm-stat-lbl">年度胜场</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val" style="color:var(--dp-color1);">${cr.winRate}</div><div class="dp-hm-stat-lbl">年度胜率</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.draws}/${cr.losses}</div><div class="dp-hm-stat-lbl">平 / 负</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.goalsFor}</div><div class="dp-hm-stat-lbl">球队总进球</div></div>
-          <div class="dp-hm-stat-cell"><div class="dp-hm-stat-val">${cr.trophies}冠</div><div class="dp-hm-stat-lbl">2026冠军数</div></div>
+        <div class="dp-hm-stat-grid" style="margin-bottom:14px;">
+          <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.matches}</strong><span class="dp-hm-stat-lbl">执教场次</span></div>
+          <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.wins}</strong><span class="dp-hm-stat-lbl">年度胜场</span></div>
+          <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.winRate}</strong><span class="dp-hm-stat-lbl">年度胜率</span></div>
+          <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.draws}/${cr.losses}</strong><span class="dp-hm-stat-lbl">平 / 负</span></div>
+          <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.goalsFor}</strong><span class="dp-hm-stat-lbl">球队进球</span></div>
+          <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.trophies}冠</strong><span class="dp-hm-stat-lbl">2026冠军数</span></div>
         </div>
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i>2026 执教集体荣誉</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 执教集体荣誉</span></div>
           <div class="dp-hm-list">${trophyRows}</div>
         </div>
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i>2026 个人荣誉</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
           <div class="dp-hm-list">${(c.honors.personal || []).map((p) => `<div class="dp-hm-row"><span>${escapeHtml(p)}</span></div>`).join('')}</div>
         </div>
       `);
@@ -1337,7 +1325,8 @@
     }
 
     const tab = activeTab;
-    const scopeObj = tab === 'nt' ? c.annualSplit.nt : c.annualSplit.club;
+    const isNt = tab === 'nt';
+    const scopeObj = isNt ? c.annualSplit.nt : c.annualSplit.club;
     let bodySection = '';
 
     if (tab === 'honors') {
@@ -1366,72 +1355,48 @@
         .join('');
       bodySection = `
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</span></div>
           <div class="dp-hm-list">${teamList || '<div class="dp-hm-row">2026核心赛事主力</div>'}</div>
         </div>
         <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i>2026 个人奖项与最佳阵</div>
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
           <div class="dp-hm-list">${personalList || '<div class="dp-hm-row">懂球帝年度最佳阵官方提名</div>'}</div>
         </div>
       `;
     } else {
-      let cells = [];
-      if (c.line === 'FW') {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['进球', scopeObj.goals],
-          ['助攻', scopeObj.assists],
-          ['关键传球', scopeObj.keyPasses],
-          ['预期进球 xG', scopeObj.xg],
-          ['成功过人', scopeObj.dribblesWon]
-        ];
-      } else if (c.line === 'MF') {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['进球 / 助攻', `${scopeObj.goals} / ${scopeObj.assists}`],
-          ['传球成功率', `${scopeObj.passAccuracy}%`],
-          ['关键传球', scopeObj.keyPasses],
-          ['夺回球权', scopeObj.ballRecovery],
-          ['抢断 / 拦截', `${scopeObj.tackles} / ${scopeObj.interceptions}`]
-        ];
-      } else if (c.line === 'DF') {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['球队零封', `${scopeObj.cleanSheets}场`],
-          ['进球 / 助攻', `${scopeObj.goals} / ${scopeObj.assists}`],
-          ['夺回球权', scopeObj.ballRecovery],
-          ['抢断 / 拦截', `${scopeObj.tackles} / ${scopeObj.interceptions}`],
-          ['解围 / 传球成功率', `${scopeObj.clearances} / ${scopeObj.passAccuracy}%`]
-        ];
-      } else {
-        cells = [
-          ['出场 / 首发', `${scopeObj.apps} / ${scopeObj.starts}`],
-          ['零封场次', `${scopeObj.cleanSheets}场`],
-          ['总扑救', `${scopeObj.saves}次`],
-          ['禁区内扑救', `${scopeObj.boxSaves}次`],
-          ['夺回球权', scopeObj.ballRecovery],
-          ['官方均分', scopeObj.rating || '-']
-        ];
-      }
+      const dims = getCandidateDimsForScope(c, scopeObj, isNt ? 'nt' : 'club');
+      const isSeven = dims.length === 7;
+      const cellsHtml = dims
+        .map((d, idx) => {
+          const spanCls = isSeven && idx < 4 ? 'span-3' : 'span-4';
+          const accentCls = d.accent ? (isNt ? ' is-accent-nt' : ' is-accent-club') : '';
+          return `
+            <div class="dp-hm-stat-cell ${spanCls}${accentCls}">
+              <strong class="dp-hm-stat-val">${escapeHtml(d.display)}</strong>
+              <span class="dp-hm-stat-lbl">${escapeHtml(d.label)}</span>
+            </div>
+          `;
+        })
+        .join('');
 
-      const scopeAccent = tab === 'nt' ? 'var(--dp-blue)' : 'var(--dp-color1)';
       bodySection = `
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dp-color4);margin-bottom:8px;">
-          <span style="color:${scopeAccent};font-weight:600;">● ${tab === 'club' ? escapeHtml(c.club) : escapeHtml(c.nation)}</span>
-          <span class="din-num">2026.01 - 12</span>
+        <div class="dp-hm-scope-meta">
+          <span class="dp-hm-team-pill ${isNt ? 'nt' : 'club'}">
+            ${
+              isNt
+                ? natSrc
+                  ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />`
+                  : ''
+                : clubSrc
+                ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />`
+                : ''
+            }
+            <span>${escapeHtml(isNt ? c.nation : c.club)}</span>
+          </span>
+          <span class="dp-hm-period">${isNt ? '2026国家队赛事独立统计' : '2026俱乐部赛事独立统计'}</span>
         </div>
-        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, tab === 'nt' ? 'nt' : 'club')}</div>
-        <div class="dp-hm-stat-grid">
-          ${cells
-            .map(
-              ([lbl, val]) => `
-            <div class="dp-hm-stat-cell">
-              <div class="dp-hm-stat-val">${escapeHtml(val)}</div>
-              <div class="dp-hm-stat-lbl">${escapeHtml(lbl)}</div>
-            </div>`
-            )
-            .join('')}
-        </div>
+        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, isNt ? 'nt' : 'club')}</div>
+        <div class="dp-hm-stat-grid">${cellsHtml}</div>
       `;
     }
 
@@ -1440,16 +1405,203 @@
         <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
         <div>
           <div class="dp-hm-title">${escapeHtml(c.name)}</div>
-          <div class="dp-hm-sub">${escapeHtml(c.club)} / ${escapeHtml(c.nation)}（全年 ${c.stats.apps} 场）</div>
+          <div class="dp-hm-sub">
+            ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />` : ''}
+            <span>/</span>
+            ${natSrc ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />` : ''}
+            <span>全年 ${c.stats.apps} 场</span>
+          </div>
         </div>
       </div>
       <div class="dp-hm-tabs">
-        <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部(${c.annualSplit.club.apps}场)</button>
-        <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队(${c.annualSplit.nt.apps}场)</button>
+        <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部数据</button>
+        <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队数据</button>
         <button type="button" class="dp-hm-tab${tab === 'honors' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="honors">全年荣誉</button>
       </div>
       ${bodySection}
     `);
+  }
+
+  /* ==================== 1v1 球员 PK 多维数据对比（对齐 2026年度MVP，俱乐部/国家队独立对比） ==================== */
+  function open1v1CompareModal() {
+    const compareLine = state.leaderboardTab === 'COACH' ? 'FW' : state.leaderboardTab;
+    const pool = getCandidatesByLineSorted(compareLine);
+    if (pool.length < 2) return;
+
+    const pair = [pool[0], pool[1]];
+    let editingSide = null;
+    let scopeKey = 'club';
+
+    function buildDualRadar(candA, candB, sk) {
+      const dimsA = getCandidateDimsForScope(candA, candA.annualSplit[sk], sk);
+      const dimsB = getCandidateDimsForScope(candB, candB.annualSplit[sk], sk);
+      const N = dimsA.length;
+      const cx = 175;
+      const cy = 134;
+      const maxR = 78;
+      const labelR = 94;
+      const angles = dimsA.map((_, i) => -Math.PI / 2 + (2 * Math.PI * i) / N);
+
+      const rings = [0.25, 0.5, 0.75, 1.0]
+        .map((r) => {
+          const pts = angles
+            .map((a) => `${(cx + maxR * r * Math.cos(a)).toFixed(1)},${(cy + maxR * r * Math.sin(a)).toFixed(1)}`)
+            .join(' ');
+          return `<polygon points="${pts}" fill="none" stroke="var(--dp-radar-grid)" stroke-width="1"/>`;
+        })
+        .join('');
+      const spokes = angles
+        .map((a) => `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * Math.cos(a)).toFixed(1)}" y2="${(cy + maxR * Math.sin(a)).toFixed(1)}" stroke="var(--dp-radar-grid)" stroke-width="1"/>`)
+        .join('');
+
+      const ptsFor = (dims) =>
+        dims
+          .map((d, i) => `${(cx + maxR * d.norm * Math.cos(angles[i])).toFixed(1)},${(cy + maxR * d.norm * Math.sin(angles[i])).toFixed(1)}`)
+          .join(' ');
+
+      const labels = dimsA
+        .map((d, i) => {
+          const a = angles[i];
+          const cosA = Math.cos(a);
+          const sinA = Math.sin(a);
+          const lx = cx + labelR * cosA;
+          let ly = cy + labelR * sinA - 2;
+          let anchor = 'middle';
+          if (cosA > 0.24) anchor = 'start';
+          else if (cosA < -0.24) anchor = 'end';
+          if (sinA < -0.85) ly -= 7;
+          else if (sinA > 0.82) ly += 5;
+
+          return `
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="11.5" fill="#FFFFFF" font-weight="600">
+              <tspan x="${lx.toFixed(1)}" dy="0">${escapeHtml(d.label)}</tspan>
+              <tspan x="${lx.toFixed(1)}" dy="14" font-family="D-DIN Exp, sans-serif" font-weight="700">
+                <tspan fill="#E7AD52">${escapeHtml(d.display)}</tspan><tspan fill="#888"> / </tspan><tspan fill="#4AB3FF">${escapeHtml(dimsB[i].display)}</tspan>
+              </tspan>
+            </text>
+          `;
+        })
+        .join('');
+
+      return `
+        <svg class="dp-hm-radar-svg" viewBox="0 0 350 268">
+          ${rings}
+          ${spokes}
+          <polygon points="${ptsFor(dimsB)}" fill="rgba(74,179,255,0.18)" stroke="#4AB3FF" stroke-width="2"/>
+          <polygon points="${ptsFor(dimsA)}" fill="rgba(231,173,82,0.20)" stroke="#E7AD52" stroke-width="2.2"/>
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function renderPkBody() {
+      const modalBody = document.getElementById('modalBody');
+      if (!modalBody) return;
+      const [leftP, rightP] = pair;
+      const dimsA = getCandidateDimsForScope(leftP, leftP.annualSplit[scopeKey], scopeKey);
+      const dimsB = getCandidateDimsForScope(rightP, rightP.annualSplit[scopeKey], scopeKey);
+
+      const fighterHtml = (p, side) => {
+        const cls = side === 0 ? 'is-left' : 'is-right';
+        const ava = getCandidateAvatarSrc(p);
+        const isEditing = editingSide === side;
+        return `
+          <button type="button" class="dp-cmp-fighter ${cls}" data-pk-side="${side}">
+            <span class="dp-cmp-f-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" /></span>
+            <span class="dp-cmp-f-name">${escapeHtml(p.name)}</span>
+            <span class="dp-cmp-f-meta">${escapeHtml(scopeKey === 'nt' ? p.nation : p.club)} · ${isEditing ? '取消' : '换人'}</span>
+          </button>
+        `;
+      };
+
+      let mainContent = '';
+      if (editingSide !== null) {
+        const other = pair[1 - editingSide];
+        mainContent = `
+          <div class="dp-cmp-picker-lbl">选择同位置对比球员（${LINE_META[compareLine].name}）</div>
+          <div class="dp-cmp-picker-grid">
+            ${pool
+              .filter((p) => p.id !== other.id)
+              .map((p) => {
+                const ava = getCandidateAvatarSrc(p);
+                const sel = p.id === pair[editingSide].id;
+                return `
+                  <button type="button" class="dp-cmp-pick-item${sel ? ' is-selected' : ''}" data-pk-pick="${p.id}">
+                    <span class="dp-cmp-pick-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" /></span>
+                    <span class="dp-cmp-pick-nm">${escapeHtml(p.name)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else {
+        const barsHtml = dimsA
+          .map((d, idx) => {
+            const b = dimsB[idx];
+            const winA = d.raw > b.raw + 1e-6;
+            const winB = b.raw > d.raw + 1e-6;
+            return `
+              <div class="dp-cmp-bar-row">
+                <div class="dp-cmp-bar-nums">
+                  <span class="dp-cmp-val is-left${winA ? ' is-win' : ''} din-num">${escapeHtml(d.display)}</span>
+                  <span class="dp-cmp-metric-nm">${escapeHtml(d.label)}</span>
+                  <span class="dp-cmp-val is-right${winB ? ' is-win' : ''} din-num">${escapeHtml(b.display)}</span>
+                </div>
+                <div class="dp-cmp-dual-track">
+                  <div class="dp-cmp-half-track is-left"><div class="dp-cmp-half-fill is-left" style="width:${(d.norm * 100).toFixed(1)}%"></div></div>
+                  <div class="dp-cmp-half-track is-right"><div class="dp-cmp-half-fill is-right" style="width:${(b.norm * 100).toFixed(1)}%"></div></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        mainContent = `
+          <div class="dp-cmp-scope-tabs">
+            <button type="button" class="dp-cmp-scope-tab${scopeKey === 'club' ? ' active' : ''}" data-pk-scope="club">俱乐部数据</button>
+            <button type="button" class="dp-cmp-scope-tab${scopeKey === 'nt' ? ' active' : ''}" data-pk-scope="nt">国家队数据</button>
+          </div>
+          <div class="dp-hm-radar-box">${buildDualRadar(leftP, rightP, scopeKey)}</div>
+          <div class="dp-cmp-bars-list">${barsHtml}</div>
+        `;
+      }
+
+      modalBody.innerHTML = `
+        <div class="dp-cmp-head-title">球员 PK · ${LINE_META[compareLine].name}</div>
+        <div class="dp-cmp-vs-stage">
+          ${fighterHtml(leftP, 0)}
+          <span class="dp-cmp-vs-emblem din-num">VS</span>
+          ${fighterHtml(rightP, 1)}
+        </div>
+        ${mainContent}
+      `;
+    }
+
+    openModal('');
+    renderPkBody();
+    const modalBody = document.getElementById('modalBody');
+    if (modalBody) {
+      modalBody.onclick = (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.pkSide !== undefined) {
+          const s = Number(btn.dataset.pkSide);
+          editingSide = editingSide === s ? null : s;
+          renderPkBody();
+        } else if (btn.dataset.pkPick && editingSide !== null) {
+          const found = candidateMap[btn.dataset.pkPick];
+          if (found) {
+            pair[editingSide] = found;
+            editingSide = null;
+            renderPkBody();
+          }
+        } else if (btn.dataset.pkScope) {
+          scopeKey = btn.dataset.pkScope;
+          renderPkBody();
+        }
+      };
+    }
   }
 
   /* ==================== 投票提交与规则 / 端外拦截弹窗 ==================== */
@@ -1489,7 +1641,6 @@
 
     const payloadLineup = Object.assign({}, state.draftLineup);
 
-    // 1. 优先提交至 24 小时云端实时票库
     if (hasCloudDatabase()) {
       try {
         const res = await window.BEST_XI_CLOUD.submitLineup({
@@ -1501,7 +1652,7 @@
         });
         if (res && res.ok) {
           const latest = res.data || {};
-          state.votedLineup = latest.myLineup || payloadLineup;
+          state.votedLineup = sanitizeLineupObj(latest.myLineup) || payloadLineup;
           state.myReviewerNo = latest.reviewerNo || state.participantCount + 1;
           if (latest.votesById) Object.assign(state.votesById, latest.votesById);
           if (typeof latest.participantCount === 'number') state.participantCount = latest.participantCount;
@@ -1513,7 +1664,7 @@
         if (res && res.error) {
           showToast(res.error);
           if (res.data && res.data.myLineup) {
-            state.votedLineup = res.data.myLineup;
+            state.votedLineup = sanitizeLineupObj(res.data.myLineup) || state.votedLineup;
             if (res.data.votesById) Object.assign(state.votesById, res.data.votesById);
             if (typeof res.data.participantCount === 'number') state.participantCount = res.data.participantCount;
             persistState();
@@ -1524,7 +1675,6 @@
       } catch (_) {}
     }
 
-    // 2. 本地同源实时票库服务兜底
     if (hasLocalPythonApi()) {
       try {
         const resp = await fetch(resolveApiUrl('/api/vote'), {
@@ -1534,7 +1684,7 @@
         });
         const res = await resp.json();
         if (res && res.ok) {
-          state.votedLineup = res.myLineup || payloadLineup;
+          state.votedLineup = sanitizeLineupObj(res.myLineup) || payloadLineup;
           state.myReviewerNo = res.reviewerNo || state.participantCount + 1;
           if (res.votesById) Object.assign(state.votesById, res.votesById);
           if (typeof res.participantCount === 'number') state.participantCount = res.participantCount;
@@ -1545,19 +1695,11 @@
         }
         if (res && res.error) {
           showToast(res.error);
-          if (res.myLineup) {
-            state.votedLineup = res.myLineup;
-            persistState();
-            renderAll();
-          }
           return;
         }
-      } catch (_) {
-        // 离线回退至本地状态保存
-      }
+      } catch (_) {}
     }
 
-    // 纯静态/离线模式本地计票兜底
     Object.values(payloadLineup).forEach((cid) => {
       if (cid && state.votesById[cid] != null) {
         state.votesById[cid] += 1;
@@ -1580,38 +1722,35 @@
     const scheme = `dongqiudi:///url/${encodeURIComponent(url.toString())}`;
 
     openModal(`
-      <div class="dp-rules-box">
-        <h3>${mode === 'wechat' ? '请前往懂球帝 APP 提交最佳阵' : '请登录懂球帝账号'}</h3>
-        <div class="dp-rule-item">
-          <strong>已为你自动保留当前排好的 4-3-3 阵容</strong>
-          为保障评选公平真实，每个懂球帝账号限投 1 次。点击下方按钮一键唤起懂球帝 APP 即可直接提交选票。
-        </div>
-        <a href="${escapeHtml(scheme)}" class="dp-primary-capsule" style="width:100%;text-decoration:none;margin-top:8px;">一键打开懂球帝 APP 提交</a>
+      <h3 class="modal-title">${mode === 'wechat' ? '请在懂球帝 APP 内提交最佳阵' : '请登录懂球帝账号'}</h3>
+      <p class="modal-subtitle">每个懂球帝账号限投一次，已自动保留你排好的阵容</p>
+      <div class="rule-block">
+        <p>为确保选票与真实懂球帝账号唯一绑定，点击下方按钮将一键唤起懂球帝客户端并带入你已选的最佳阵容。</p>
       </div>
+      <a href="${escapeHtml(scheme)}" class="modal-primary-btn">打开懂球帝 APP 提交选票</a>
     `);
   }
 
   function openRulesModal() {
     openModal(`
-      <div class="dp-rules-box">
-        <h3>2026足坛年度最佳阵容 · 评选规则</h3>
-        <div class="dp-rule-item">
-          <strong>1. 阵型与候选编制（4-3-3 + 最佳主帅）</strong>
-          本次评选采用经典 <span class="din-num">4-3-3</span> 阵型，由官方基于 <span class="din-num">2026</span> 自然年（<span class="din-num">2026.01.01 - 12.20</span>）俱乐部与国家队表现提名 <span class="din-num">35</span> 名球员（门将 <span class="din-num">5</span> 人、后卫 <span class="din-num">10</span> 人、中场 <span class="din-num">10</span> 人、前锋 <span class="din-num">10</span> 人）及 <span class="din-num">5</span> 名年度主帅候选。
-        </div>
-        <div class="dp-rule-item">
-          <strong>2. 纯球迷得票排名机制</strong>
-          最佳阵容与最佳主帅 <span class="din-num">100%</span> 纯按懂球帝球迷真实投票得票数决定：前锋前 <span class="din-num">3</span> 名、中场前 <span class="din-num">3</span> 名、后卫前 <span class="din-num">4</span> 名、门将第 <span class="din-num">1</span> 名与主帅第 <span class="din-num">1</span> 名最终加冕年度最佳阵容。
-        </div>
-        <div class="dp-rule-item">
-          <strong>3. 账号防刷与选票要求</strong>
-          每个懂球帝账号限提交 <span class="din-num">1</span> 次完整阵容（须选满 <span class="din-num">11</span> 名球员 + <span class="din-num">1</span> 名主教练共 <span class="din-num">12</span> 人），提交后即可生成带懂球帝昵称的专属 <span class="din-num">4-3-3</span> 绿茵阵型海报。
-        </div>
+      <h3 class="modal-title">2026足坛年度最佳阵容评选规则</h3>
+      <p class="modal-subtitle">统计周期 2026.01.01 - 2026.12.20</p>
+      <div class="rule-block">
+        <h4>一、 阵型与候选编制</h4>
+        <p>采用经典 <span class="din-num">4-3-3</span> 阵型，官方基于 <span class="din-num">2026</span> 自然年俱乐部与国家队表现提名 <span class="din-num">35</span> 名球员（前锋 <span class="din-num">10</span> 人、中场 <span class="din-num">10</span> 人、后卫 <span class="din-num">10</span> 人、门将 <span class="din-num">5</span> 人）及 <span class="din-num">5</span> 名年度最佳主帅候选。</p>
+      </div>
+      <div class="rule-block">
+        <h4>二、 球迷票选入选规则</h4>
+        <p>最佳阵容与最佳主帅 <span class="din-num">100%</span> 按懂球帝球迷真实得票数产生：前锋前 <span class="din-num">3</span> 名、中场前 <span class="din-num">3</span> 名、后卫前 <span class="din-num">4</span> 名、门将第 <span class="din-num">1</span> 名与主帅第 <span class="din-num">1</span> 名最终入选。</p>
+      </div>
+      <div class="rule-block" style="margin-bottom:0;">
+        <h4>三、 投票说明</h4>
+        <p>每个懂球帝账号限提交 <span class="din-num">1</span> 次完整选票（须选满 <span class="din-num">11</span> 名球员 + <span class="din-num">1</span> 名主帅共 <span class="din-num">12</span> 人），提交后可生成专属黑金盛典阵型海报。</p>
       </div>
     `);
   }
 
-  /* ==================== 专属 4-3-3 绿茵阵型分享海报 Canvas 高清绘制 ==================== */
+  /* ==================== 黑金盛典专属分享海报 Canvas 高清绘制（对齐 2026年度MVP） ==================== */
   function loadPosterImg(url, fallbackRawUrl) {
     return new Promise((resolve) => {
       if (!url) return resolve(null);
@@ -1635,14 +1774,13 @@
     });
   }
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+  function fillItalicText(ctx, text, x, y, maxW) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.transform(1, 0, -0.14, 1, 0, 0);
+    if (maxW) ctx.fillText(text, 0, 0, maxW);
+    else ctx.fillText(text, 0, 0);
+    ctx.restore();
   }
 
   async function drawBestXiPoster(canvas, mode) {
@@ -1663,6 +1801,7 @@
       }
     });
 
+    const silkPromise = loadPosterImg(resolveAssetUrl('./assets/brand/black-gold-silk-bg.jpg'));
     const brandImgPromise = loadPosterImg(resolveAssetUrl('./assets/brand/dqd-logo-white.png'));
     const avatarPromises = {};
     ALL_SLOTS.forEach((s) => {
@@ -1672,7 +1811,7 @@
       }
     });
 
-    const brandImg = await brandImgPromise;
+    const [silkImg, brandImg] = await Promise.all([silkPromise, brandImgPromise]);
     const loadedAvatars = {};
     for (const s of ALL_SLOTS) {
       loadedAvatars[s.slotId] = avatarPromises[s.slotId] ? await avatarPromises[s.slotId] : null;
@@ -1681,81 +1820,74 @@
 
     const ctx = canvas.getContext('2d');
     const W = canvas.width;  // 720
-    const H = canvas.height; // 1160
+    const H = canvas.height; // 1120
+    const accent = '#E7AD52';
 
-    // 1. 赛事暗色底
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#1D2328');
-    bg.addColorStop(0.6, '#161B1F');
-    bg.addColorStop(1, '#111518');
-    ctx.fillStyle = bg;
+    // 1. 黑金丝缎主底纹
+    ctx.fillStyle = '#090A0C';
     ctx.fillRect(0, 0, W, H);
+    if (silkImg) {
+      ctx.drawImage(silkImg, 0, 0, W, H);
+    }
 
-    const glow = ctx.createRadialGradient(W / 2, 95, 20, W / 2, 95, 340);
-    glow.addColorStop(0, 'rgba(48, 181, 68, 0.24)');
-    glow.addColorStop(1, 'rgba(48, 181, 68, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, 380);
+    // 2. 顶部懂球帝 Logo + 金色 2026 + 斜体大标题
+    if (brandImg) {
+      const logoH = 38;
+      const logoW = Math.round(logoH * (423 / 108));
+      ctx.drawImage(brandImg, (W - logoW) / 2, 42, logoW, logoH);
+    }
 
-    // 2. 顶部懂球帝官方横版联合标识
-    const logoH = 36;
-    const logoW = Math.round(logoH * (423 / 108));
-    const logoX = 176;
-    const logoY = 50;
-    if (brandImg) ctx.drawImage(brandImg, logoX, logoY, logoW, logoH);
-    ctx.fillStyle = 'rgba(255,255,255,0.4)';
-    ctx.fillRect(logoX + logoW + 18, logoY + 4, 1.5, 28);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 21px "Source Han Sans SC", "PingFang SC", sans-serif';
-    ctx.fillText('2026年度评选', logoX + logoW + 36, logoY + 26);
-
-    // 主标题
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#30B544';
-    ctx.font = '700 44px "D-DIN Exp", sans-serif';
-    const yStr = '2026 ';
+    const yStr = '2026';
     const tStr = '足坛年度最佳阵容';
+    ctx.font = '700 54px "D-DIN Exp", sans-serif';
     const yW = ctx.measureText(yStr).width;
-    ctx.font = '800 42px "Source Han Sans SC", "PingFang SC", sans-serif';
+    ctx.font = '800 48px "Source Han Sans SC", "PingFang SC", sans-serif';
     const tW = ctx.measureText(tStr).width;
-    const sx = (W - (yW + tW)) / 2;
+    const gap = 14;
+    const sx = (W - (yW + gap + tW)) / 2;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 12;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#30B544';
-    ctx.font = '700 44px "D-DIN Exp", sans-serif';
-    ctx.fillText(yStr, sx, 142);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 42px "Source Han Sans SC", "PingFang SC", sans-serif';
-    ctx.fillText(tStr, sx + yW, 142);
+    ctx.fillStyle = accent;
+    ctx.font = '700 54px "D-DIN Exp", sans-serif';
+    ctx.fillText(yStr, sx, 140);
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = '800 48px "Source Han Sans SC", "PingFang SC", sans-serif';
+    fillItalicText(ctx, tStr, sx + yW + gap, 140);
+    ctx.restore();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFD58D';
-    ctx.font = '500 19px "PingFang SC", sans-serif';
+    ctx.fillStyle = '#D6D1C4';
+    ctx.font = '500 18px "PingFang SC", sans-serif';
     const nick = state.dqdUser.username ? `@${state.dqdUser.username} · ` : '';
     const subTxt = isPersonal
       ? `${nick}第 ${formatNumber(state.myReviewerNo || state.participantCount)} 位懂球帝最佳阵评选官`
       : `实时球迷票选年度最佳阵容 · 已有 ${formatNumber(state.participantCount)} 人参与`;
-    ctx.fillText(subTxt, W / 2, 178, W - 88);
+    ctx.fillText(subTxt, W / 2, 174, W - 88);
 
-    const px = 48;
-    const pw = W - 96; // 624
+    // 3. 主帅 + 4-3-3 球场统一直角黑曜模块
+    const mx = 40;
+    const my = 196;
+    const mw = W - 80; // 640
+    const mh = 724;
+    ctx.fillStyle = 'rgba(20, 20, 19, 0.86)';
+    ctx.fillRect(mx, my, mw, mh);
 
-    // 3. 主帅与最佳阵容统一模块背景（无碎线外框）
-    ctx.fillStyle = '#20272D';
-    roundRect(ctx, 32, 194, W - 64, 766, 16);
-    ctx.fill();
+    const px = 56;
+    const pw = W - 112; // 608
 
+    // 模块顶部主帅栏
     const coach = slotPlayerMap.COACH;
-    const cyBar = 210;
+    const cyBar = 212;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-    roundRect(ctx, px, cyBar, pw, 74, 10);
-    ctx.fill();
-
+    ctx.fillRect(px, cyBar, pw, 72);
     if (coach) {
       const cImg = loadedAvatars.COACH;
-      const cr = 26;
-      const ccx = px + 44;
-      const ccy = cyBar + 39;
+      const cr = 25;
+      const ccx = px + 42;
+      const ccy = cyBar + 36;
       ctx.save();
       ctx.beginPath();
       ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
@@ -1764,116 +1896,100 @@
       ctx.restore();
       ctx.beginPath();
       ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
-      ctx.strokeStyle = '#FFD58D';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFD58D';
-      ctx.font = '600 16px "PingFang SC", sans-serif';
-      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 84, cyBar + 31);
+      ctx.fillStyle = accent;
+      ctx.font = '600 15px "PingFang SC", sans-serif';
+      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 80, cyBar + 29);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 22px "PingFang SC", sans-serif';
-      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 84, cyBar + 60, pw - 104);
+      ctx.font = '600 21px "PingFang SC", sans-serif';
+      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 80, cyBar + 56, pw - 96);
     }
 
-    // 4. 最佳阵容绿茵球场主舞台
+    // 模块下方绿茵场
     const py = 296;
-    const ph = 648;
-
-    ctx.save();
-    roundRect(ctx, px, py, pw, ph, 12);
-    ctx.clip();
+    const ph = 608;
     for (let i = 0; i < 10; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#1B4328' : '#173A22';
+      ctx.fillStyle = i % 2 === 0 ? '#142A1D' : '#102318';
       ctx.fillRect(px, py + i * (ph / 10), pw, ph / 10 + 1);
     }
-    // 球场简洁白线（无冗余外框线）
-    ctx.strokeStyle = 'rgba(255,255,255,0.13)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(231, 173, 82, 0.16)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(px, py + ph / 2);
     ctx.lineTo(px + pw, py + ph / 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(px + pw / 2, py + ph / 2, 62, 0, Math.PI * 2);
+    ctx.arc(px + pw / 2, py + ph / 2, 58, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeRect(px + pw / 2 - 136, py, 272, 82);
-    ctx.strokeRect(px + pw / 2 - 136, py + ph - 82, 272, 82);
-    ctx.restore();
+    ctx.strokeRect(px + pw / 2 - 132, py, 264, 76);
+    ctx.strokeRect(px + pw / 2 - 132, py + ph - 76, 264, 76);
 
-    // 绘制 11 名球员真实懂球帝头像节点
     PITCH_SLOTS.forEach((slot) => {
       const p = slotPlayerMap[slot.slotId];
       if (!p) return;
       const cx = px + (slot.x / 100) * pw;
       const cy = py + (slot.y / 100) * ph;
-      const r = 40;
+      const r = 38;
 
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#1D2328';
+      ctx.fillStyle = '#18191E';
       ctx.fill();
       ctx.clip();
       const avaImg = loadedAvatars[slot.slotId];
       if (avaImg) {
         ctx.drawImage(avaImg, cx - r, cy - r, r * 2, r * 2);
-      } else {
-        ctx.fillStyle = '#262E35';
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textAlign = 'center';
-        ctx.font = '600 20px "PingFang SC", sans-serif';
-        ctx.fillText(p.name.slice(0, 2), cx, cy + 7);
       }
       ctx.restore();
 
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = isPersonal ? '#30B544' : '#FFD58D';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // 姓名铭牌
       const label = p.name;
-      ctx.font = '600 17px "PingFang SC", sans-serif';
-      const tw = Math.min(138, ctx.measureText(label).width + 20);
-      ctx.fillStyle = 'rgba(12, 16, 20, 0.88)';
-      roundRect(ctx, cx - tw / 2, cy + r + 5, tw, 26, 6);
-      ctx.fill();
+      ctx.font = '600 16.5px "PingFang SC", sans-serif';
+      const tw = Math.min(138, ctx.measureText(label).width + 18);
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.88)';
+      ctx.fillRect(cx - tw / 2, cy + r + 5, tw, 25);
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
-      ctx.fillText(label, cx, cy + r + 23, tw - 10);
+      ctx.fillText(label, cx, cy + r + 23, tw - 8);
     });
 
-    // 5. 底部扫码引导卡
-    const fy = 968;
-    const fh = 144;
-    ctx.fillStyle = '#262E35';
-    roundRect(ctx, px, fy, pw, fh, 12);
-    ctx.fill();
+    // 4. 底部无框扫码引导区（对齐 2026年度MVP 海报风格）
+    const vig = ctx.createLinearGradient(0, 915, 0, H);
+    vig.addColorStop(0, 'rgba(7, 8, 11, 0)');
+    vig.addColorStop(0.45, 'rgba(7, 8, 11, 0.50)');
+    vig.addColorStop(1, 'rgba(7, 8, 11, 0.82)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 915, W, H - 915);
 
-    const qrSize = 100;
-    const qrX = px + pw - 22 - qrSize;
-    const qrY = fy + 22;
-    const maxTxtW = qrX - (px + 24) - 16;
+    const qrSize = 116;
+    const qrX = W - 44 - qrSize;
+    const qrY = 962;
+    const maxLeftW = qrX - 44 - 20;
 
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 10;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '600 22px "PingFang SC", sans-serif';
-    ctx.fillText('上懂球帝 APP · 排出你的年度最佳11人', px + 24, fy + 48, maxTxtW);
-    ctx.fillStyle = '#929CAD';
-    ctx.font = '400 15.5px "PingFang SC", sans-serif';
-    ctx.fillText('35大球星+5大名帅提名 · 100%纯按球迷得票排名', px + 24, fy + 82, maxTxtW);
-    ctx.fillStyle = '#30B544';
-    ctx.font = '500 16px "PingFang SC", sans-serif';
-    ctx.fillText('每个懂球帝账号限投一次 · 长按保存分享你的专属阵型', px + 24, fy + 114, maxTxtW);
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = '700 31px "Source Han Sans SC", "PingFang SC", sans-serif';
+    fillItalicText(ctx, '上懂球帝，排出你的年度最佳阵', 44, qrY + 54, maxLeftW);
+    ctx.fillStyle = accent;
+    ctx.font = '500 17px "PingFang SC", sans-serif';
+    ctx.fillText('35位球星+5位名帅提名 · 长按保存分享你的专属阵型', 44, qrY + 90, maxLeftW);
+    ctx.restore();
 
     ctx.fillStyle = '#FFFFFF';
-    roundRect(ctx, qrX, qrY, qrSize, qrSize, 8);
-    ctx.fill();
-
+    ctx.fillRect(qrX, qrY, qrSize, qrSize);
     const shareUrl = window.location.href.split('?')[0].split('#')[0];
     if (window.MVP_QR && typeof window.MVP_QR.encode === 'function') {
       const qr = window.MVP_QR.encode(shareUrl);
@@ -1895,15 +2011,14 @@
     openModal(`
       <div class="dp-poster-wrap">
         <div style="text-align:center;">
-          <div style="font-size:16px;font-weight:600;color:var(--dp-color2);">${useMode === 'ballot' ? '我的 2026 足坛年度最佳阵容海报' : '2026 足坛年度最佳阵 · 实时领跑海报'}</div>
-          <div style="font-size:11.5px;color:var(--dp-color4);margin-top:2px;">支持一键保存高清 PNG 或复制链接分享好友</div>
+          <div style="font-size:16px;font-weight:600;color:#FFFFFF;">${useMode === 'ballot' ? '我的 2026 足坛年度最佳阵容海报' : '2026 足坛年度最佳阵容海报'}</div>
         </div>
         <div class="dp-poster-canvas-box" id="posterBox">
-          <canvas id="bestXiPosterCanvas" width="720" height="1160"></canvas>
+          <canvas id="bestXiPosterCanvas" width="720" height="1120"></canvas>
         </div>
         <div class="dp-poster-actions">
-          <button type="button" class="dp-btn-outline" id="btnCopyShareLink">复制分享链接</button>
-          <button type="button" class="dp-primary-capsule" id="btnDownloadPoster">保存高清海报</button>
+          <button type="button" class="modal-dark-gold-btn" id="btnCopyShareLink">复制分享链接</button>
+          <button type="button" class="modal-primary-btn" id="btnDownloadPoster">保存高清海报</button>
         </div>
       </div>
     `);
@@ -1925,15 +2040,15 @@
         a.href = dataUrl;
         a.download = '2026-懂球帝足坛年度最佳阵容.png';
         a.click();
-        showToast('高清阵型海报已触发下载/长按可保存');
+        showToast('高清海报已触发保存');
       } catch (_) {
-        showToast('请直接长按上方阵型图保存至相册');
+        showToast('请长按上方海报保存至相册');
       }
     });
 
     document.getElementById('btnCopyShareLink')?.addEventListener('click', async () => {
       const shareUrl = window.location.href.split('?')[0].split('#')[0];
-      const text = `我在懂球帝排出了2026足坛年度最佳4-3-3阵容，快来选出你的年度最佳11人+主帅：${shareUrl}`;
+      const text = `我在懂球帝排出了2026足坛年度最佳阵容，快来选出你的年度最佳11人+主帅：${shareUrl}`;
       if (IS_MOBILE_TOUCH && typeof navigator.share === 'function') {
         try {
           await navigator.share({ title: '2026足坛年度最佳阵容 · 懂球帝', text, url: shareUrl });
@@ -1944,12 +2059,12 @@
         await navigator.clipboard.writeText(text);
         showToast('分享文案与链接已复制');
       } catch (_) {
-        showToast(`请复制分享链接：${shareUrl}`);
+        showToast(`分享链接：${shareUrl}`);
       }
     });
   }
 
-  /* ==================== 背景音乐随机循环控制 (参照年度MVP) ==================== */
+  /* ==================== 背景音乐随机循环控制 ==================== */
   let bgmAudio = null;
   let bgmIndex = Math.floor(Math.random() * ((DATA.bgmPlaylist && DATA.bgmPlaylist.length) || 1));
 
@@ -1979,14 +2094,13 @@
           showToast(`🎵 正在播放：${list[bgmIndex].title}`);
         })
         .catch(() => {
-          showToast('当前浏览器需轻触交互后开启音频');
+          showToast('请轻触页面后开启背景音乐');
         });
     }
   }
 
   /* ==================== 全局事件委托绑定 ==================== */
   function bindEvents() {
-    // 顶部主导航切换
     document.getElementById('pageNavTabs')?.addEventListener('click', (ev) => {
       const tab = ev.target.closest('.dp-top-tab');
       if (!tab) return;
@@ -1996,7 +2110,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // 球场 11 槽位点击 / 移除
     document.getElementById('pitchNodesHost')?.addEventListener('click', (ev) => {
       const rmBtn = ev.target.closest('[data-remove-slot]');
       if (rmBtn) {
@@ -2017,21 +2130,8 @@
       }
     });
 
-    // 主帅席点击
     document.getElementById('coachSlotHost')?.addEventListener('click', () => {
       openSlotPickerModal('COACH');
-    });
-
-    // 热榜一键参考排阵 & 清空
-    document.getElementById('btnAutoHotFill')?.addEventListener('click', () => {
-      if (hasVoted() || state.stage === 'finale') return;
-      const liveXi = computeLiveFanBestXi();
-      ALL_SLOTS.forEach((s) => {
-        state.draftLineup[s.slotId] = liveXi.slots[s.slotId]?.id || null;
-      });
-      persistState();
-      renderAll();
-      showToast('已按当前球迷票榜领跑人选填入 4-3-3，可自由微调');
     });
 
     document.getElementById('btnClearLineup')?.addEventListener('click', () => {
@@ -2039,10 +2139,9 @@
       state.draftLineup = emptyLineupMap();
       persistState();
       renderAll();
-      showToast('已清空当前草稿阵容');
+      showToast('已清空当前已选阵容');
     });
 
-    // 候选位置过滤 Chip
     document.getElementById('positionFilters')?.addEventListener('click', (ev) => {
       const chip = ev.target.closest('.dp-chip');
       if (!chip) return;
@@ -2051,7 +2150,6 @@
       renderCandidateGrid();
     });
 
-    // 底部 5 线状态胶囊点击快速跳转对应空位抽屉
     document.getElementById('dockLinePills')?.addEventListener('click', (ev) => {
       const pill = ev.target.closest('[data-dock-line]');
       if (!pill) return;
@@ -2067,7 +2165,6 @@
       }
     });
 
-    // 候选卡片网格：查看数据弹窗 & +选TA
     document.getElementById('candidateGrid')?.addEventListener('click', (ev) => {
       const pickBtn = ev.target.closest('[data-pick-btn]');
       if (pickBtn) {
@@ -2081,12 +2178,15 @@
       }
     });
 
-    // 榜单页分榜切换 & 点击球员查看数据
     document.getElementById('leaderboardTabs')?.addEventListener('click', (ev) => {
       const seg = ev.target.closest('.dp-seg-item');
       if (!seg) return;
       state.leaderboardTab = seg.dataset.tab || 'FW';
       renderRankPage();
+    });
+
+    document.getElementById('btnCompare')?.addEventListener('click', () => {
+      open1v1CompareModal();
     });
 
     document.getElementById('pageRank')?.addEventListener('click', (ev) => {
@@ -2096,27 +2196,7 @@
       }
     });
 
-    // 飘屏暂停 & 去评论区
-    document.getElementById('btnToggleDanmaku')?.addEventListener('click', (ev) => {
-      state.danmakuPaused = !state.danmakuPaused;
-      ev.currentTarget.textContent = state.danmakuPaused ? '继续' : '暂停';
-      document.getElementById('danmakuViewport')?.classList.toggle('is-paused', state.danmakuPaused);
-    });
-
-    document.getElementById('btnGoArticleComment')?.addEventListener('click', () => {
-      if (state.articleId) {
-        location.href = IS_IN_DQD_APP
-          ? `dongqiudi:///news/${state.articleId}`
-          : `https://m.dongqiudi.com/article/${state.articleId}.html`;
-      } else {
-        showToast('发布主贴后在链接附带 ?article_id=文章ID 即可直跳评论区');
-      }
-    });
-
-    // 底部提交胶囊
     document.getElementById('btnSubmitBallot')?.addEventListener('click', submitBallot);
-
-    // 顶栏：规则 / 分享 / BGM / 账号芯片
     document.getElementById('btnOpenRules')?.addEventListener('click', openRulesModal);
     document.getElementById('btnTopShare')?.addEventListener('click', () => openSharePosterModal('invite'));
     document.getElementById('btnToggleBgm')?.addEventListener('click', toggleBgm);
@@ -2126,7 +2206,6 @@
       }
     });
 
-    // 弹窗内部委托（位置上阵、数据三栏切换、关闭）
     document.getElementById('modalBackdrop')?.addEventListener('click', (ev) => {
       if (ev.target.id === 'modalBackdrop' || ev.target.closest('#btnCloseModal')) {
         closeModal();
@@ -2149,13 +2228,6 @@
       if (detailFromPicker) {
         openCandidateDetailModal(detailFromPicker.dataset.openDetail);
       }
-    });
-
-    // 预览页调试工具条
-    document.getElementById('btnToggleTheme')?.addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      persistState();
-      applyTheme();
     });
 
     document.getElementById('btnToggleDevPanel')?.addEventListener('click', () => {
@@ -2221,21 +2293,17 @@
       const payload = await resp.json();
       if (payload && Array.isArray(payload.comments) && payload.comments.length > 0) {
         state.danmaku = payload.comments;
-        const badge = document.getElementById('danmakuSyncBadge');
-        if (badge) badge.textContent = `已同步主贴 ${payload.comments.length} 条热评`;
         renderDanmaku();
       }
     } catch (_) {}
   }
 
-  /* ==================== 启动初始化 ==================== */
   bindEvents();
   renderAll();
   syncLiveDqdAvatars(false);
   fetchRemoteVoteState();
   syncArticleComments();
 
-  // 每 12 秒静默轮询一次实时票数，保证多端投票实时跳票
   if (hasCloudDatabase() || hasLocalPythonApi()) {
     setInterval(() => {
       if (!document.hidden) fetchRemoteVoteState();
