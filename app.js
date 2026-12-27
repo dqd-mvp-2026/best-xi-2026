@@ -90,33 +90,90 @@
     return `device:${PREVIEW_CLIENT_ID}`;
   }
 
+  function extractAssetStem(relPath) {
+    if (!relPath) return '';
+    const clean = String(relPath).split('?')[0];
+    const base = clean.slice(clean.lastIndexOf('/') + 1);
+    return base.replace(/\.[a-z0-9]+$/i, '');
+  }
+
+  function extractAssetFile(relPath) {
+    if (!relPath) return '';
+    const clean = String(relPath).split('?')[0];
+    return clean.slice(clean.lastIndexOf('/') + 1);
+  }
+
+  function getMediaPackAvatar(c) {
+    if (!c) return '';
+    const pack = window.BEST_XI_MEDIA_PACK;
+    if (!pack || !pack.avatars) return '';
+    const stem = extractAssetStem(c.localAvatarUrl) || (c.personId ? `p_${c.personId}` : '');
+    return (stem && pack.avatars[stem]) || '';
+  }
+
+  function getCandidateAvatarFallbackSrc(c) {
+    if (!c) return '';
+    const packed = getMediaPackAvatar(c);
+    if (packed) return packed;
+    return c.localAvatarUrl ? resolveAssetUrl(c.localAvatarUrl) : '';
+  }
+
   function getCandidateAvatarSrc(c) {
     if (!c) return '';
+    // 1. 内存包已就绪时直接返回 0ms Data URI
+    const packed = getMediaPackAvatar(c);
+    if (packed) return packed;
+    // 2. 优先直连懂球帝国内高速 FastDFS CDN (sd.qunliao.info, ~80ms, 免走海外 github.io 多文件瀑布流)
+    if (c.avatarUrl) return c.avatarUrl;
+    return getCandidateAvatarFallbackSrc(c);
+  }
+
+  function getCandidatePosterAvatarSrc(c) {
+    if (!c) return '';
+    // Canvas 海报导出 (toDataURL) 必须使用免跨域源 (内存 Data URI 或同源 WebP)
+    const packed = getMediaPackAvatar(c);
+    if (packed) return packed;
     if (c.localAvatarUrl) return resolveAssetUrl(c.localAvatarUrl);
-    return getProxiedDqdImage(c.avatarUrl);
+    return c.avatarUrl || '';
   }
 
   function getCandidateClubLogoSrc(c) {
     if (!c) return '';
-    if (c.localClubLogoUrl) return resolveAssetUrl(c.localClubLogoUrl);
-    return getProxiedDqdImage(c.clubLogoUrl);
+    const stem = extractAssetStem(c.localClubLogoUrl);
+    if (stem && DATA.badgeDataUris && DATA.badgeDataUris[stem]) {
+      return DATA.badgeDataUris[stem];
+    }
+    if (c.clubLogoUrl) return c.clubLogoUrl;
+    return c.localClubLogoUrl ? resolveAssetUrl(c.localClubLogoUrl) : '';
   }
 
   function getCandidateNationLogoSrc(c) {
     if (!c) return '';
-    if (c.localNationLogoUrl) return resolveAssetUrl(c.localNationLogoUrl);
-    return getProxiedDqdImage(c.nationLogoUrl);
+    const stem = extractAssetStem(c.localNationLogoUrl);
+    if (stem && DATA.badgeDataUris && DATA.badgeDataUris[stem]) {
+      return DATA.badgeDataUris[stem];
+    }
+    if (c.nationLogoUrl) return c.nationLogoUrl;
+    return c.localNationLogoUrl ? resolveAssetUrl(c.localNationLogoUrl) : '';
   }
 
-  function getProxiedDqdImage(rawUrl) {
-    if (!rawUrl) return '';
-    if (rawUrl.startsWith('data:') || rawUrl.startsWith('./') || rawUrl.startsWith('/api/')) {
-      return resolveAssetUrl(rawUrl);
+  function getTrophyIconSrc(honorName) {
+    const rel = DATA.trophyIcons && DATA.trophyIcons[honorName];
+    if (!rel) return '';
+    const fname = extractAssetFile(rel);
+    const pack = window.BEST_XI_MEDIA_PACK;
+    if (fname && pack && pack.trophies && pack.trophies[fname]) {
+      return pack.trophies[fname];
     }
-    if (hasLocalPythonApi()) {
-      return resolveApiUrl(`/api/dqd/image?url=${encodeURIComponent(rawUrl)}`);
-    }
-    return rawUrl;
+    return resolveAssetUrl(rel);
+  }
+
+  function buildAvatarImgAttrs(c, extraAttrs) {
+    if (!c) return '';
+    const src = getCandidateAvatarSrc(c);
+    const fb = getCandidateAvatarFallbackSrc(c);
+    const stem = extractAssetStem(c.localAvatarUrl) || (c.personId ? `p_${c.personId}` : '');
+    return `src="${escapeHtml(src)}" data-ava-key="${escapeHtml(stem)}" data-fallback-src="${escapeHtml(fb)}" data-raw-src="${escapeHtml(c.avatarUrl || '')}" alt="${escapeHtml(c.name)}" decoding="async" ${extraAttrs || ''} onerror="window.__onDqdImgErr(this)"`;
   }
 
   function buildFallbackAvatarSvg(name) {
@@ -127,15 +184,23 @@
 
   window.__onDqdImgErr = function (imgEl) {
     if (!imgEl) return;
-    const raw = imgEl.getAttribute('data-raw-src') || '';
     const step = Number(imgEl.getAttribute('data-err-step') || '0');
-    if (step === 0 && raw && imgEl.src !== raw) {
+    const avaKey = imgEl.getAttribute('data-ava-key') || '';
+    const packed = avaKey && window.BEST_XI_MEDIA_PACK && window.BEST_XI_MEDIA_PACK.avatars && window.BEST_XI_MEDIA_PACK.avatars[avaKey];
+    const fb = packed || imgEl.getAttribute('data-fallback-src') || '';
+    const raw = imgEl.getAttribute('data-raw-src') || '';
+    if (step === 0 && fb && imgEl.getAttribute('src') !== fb) {
       imgEl.setAttribute('data-err-step', '1');
+      imgEl.src = fb;
+      return;
+    }
+    if (step <= 1 && raw && imgEl.getAttribute('src') !== raw) {
+      imgEl.setAttribute('data-err-step', '2');
       imgEl.src = raw;
       return;
     }
-    if (step <= 1) {
-      imgEl.setAttribute('data-err-step', '2');
+    if (step <= 2) {
+      imgEl.setAttribute('data-err-step', '3');
       imgEl.src = buildFallbackAvatarSvg(imgEl.getAttribute('alt') || '');
     }
   };
@@ -571,11 +636,10 @@
         <span class="dp-coach-action-pill">+ 选主帅</span>
       `;
     } else {
-      const cAva = getCandidateAvatarSrc(coach);
       coachHost.innerHTML = `
         <div class="dp-coach-left">
           <div class="dp-coach-ava">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(coach.avatarUrl)}" alt="${escapeHtml(coach.name)}" onerror="window.__onDqdImgErr(this)" />
+            <img ${buildAvatarImgAttrs(coach)} />
           </div>
           <div class="dp-coach-info">
             <div class="dp-coach-role-tag">年度最佳主帅</div>
@@ -604,18 +668,13 @@
         `;
       }
 
-      const avaSrc = getCandidateAvatarSrc(player);
       return `
         <div class="dp-pnode is-filled${hasVoted() ? ' is-voted' : ''}${isFocused ? ' is-focused' : ''}"
              style="left:${slot.x}%;top:${slot.y}%;"
              data-slot-id="${slot.slotId}">
           <div class="dp-pnode-circle">
             <div class="dp-pnode-avatar-wrap">
-              <img src="${escapeHtml(avaSrc)}"
-                   data-raw-src="${escapeHtml(player.avatarUrl)}"
-                   alt="${escapeHtml(player.name)}"
-                   class="dp-pnode-avatar"
-                   onerror="window.__onDqdImgErr(this)" />
+              <img ${buildAvatarImgAttrs(player, 'class="dp-pnode-avatar"')} />
             </div>
             ${
               !locked
@@ -677,6 +736,22 @@
     }
   }
 
+  function computeCardBtnState(isPicked) {
+    if (hasVoted()) {
+      return {
+        btnClass: isPicked ? 'dp-vote-btn picked' : 'dp-vote-btn voted',
+        btnLabel: isPicked ? '✓ 已投' : '未选'
+      };
+    }
+    if (state.stage === 'finale') {
+      return { btnClass: 'dp-vote-btn voted', btnLabel: '已截止' };
+    }
+    if (isPicked) {
+      return { btnClass: 'dp-vote-btn picked', btnLabel: '✓ 已选' };
+    }
+    return { btnClass: 'dp-vote-btn', btnLabel: '+ 选TA' };
+  }
+
   function renderCandidateGrid() {
     const grid = document.getElementById('candidateGrid');
     if (!grid) return;
@@ -687,51 +762,57 @@
         : DATA.candidates.filter((c) => c.line === state.lineFilter);
 
     const locked = hasVoted() || state.stage === 'finale';
+    const renderKey = list.map((c) => c.id).join(',');
 
+    // 若候选顺序未变，仅原位更新票数与按钮状态，绝不销毁重建 <img> 节点（彻底消除轮询闪烁与重复解码）
+    if (grid.dataset.renderKey === renderKey && grid.children.length === list.length) {
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        const card = grid.children[i];
+        const isPicked = Boolean(findCandidateSlot(c.id));
+        const votes = state.votesById[c.id] || 0;
+        const { btnClass, btnLabel } = computeCardBtnState(isPicked);
+        card.classList.toggle('is-picked', isPicked);
+        const voteEl = card.querySelector('.dp-vote-num');
+        if (voteEl) voteEl.textContent = formatNumber(votes);
+        const btnEl = card.querySelector('[data-pick-btn]');
+        if (btnEl) {
+          btnEl.className = btnClass;
+          btnEl.textContent = btnLabel;
+          btnEl.disabled = Boolean(locked && !isPicked);
+        }
+      }
+      return;
+    }
+
+    grid.dataset.renderKey = renderKey;
     grid.innerHTML = list
-      .map((c) => {
+      .map((c, idx) => {
         const slotInLineup = findCandidateSlot(c.id);
         const isPicked = Boolean(slotInLineup);
         const votes = state.votesById[c.id] || 0;
-        const avaSrc = getCandidateAvatarSrc(c);
         const clubSrc = getCandidateClubLogoSrc(c);
         const natSrc = getCandidateNationLogoSrc(c);
         const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}48` : 'rgba(231,173,82,0.22)';
-
-        let btnClass = 'dp-vote-btn';
-        let btnLabel = '+ 选TA';
-        if (hasVoted()) {
-          btnClass = isPicked ? 'dp-vote-btn picked' : 'dp-vote-btn voted';
-          btnLabel = isPicked ? '✓ 已投' : '未选';
-        } else if (state.stage === 'finale') {
-          btnClass = 'dp-vote-btn voted';
-          btnLabel = '已截止';
-        } else if (isPicked) {
-          btnClass = 'dp-vote-btn picked';
-          btnLabel = '✓ 已选';
-        }
+        const { btnClass, btnLabel } = computeCardBtnState(isPicked);
+        const prioAttr = idx < 8 ? 'class="dp-pcard-avatar-img" fetchpriority="high"' : 'class="dp-pcard-avatar-img"';
 
         return `
           <article class="dp-player-card${isPicked ? ' is-picked' : ''}" data-cid="${c.id}">
             <div class="dp-pcard-stage" style="--club-aura:${aura};" data-open-detail="${c.id}">
               ${
                 natSrc
-                  ? `<img src="${escapeHtml(natSrc)}" data-raw-src="${escapeHtml(c.nationLogoUrl)}" alt="" class="dp-pcard-flag-tl" loading="lazy" onerror="this.style.display='none'" />`
+                  ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-pcard-flag-tl" decoding="async" onerror="this.style.display='none'" />`
                   : ''
               }
               ${
                 clubSrc
-                  ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-pcard-crest-bg" loading="lazy" onerror="this.style.display='none'" />`
+                  ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-pcard-crest-bg" decoding="async" onerror="this.style.display='none'" />`
                   : ''
               }
               <div class="dp-pcard-avatar-ring">
                 <div class="dp-pcard-avatar-inner">
-                  <img src="${escapeHtml(avaSrc)}"
-                       data-raw-src="${escapeHtml(c.avatarUrl)}"
-                       alt="${escapeHtml(c.name)}"
-                       class="dp-pcard-avatar-img"
-                       loading="lazy"
-                       onerror="window.__onDqdImgErr(this)" />
+                  <img ${buildAvatarImgAttrs(c, prioAttr)} />
                 </div>
               </div>
             </div>
@@ -796,10 +877,9 @@
       const topCoach = liveXi.slots.COACH;
       if (topCoach) {
         const cv = state.votesById[topCoach.id] || 0;
-        const cAva = getCandidateAvatarSrc(topCoach);
         liveCoachEl.innerHTML = `
           <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
-            <img src="${escapeHtml(cAva)}" data-raw-src="${escapeHtml(topCoach.avatarUrl)}" alt="${escapeHtml(topCoach.name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #E7AD52;" onerror="window.__onDqdImgErr(this)" />
+            <img ${buildAvatarImgAttrs(topCoach, 'style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #E7AD52;"')} />
             <div style="min-width:0;">
               <div style="font-size:10.5px;color:#E7AD52;font-weight:600;">领跑年度最佳主帅</div>
               <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
@@ -823,11 +903,10 @@
         const p = liveXi.slots[slot.slotId];
         if (!p) return '';
         const v = state.votesById[p.id] || 0;
-        const ava = getCandidateAvatarSrc(p);
         return `
           <div class="dp-live-node" style="left:${slot.x}%;top:${slot.y}%;" data-open-detail="${p.id}">
             <div class="dp-live-node-ava">
-              <img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" />
+              <img ${buildAvatarImgAttrs(p)} />
             </div>
             <span class="dp-live-node-name">${escapeHtml(p.name)}</span>
             <span class="dp-live-node-votes">${formatWanVotes(v)}</span>
@@ -865,7 +944,6 @@
         .map(({ item, rk }) => {
           const v = state.votesById[item.id] || 0;
           const isMyVote = Boolean(findCandidateSlot(item.id));
-          const ava = getCandidateAvatarSrc(item);
           return `
             <div class="dp-pod-card place-${rk}" data-open-detail="${item.id}">
               <div class="dp-pod-top-badges">
@@ -873,7 +951,7 @@
                 ${isMyVote ? `<span class="dp-qualify-chip">已选</span>` : ''}
               </div>
               <div class="dp-pod-ava">
-                <img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(item.avatarUrl)}" alt="${escapeHtml(item.name)}" onerror="window.__onDqdImgErr(this)" />
+                <img ${buildAvatarImgAttrs(item)} />
               </div>
               <div class="dp-pod-name">${escapeHtml(item.name)}</div>
               <div class="dp-pod-score">${formatWanVotes(v)}</div>
@@ -895,19 +973,18 @@
           const pct = v > 0 ? Math.max(5, Math.round((v / maxVotes) * 100)) : 0;
           const inXi = rk <= cutoff;
           const isMyVote = Boolean(findCandidateSlot(c.id));
-          const ava = getCandidateAvatarSrc(c);
           const clubSrc = getCandidateClubLogoSrc(c);
           return `
             <div class="dp-rank-row${inXi ? ' is-qualify' : ''}" data-open-detail="${c.id}">
               <span class="dp-rank-no">${String(rk).padStart(2, '0')}</span>
               <div class="dp-rank-ava">
-                <img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" loading="lazy" onerror="window.__onDqdImgErr(this)" />
+                <img ${buildAvatarImgAttrs(c)} />
               </div>
               <div class="dp-rank-main">
                 <div class="dp-rank-top">
                   <div class="dp-rank-name-wrap">
                     <span class="dp-rank-name">${escapeHtml(c.name)}</span>
-                    ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" data-raw-src="${escapeHtml(c.clubLogoUrl)}" alt="" class="dp-rank-club-crest" onerror="this.style.display='none'" />` : ''}
+                    ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-rank-club-crest" decoding="async" onerror="this.style.display='none'" />` : ''}
                     ${inXi ? `<span class="dp-qualify-chip">入围</span>` : ''}
                     ${isMyVote ? `<span class="dp-qualify-chip">已选</span>` : ''}
                   </div>
@@ -929,11 +1006,14 @@
   function renderAll() {
     document.documentElement.setAttribute('data-theme', 'dark');
     renderHeaderMeta();
-    renderPitchStage();
-    renderFilterChipsAndDock();
-    renderCandidateGrid();
-    renderDanmaku();
-    renderRankPage();
+    if (state.activePage === 'rank') {
+      renderDanmaku();
+      renderRankPage();
+    } else {
+      renderPitchStage();
+      renderFilterChipsAndDock();
+      renderCandidateGrid();
+    }
 
     document.querySelectorAll('#pageNavTabs .dp-top-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.page === state.activePage);
@@ -1043,12 +1123,11 @@
             const occupiedSlot = findCandidateSlot(c.id, state.draftLineup);
             const isHere = occupiedSlot === slotId;
             const otherPicked = Boolean(occupiedSlot && !isHere);
-            const ava = getCandidateAvatarSrc(c);
             const votes = state.votesById[c.id] || 0;
             return `
               <div class="dp-picker-item${isHere ? ' is-here' : ''}">
                 <div class="dp-picker-ava" data-open-detail="${c.id}">
-                  <img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" />
+                  <img ${buildAvatarImgAttrs(c)} />
                 </div>
                 <div class="dp-picker-info" data-open-detail="${c.id}">
                   <div class="dp-picker-name-line">
@@ -1079,11 +1158,10 @@
         ${lineSlots
           .map((sid) => {
             const oldP = candidateMap[state.draftLineup[sid]];
-            const ava = oldP ? getCandidateAvatarSrc(oldP) : '';
             return `
               <div class="dp-picker-item">
                 <div class="dp-picker-ava">
-                  ${oldP ? `<img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(oldP.avatarUrl)}" alt="${escapeHtml(oldP.name)}" onerror="window.__onDqdImgErr(this)" />` : ''}
+                  ${oldP ? `<img ${buildAvatarImgAttrs(oldP)} />` : ''}
                 </div>
                 <div class="dp-picker-info">
                   <div class="dp-picker-name-line">
@@ -1274,7 +1352,6 @@
   function openCandidateDetailModal(candidateId, activeTab = 'club') {
     const c = candidateMap[candidateId];
     if (!c) return;
-    const ava = getCandidateAvatarSrc(c);
     const clubSrc = getCandidateClubLogoSrc(c);
     const natSrc = getCandidateNationLogoSrc(c);
 
@@ -1282,12 +1359,12 @@
       const cr = c.stats;
       const trophyRows = (c.honors.team || [])
         .map((h) => {
-          const ico = DATA.trophyIcons[h] ? resolveAssetUrl(DATA.trophyIcons[h]) : '';
+          const ico = getTrophyIconSrc(h);
           const isChamp = h.includes('冠军');
           return `
             <div class="dp-hm-row${isChamp ? ' is-champ' : ''}">
               <span>${escapeHtml(h)}</span>
-              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" />` : ''}
+              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
             </div>
           `;
         })
@@ -1295,7 +1372,7 @@
 
       openModal(`
         <div class="dp-honors-modal-head">
-          <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
+          <div class="dp-hm-ava"><img ${buildAvatarImgAttrs(c)} /></div>
           <div>
             <div class="dp-hm-title">${escapeHtml(c.name)}</div>
             <div class="dp-hm-sub">
@@ -1332,23 +1409,23 @@
     if (tab === 'honors') {
       const teamList = (c.honors.team || [])
         .map((h) => {
-          const ico = DATA.trophyIcons[h] ? resolveAssetUrl(DATA.trophyIcons[h]) : '';
+          const ico = getTrophyIconSrc(h);
           const isChamp = h.includes('冠军');
           return `
             <div class="dp-hm-row${isChamp ? ' is-champ' : ''}">
               <span>${escapeHtml(h)}</span>
-              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" />` : ''}
+              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
             </div>
           `;
         })
         .join('');
       const personalList = (c.honors.personal || [])
         .map((h) => {
-          const ico = DATA.trophyIcons[h] ? resolveAssetUrl(DATA.trophyIcons[h]) : '';
+          const ico = getTrophyIconSrc(h);
           return `
             <div class="dp-hm-row">
               <span>${escapeHtml(h)}</span>
-              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" />` : ''}
+              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
             </div>
           `;
         })
@@ -1402,7 +1479,7 @@
 
     openModal(`
       <div class="dp-honors-modal-head">
-        <div class="dp-hm-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" onerror="window.__onDqdImgErr(this)" /></div>
+        <div class="dp-hm-ava"><img ${buildAvatarImgAttrs(c)} /></div>
         <div>
           <div class="dp-hm-title">${escapeHtml(c.name)}</div>
           <div class="dp-hm-sub">
@@ -1503,11 +1580,10 @@
 
       const fighterHtml = (p, side) => {
         const cls = side === 0 ? 'is-left' : 'is-right';
-        const ava = getCandidateAvatarSrc(p);
         const isEditing = editingSide === side;
         return `
           <button type="button" class="dp-cmp-fighter ${cls}" data-pk-side="${side}">
-            <span class="dp-cmp-f-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" /></span>
+            <span class="dp-cmp-f-ava"><img ${buildAvatarImgAttrs(p)} /></span>
             <span class="dp-cmp-f-name">${escapeHtml(p.name)}</span>
             <span class="dp-cmp-f-meta">${escapeHtml(scopeKey === 'nt' ? p.nation : p.club)} · ${isEditing ? '取消' : '换人'}</span>
           </button>
@@ -1523,11 +1599,10 @@
             ${pool
               .filter((p) => p.id !== other.id)
               .map((p) => {
-                const ava = getCandidateAvatarSrc(p);
                 const sel = p.id === pair[editingSide].id;
                 return `
                   <button type="button" class="dp-cmp-pick-item${sel ? ' is-selected' : ''}" data-pk-pick="${p.id}">
-                    <span class="dp-cmp-pick-ava"><img src="${escapeHtml(ava)}" data-raw-src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="window.__onDqdImgErr(this)" /></span>
+                    <span class="dp-cmp-pick-ava"><img ${buildAvatarImgAttrs(p)} /></span>
                     <span class="dp-cmp-pick-nm">${escapeHtml(p.name)}</span>
                   </button>
                 `;
@@ -1801,13 +1876,16 @@
       }
     });
 
-    const silkPromise = loadPosterImg(resolveAssetUrl('./assets/brand/black-gold-silk-bg.jpg'));
-    const brandImgPromise = loadPosterImg(resolveAssetUrl('./assets/brand/dqd-logo-white.png'));
+    const silkSrc = window.__BEST_XI_SILK_BG || resolveAssetUrl('./assets/brand/black-gold-silk-bg.webp');
+    const logoEl = document.querySelector('.dp-official-logo');
+    const logoSrc = (logoEl && logoEl.getAttribute('src')) || resolveAssetUrl('./assets/brand/dqd-logo-white.webp');
+    const silkPromise = loadPosterImg(silkSrc);
+    const brandImgPromise = loadPosterImg(logoSrc);
     const avatarPromises = {};
     ALL_SLOTS.forEach((s) => {
       const p = slotPlayerMap[s.slotId];
       if (p) {
-        avatarPromises[s.slotId] = loadPosterImg(getCandidateAvatarSrc(p), p.avatarUrl);
+        avatarPromises[s.slotId] = loadPosterImg(getCandidatePosterAvatarSrc(p), resolveAssetUrl(p.localAvatarUrl));
       }
     });
 
@@ -2298,9 +2376,45 @@
     } catch (_) {}
   }
 
+  /* ==================== 全量候选人头像国内CDN并发预热 + 离线单流媒体包兜底竞速 ==================== */
+  function prewarmAllAvatarsAndPack() {
+    // 1. 首屏 DOM 挂载后立即并发预热全部 40 位候选人的懂球帝国内高速 CDN 头像，确保滑动/切页签 0 等待
+    setTimeout(() => {
+      DATA.candidates.forEach((c) => {
+        if (c.avatarUrl) {
+          const pre = new Image();
+          pre.decoding = 'async';
+          pre.src = c.avatarUrl;
+        }
+      });
+    }, 35);
+
+    // 2. 首屏稳定后静默加载单流 WebP 媒体包（提供离线/弱网竞速替换、26枚奖杯零请求直出、以及免跨域高清海报导出）
+    setTimeout(() => {
+      if (window.BEST_XI_MEDIA_PACK) return;
+      const s = document.createElement('script');
+      s.src = resolveAssetUrl('./assets/media-pack.js?v=2.1');
+      s.async = true;
+      s.onload = () => {
+        const pack = window.BEST_XI_MEDIA_PACK;
+        if (!pack || !pack.avatars) return;
+        document.querySelectorAll('img[data-ava-key]').forEach((img) => {
+          const k = img.getAttribute('data-ava-key');
+          if (k && pack.avatars[k] && (!img.complete || img.naturalWidth === 0)) {
+            img.src = pack.avatars[k];
+          }
+        });
+      };
+      document.head.appendChild(s);
+    }, 450);
+  }
+
   bindEvents();
   renderAll();
-  syncLiveDqdAvatars(false);
+  prewarmAllAvatarsAndPack();
+  if (hasLocalPythonApi() && !IS_PROD_VIEW) {
+    syncLiveDqdAvatars(false);
+  }
   fetchRemoteVoteState();
   syncArticleComments();
 
