@@ -182,6 +182,17 @@
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
 
+  window.__onDqdBadgeErr = function (imgEl) {
+    if (!imgEl) return;
+    const fb = imgEl.getAttribute('data-fallback-src') || '';
+    if (!imgEl.getAttribute('data-fb-tried') && fb && imgEl.getAttribute('src') !== fb) {
+      imgEl.setAttribute('data-fb-tried', '1');
+      imgEl.src = fb;
+      return;
+    }
+    imgEl.style.display = 'none';
+  };
+
   window.__onDqdImgErr = function (imgEl) {
     if (!imgEl) return;
     const step = Number(imgEl.getAttribute('data-err-step') || '0');
@@ -623,6 +634,13 @@
     // 1. 模块内顶部：年度最佳主帅席
     const coachId = lineup.COACH;
     const coach = coachId ? candidateMap[coachId] : null;
+    if (!coach && pickedTotal === 0 && !state.focusedSlotId && coachHost.dataset.ssr === '1' && host.dataset.ssr === '1') {
+      coachHost.removeAttribute('data-ssr');
+      host.removeAttribute('data-ssr');
+      return;
+    }
+    coachHost.removeAttribute('data-ssr');
+    host.removeAttribute('data-ssr');
     coachHost.className = `dp-coach-bar${coach ? ' is-filled' : ''}`;
     if (!coach) {
       coachHost.innerHTML = `
@@ -752,6 +770,81 @@
     return { btnClass: 'dp-vote-btn', btnLabel: '+ 选TA' };
   }
 
+  function buildCandidateCardHtml(c, idx, locked) {
+    const slotInLineup = findCandidateSlot(c.id);
+    const isPicked = Boolean(slotInLineup);
+    const votes = state.votesById[c.id] || 0;
+    const clubSrc = getCandidateClubLogoSrc(c);
+    const clubFb = c.localClubLogoUrl ? resolveAssetUrl(c.localClubLogoUrl) : '';
+    const natSrc = getCandidateNationLogoSrc(c);
+    const natFb = c.localNationLogoUrl ? resolveAssetUrl(c.localNationLogoUrl) : '';
+    const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}48` : 'rgba(231,173,82,0.22)';
+    const { btnClass, btnLabel } = computeCardBtnState(isPicked);
+    const lazyTail = idx >= 10 ? ' loading="lazy"' : '';
+    const prioAttr =
+      idx < 6
+        ? 'class="dp-pcard-avatar-img" fetchpriority="high"'
+        : `class="dp-pcard-avatar-img"${lazyTail}`;
+
+    return `
+      <article class="dp-player-card${isPicked ? ' is-picked' : ''}" data-cid="${c.id}">
+        <div class="dp-pcard-stage" style="--club-aura:${aura};" data-open-detail="${c.id}">
+          ${
+            natSrc
+              ? `<img src="${escapeHtml(natSrc)}" data-fallback-src="${escapeHtml(natFb)}" alt="" class="dp-pcard-flag-tl" decoding="async"${lazyTail} onerror="window.__onDqdBadgeErr(this)" />`
+              : ''
+          }
+          ${
+            clubSrc
+              ? `<img src="${escapeHtml(clubSrc)}" data-fallback-src="${escapeHtml(clubFb)}" alt="" class="dp-pcard-crest-bg" decoding="async"${lazyTail} onerror="window.__onDqdBadgeErr(this)" />`
+              : ''
+          }
+          <div class="dp-pcard-avatar-ring">
+            <div class="dp-pcard-avatar-inner">
+              <img ${buildAvatarImgAttrs(c, prioAttr)} />
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-pcard-body" data-open-detail="${c.id}">
+          <div class="dp-pcard-name-row">
+            <h3 class="dp-pcard-name">${escapeHtml(c.name)}</h3>
+          </div>
+          <p class="dp-pcard-stat">${escapeHtml(c.statHeadline)}</p>
+          <button type="button" class="dp-honor-btn" data-open-detail="${c.id}">
+            <span>${c.line === 'COACH' ? '执教战绩及荣誉' : '全年数据及荣誉'}</span>
+            <span class="dp-honor-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="dp-pcard-foot">
+          <div class="dp-vote-mainline">
+            <span class="dp-vote-num din-num">${formatNumber(votes)}</span>
+            <span class="dp-vote-unit">票</span>
+          </div>
+          <button type="button" class="${btnClass}" data-pick-btn="${c.id}" ${locked && !isPicked ? 'disabled' : ''}>
+            ${btnLabel}
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function updateCardInPlace(card, c, locked) {
+    const isPicked = Boolean(findCandidateSlot(c.id));
+    const votes = state.votesById[c.id] || 0;
+    const { btnClass, btnLabel } = computeCardBtnState(isPicked);
+    card.classList.toggle('is-picked', isPicked);
+    const voteEl = card.querySelector('.dp-vote-num');
+    if (voteEl) voteEl.textContent = formatNumber(votes);
+    const btnEl = card.querySelector('[data-pick-btn]');
+    if (btnEl) {
+      btnEl.className = btnClass;
+      btnEl.textContent = btnLabel;
+      btnEl.disabled = Boolean(locked && !isPicked);
+    }
+  }
+
   function renderCandidateGrid() {
     const grid = document.getElementById('candidateGrid');
     if (!grid) return;
@@ -764,83 +857,38 @@
     const locked = hasVoted() || state.stage === 'finale';
     const renderKey = list.map((c) => c.id).join(',');
 
-    // 若候选顺序未变，仅原位更新票数与按钮状态，绝不销毁重建 <img> 节点（彻底消除轮询闪烁与重复解码）
-    if (grid.dataset.renderKey === renderKey && grid.children.length === list.length) {
-      for (let i = 0; i < list.length; i++) {
-        const c = list[i];
-        const card = grid.children[i];
-        const isPicked = Boolean(findCandidateSlot(c.id));
-        const votes = state.votesById[c.id] || 0;
-        const { btnClass, btnLabel } = computeCardBtnState(isPicked);
-        card.classList.toggle('is-picked', isPicked);
-        const voteEl = card.querySelector('.dp-vote-num');
-        if (voteEl) voteEl.textContent = formatNumber(votes);
-        const btnEl = card.querySelector('[data-pick-btn]');
-        if (btnEl) {
-          btnEl.className = btnClass;
-          btnEl.textContent = btnLabel;
-          btnEl.disabled = Boolean(locked && !isPicked);
-        }
+    // 1. 首屏 SSR 预渲染节点零抖动复用：保留首屏已渲染的前 8 张卡片（绝不打断图片请求），下一帧平滑补齐其余候选卡
+    if (grid.dataset.ssr === '1' && state.lineFilter === 'ALL' && grid.children.length > 0) {
+      grid.removeAttribute('data-ssr');
+      grid.dataset.renderKey = renderKey;
+      const ssrCount = grid.children.length;
+      for (let i = 0; i < ssrCount && i < list.length; i++) {
+        updateCardInPlace(grid.children[i], list[i], locked);
+      }
+      if (ssrCount < list.length) {
+        requestAnimationFrame(() => {
+          if (grid.dataset.renderKey !== renderKey || grid.children.length !== ssrCount) return;
+          const restHtml = list
+            .slice(ssrCount)
+            .map((c, idx) => buildCandidateCardHtml(c, ssrCount + idx, hasVoted() || state.stage === 'finale'))
+            .join('');
+          grid.insertAdjacentHTML('beforeend', restHtml);
+        });
       }
       return;
     }
 
+    // 2. 若候选顺序未变，仅原位更新票数与按钮状态，绝不销毁重建 <img> 节点
+    if (grid.dataset.renderKey === renderKey && grid.children.length === list.length) {
+      for (let i = 0; i < list.length; i++) {
+        updateCardInPlace(grid.children[i], list[i], locked);
+      }
+      return;
+    }
+
+    grid.removeAttribute('data-ssr');
     grid.dataset.renderKey = renderKey;
-    grid.innerHTML = list
-      .map((c, idx) => {
-        const slotInLineup = findCandidateSlot(c.id);
-        const isPicked = Boolean(slotInLineup);
-        const votes = state.votesById[c.id] || 0;
-        const clubSrc = getCandidateClubLogoSrc(c);
-        const natSrc = getCandidateNationLogoSrc(c);
-        const aura = /^#[0-9a-f]{6}$/i.test(c.color || '') ? `${c.color}48` : 'rgba(231,173,82,0.22)';
-        const { btnClass, btnLabel } = computeCardBtnState(isPicked);
-        const prioAttr = idx < 8 ? 'class="dp-pcard-avatar-img" fetchpriority="high"' : 'class="dp-pcard-avatar-img"';
-
-        return `
-          <article class="dp-player-card${isPicked ? ' is-picked' : ''}" data-cid="${c.id}">
-            <div class="dp-pcard-stage" style="--club-aura:${aura};" data-open-detail="${c.id}">
-              ${
-                natSrc
-                  ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-pcard-flag-tl" decoding="async" onerror="this.style.display='none'" />`
-                  : ''
-              }
-              ${
-                clubSrc
-                  ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-pcard-crest-bg" decoding="async" onerror="this.style.display='none'" />`
-                  : ''
-              }
-              <div class="dp-pcard-avatar-ring">
-                <div class="dp-pcard-avatar-inner">
-                  <img ${buildAvatarImgAttrs(c, prioAttr)} />
-                </div>
-              </div>
-            </div>
-
-            <div class="dp-pcard-body" data-open-detail="${c.id}">
-              <div class="dp-pcard-name-row">
-                <h3 class="dp-pcard-name">${escapeHtml(c.name)}</h3>
-              </div>
-              <p class="dp-pcard-stat">${escapeHtml(c.statHeadline)}</p>
-              <button type="button" class="dp-honor-btn" data-open-detail="${c.id}">
-                <span>${c.line === 'COACH' ? '执教战绩及荣誉' : '全年数据及荣誉'}</span>
-                <span class="dp-honor-arrow" aria-hidden="true">›</span>
-              </button>
-            </div>
-
-            <div class="dp-pcard-foot">
-              <div class="dp-vote-mainline">
-                <span class="dp-vote-num din-num">${formatNumber(votes)}</span>
-                <span class="dp-vote-unit">票</span>
-              </div>
-              <button type="button" class="${btnClass}" data-pick-btn="${c.id}" ${locked && !isPicked ? 'disabled' : ''}>
-                ${btnLabel}
-              </button>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+    grid.innerHTML = list.map((c, idx) => buildCandidateCardHtml(c, idx, locked)).join('');
   }
 
   /* ==================== 模块 2：实时榜单渲染（年度MVP同款单行热评 + 金属三甲台 + 黑曜榜单） ==================== */
@@ -1858,8 +1906,26 @@
     ctx.restore();
   }
 
+  let qrLoadPromise = null;
+  function ensureQrLibLoaded() {
+    if (window.MVP_QR && typeof window.MVP_QR.encode === 'function') {
+      return Promise.resolve(true);
+    }
+    if (qrLoadPromise) return qrLoadPromise;
+    qrLoadPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = resolveAssetUrl('./qrcode-mini.js?v=2.2');
+      s.async = true;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return qrLoadPromise;
+  }
+
   async function drawBestXiPoster(canvas, mode) {
     if (!canvas) return;
+    await ensureQrLibLoaded();
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready.catch(() => {});
     }
@@ -2376,24 +2442,46 @@
     } catch (_) {}
   }
 
-  /* ==================== 全量候选人头像国内CDN并发预热 + 离线单流媒体包兜底竞速 ==================== */
+  /* ==================== 分波次非阻塞图像预热 + 丝缎高清底纹渐进升级 ==================== */
   function prewarmAllAvatarsAndPack() {
-    // 1. 首屏 DOM 挂载后立即并发预热全部 40 位候选人的懂球帝国内高速 CDN 头像，确保滑动/切页签 0 等待
+    // 1. 首屏可交互后平滑升级 14KB 高清黑金丝缎底纹（首帧由 1.1KB 内联 LQIP 0ms 垫底，零黑屏零阻塞）
     setTimeout(() => {
-      DATA.candidates.forEach((c) => {
+      const hdSilk = resolveAssetUrl('./assets/brand/black-gold-silk-bg.webp?v=2.2');
+      const silkImg = new Image();
+      silkImg.decoding = 'async';
+      silkImg.onload = () => {
+        window.__BEST_XI_SILK_BG = hdSilk;
+        const shell = document.getElementById('appShell');
+        if (shell) shell.style.backgroundImage = `url("${hdSilk}")`;
+      };
+      silkImg.src = hdSilk;
+    }, 180);
+
+    // 2. 分波次平滑预热后续候选人懂球帝国内高速 CDN 头像（每 140ms 预热 8 人，绝不抢占首屏顶图与首屏卡片带宽）
+    const restCandidates = DATA.candidates.slice(8);
+    let cursor = 0;
+    function warmNextWave() {
+      const batch = restCandidates.slice(cursor, cursor + 8);
+      cursor += 8;
+      batch.forEach((c) => {
         if (c.avatarUrl) {
           const pre = new Image();
           pre.decoding = 'async';
           pre.src = c.avatarUrl;
         }
       });
-    }, 35);
+      if (cursor < restCandidates.length) {
+        setTimeout(warmNextWave, 140);
+      }
+    }
+    setTimeout(warmNextWave, 380);
 
-    // 2. 首屏稳定后静默加载单流 WebP 媒体包（提供离线/弱网竞速替换、26枚奖杯零请求直出、以及免跨域高清海报导出）
+    // 3. 空闲期静默预热二维码库与单流离线/海报媒体包
     setTimeout(() => {
+      ensureQrLibLoaded();
       if (window.BEST_XI_MEDIA_PACK) return;
       const s = document.createElement('script');
-      s.src = resolveAssetUrl('./assets/media-pack.js?v=2.1');
+      s.src = resolveAssetUrl('./assets/media-pack.js?v=2.2');
       s.async = true;
       s.onload = () => {
         const pack = window.BEST_XI_MEDIA_PACK;
@@ -2406,7 +2494,7 @@
         });
       };
       document.head.appendChild(s);
-    }, 450);
+    }, 1200);
   }
 
   bindEvents();

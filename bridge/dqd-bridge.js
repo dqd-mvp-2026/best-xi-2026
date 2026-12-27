@@ -40,11 +40,16 @@
       root.WVJBCallbacks.push(callback);
       return;
     }
+    // 仅在懂球帝 App WebView (NewsApp UA) 内触发 iOS WVJB 协议唤醒 iframe，避免普通手机浏览器/微信发起无效 iframe 请求
+    var ua = (root.navigator && root.navigator.userAgent) || '';
+    if (!/NewsApp/i.test(ua)) {
+      return;
+    }
     root.WVJBCallbacks = [callback];
     var iframe = document.createElement('iframe');
     iframe.style.display = 'none';
     iframe.src = 'https://__bridge_loaded__';
-    document.documentElement.appendChild(iframe);
+    (document.body || document.documentElement).appendChild(iframe);
     setTimeout(function () {
       if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
     }, 0);

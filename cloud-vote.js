@@ -28,10 +28,19 @@
   async function fetchCloudState(voterKey) {
     var cfg = getCfg();
     if (!cfg.enabled) return null;
+    var vk = String(voterKey || '');
+    if (root.__EARLY_VOTE_PROMISE && root.__EARLY_VOTE_KEY === vk) {
+      var earlyP = root.__EARLY_VOTE_PROMISE;
+      root.__EARLY_VOTE_PROMISE = null;
+      try {
+        var earlyRes = await earlyP;
+        if (earlyRes && earlyRes.ok) return earlyRes;
+      } catch (_) {}
+    }
     var resp = await fetch(cfg.url + '/rest/v1/rpc/get_best_xi_vote_state', {
       method: 'POST',
       headers: buildHeaders(cfg.key),
-      body: JSON.stringify({ p_voter_key: String(voterKey || '') })
+      body: JSON.stringify({ p_voter_key: vk })
     });
     if (!resp.ok) throw new Error('Cloud RPC HTTP ' + resp.status);
     return await resp.json();
