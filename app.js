@@ -615,23 +615,16 @@
   function renderPitchStage() {
     const host = document.getElementById('pitchNodesHost');
     const coachHost = document.getElementById('coachSlotHost');
-    const progEl = document.getElementById('pitchProgressText');
     if (!host || !coachHost) return;
 
     const lineup = getActiveLineup();
     const locked = hasVoted() || state.stage === 'finale';
     const pickedTotal = getPickedCount();
 
-    if (progEl) {
-      progEl.innerHTML = hasVoted()
-        ? `已提交 <b class="din-num">12/12</b>`
-        : `已选 <b class="din-num">${pickedTotal}/12</b>`;
-    }
-
     const btnClr = document.getElementById('btnClearLineup');
     if (btnClr) btnClr.classList.toggle('hidden', locked || pickedTotal === 0);
 
-    // 1. 模块内顶部：年度最佳主帅席
+    // 1. 模块内顶部：年度最佳主帅席（无右侧选主帅按钮、无已选计数）
     const coachId = lineup.COACH;
     const coach = coachId ? candidateMap[coachId] : null;
     if (!coach && pickedTotal === 0 && !state.focusedSlotId && coachHost.dataset.ssr === '1' && host.dataset.ssr === '1') {
@@ -651,20 +644,20 @@
             <div class="dp-coach-empty-txt">点击选择年度最佳主帅</div>
           </div>
         </div>
-        <span class="dp-coach-action-pill">+ 选主帅</span>
       `;
     } else {
       coachHost.innerHTML = `
         <div class="dp-coach-left">
           <div class="dp-coach-ava">
-            <img ${buildAvatarImgAttrs(coach)} />
+            <div class="dp-coach-ava-clip">
+              <img ${buildAvatarImgAttrs(coach)} />
+            </div>
+            ${!locked ? '<button type="button" class="dp-pnode-remove" data-remove-slot="COACH" aria-label="移除">✕</button>' : ''}
           </div>
           <div class="dp-coach-info">
-            <div class="dp-coach-role-tag">年度最佳主帅</div>
-            <div class="dp-coach-name">${escapeHtml(coach.name)}（${escapeHtml(coach.club)}）</div>
+            <div class="dp-coach-name">${escapeHtml(coach.name)}</div>
           </div>
         </div>
-        <span class="dp-coach-action-pill">${locked ? '✓ 已选' : '更换'}</span>
       `;
     }
 
@@ -791,7 +784,7 @@
         <div class="dp-pcard-stage" style="--club-aura:${aura};" data-open-detail="${c.id}">
           ${
             natSrc
-              ? `<img src="${escapeHtml(natSrc)}" data-fallback-src="${escapeHtml(natFb)}" alt="" class="dp-pcard-flag-tl" decoding="async"${lazyTail} onerror="window.__onDqdBadgeErr(this)" />`
+              ? `<img src="${escapeHtml(natSrc)}" data-fallback-src="${escapeHtml(natFb)}" alt="" class="dp-pcard-flag-bg" decoding="async"${lazyTail} onerror="window.__onDqdBadgeErr(this)" />`
               : ''
           }
           ${
@@ -926,12 +919,9 @@
       if (topCoach) {
         const cv = state.votesById[topCoach.id] || 0;
         liveCoachEl.innerHTML = `
-          <div style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
-            <img ${buildAvatarImgAttrs(topCoach, 'style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #E7AD52;"')} />
-            <div style="min-width:0;">
-              <div style="font-size:10.5px;color:#E7AD52;font-weight:600;">领跑年度最佳主帅</div>
-              <div style="font-size:12.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}（${escapeHtml(topCoach.club)}）</div>
-            </div>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" data-open-detail="${topCoach.id}">
+            <img ${buildAvatarImgAttrs(topCoach, 'style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #E7AD52;flex-shrink:0;"')} />
+            <div style="font-size:13.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topCoach.name)}</div>
           </div>
           <span class="din-num" style="color:#E7AD52;font-weight:700;font-size:13.5px;flex-shrink:0;">${formatNumber(cv)} 票</span>
         `;
@@ -1450,46 +1440,11 @@
     }
 
     const tab = activeTab;
-    const isNt = tab === 'nt';
-    const scopeObj = isNt ? c.annualSplit.nt : c.annualSplit.club;
-    let bodySection = '';
 
-    if (tab === 'honors') {
-      const teamList = (c.honors.team || [])
-        .map((h) => {
-          const ico = getTrophyIconSrc(h);
-          const isChamp = h.includes('冠军');
-          return `
-            <div class="dp-hm-row${isChamp ? ' is-champ' : ''}">
-              <span>${escapeHtml(h)}</span>
-              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
-            </div>
-          `;
-        })
-        .join('');
-      const personalList = (c.honors.personal || [])
-        .map((h) => {
-          const ico = getTrophyIconSrc(h);
-          return `
-            <div class="dp-hm-row">
-              <span>${escapeHtml(h)}</span>
-              ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
-            </div>
-          `;
-        })
-        .join('');
-      bodySection = `
-        <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</span></div>
-          <div class="dp-hm-list">${teamList || '<div class="dp-hm-row">2026核心赛事主力</div>'}</div>
-        </div>
-        <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
-          <div class="dp-hm-list">${personalList || '<div class="dp-hm-row">懂球帝年度最佳阵官方提名</div>'}</div>
-        </div>
-      `;
-    } else {
-      const dims = getCandidateDimsForScope(c, scopeObj, isNt ? 'nt' : 'club');
+    function buildScopeDataPaneHtml(sk) {
+      const isNt = sk === 'nt';
+      const scopeObj = isNt ? c.annualSplit.nt : c.annualSplit.club;
+      const dims = getCandidateDimsForScope(c, scopeObj, sk);
       const isSeven = dims.length === 7;
       const cellsHtml = dims
         .map((d, idx) => {
@@ -1504,46 +1459,91 @@
         })
         .join('');
 
-      bodySection = `
-        <div class="dp-hm-scope-meta">
-          <span class="dp-hm-team-pill ${isNt ? 'nt' : 'club'}">
-            ${
-              isNt
-                ? natSrc
-                  ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />`
+      return `
+        <div class="dp-hm-pane-data${tab === sk ? ' is-active' : ''}" data-hm-pane="${sk}">
+          <div class="dp-hm-scope-meta">
+            <span class="dp-hm-team-pill ${isNt ? 'nt' : 'club'}">
+              ${
+                isNt
+                  ? natSrc
+                    ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />`
+                    : ''
+                  : clubSrc
+                  ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />`
                   : ''
-                : clubSrc
-                ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />`
-                : ''
-            }
-            <span>${escapeHtml(isNt ? c.nation : c.club)}</span>
-          </span>
-          <span class="dp-hm-period">${isNt ? '2026国家队赛事独立统计' : '2026俱乐部赛事独立统计'}</span>
+              }
+              <span>${escapeHtml(isNt ? c.nation : c.club)}</span>
+            </span>
+            <span class="dp-hm-period">${isNt ? '2026国家队赛事独立统计' : '2026俱乐部赛事独立统计'}</span>
+          </div>
+          <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, sk)}</div>
+          <div class="dp-hm-stat-grid">${cellsHtml}</div>
         </div>
-        <div class="dp-hm-radar-box">${buildRadarSvg(c, scopeObj, isNt ? 'nt' : 'club')}</div>
-        <div class="dp-hm-stat-grid">${cellsHtml}</div>
       `;
     }
 
-    openModal(`
-      <div class="dp-honors-modal-head">
-        <div class="dp-hm-ava"><img ${buildAvatarImgAttrs(c)} /></div>
-        <div>
-          <div class="dp-hm-title">${escapeHtml(c.name)}</div>
-          <div class="dp-hm-sub">
-            ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />` : ''}
-            <span>/</span>
-            ${natSrc ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />` : ''}
-            <span>全年 ${c.stats.apps} 场</span>
+    const teamList = (c.honors.team || [])
+      .map((h) => {
+        const ico = getTrophyIconSrc(h);
+        const isChamp = h.includes('冠军');
+        return `
+          <div class="dp-hm-row${isChamp ? ' is-champ' : ''}">
+            <span>${escapeHtml(h)}</span>
+            ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
           </div>
+        `;
+      })
+      .join('');
+    const personalList = (c.honors.personal || [])
+      .map((h) => {
+        const ico = getTrophyIconSrc(h);
+        return `
+          <div class="dp-hm-row">
+            <span>${escapeHtml(h)}</span>
+            ${ico ? `<img src="${escapeHtml(ico)}" alt="" class="dp-hm-trophy-img" decoding="async" />` : ''}
+          </div>
+        `;
+      })
+      .join('');
+
+    const honorsPaneHtml = `
+      <div class="dp-hm-pane-honors${tab === 'honors' ? ' is-active' : ''}" data-hm-pane="honors">
+        <div class="dp-hm-sec">
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</span></div>
+          <div class="dp-hm-list">${teamList || '<div class="dp-hm-row">2026核心赛事主力</div>'}</div>
+        </div>
+        <div class="dp-hm-sec">
+          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
+          <div class="dp-hm-list">${personalList || '<div class="dp-hm-row">懂球帝年度最佳阵官方提名</div>'}</div>
         </div>
       </div>
-      <div class="dp-hm-tabs">
-        <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部数据</button>
-        <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队数据</button>
-        <button type="button" class="dp-hm-tab${tab === 'honors' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="honors">全年荣誉</button>
+    `;
+
+    openModal(`
+      <div data-hm-cid="${escapeHtml(c.id)}">
+        <div class="dp-honors-modal-head">
+          <div class="dp-hm-ava"><img ${buildAvatarImgAttrs(c)} /></div>
+          <div>
+            <div class="dp-hm-title">${escapeHtml(c.name)}</div>
+            <div class="dp-hm-sub">
+              ${clubSrc ? `<img src="${escapeHtml(clubSrc)}" alt="" class="dp-team-crest-sm" onerror="this.style.display='none'" />` : ''}
+              <span>/</span>
+              ${natSrc ? `<img src="${escapeHtml(natSrc)}" alt="" class="dp-team-flag-sm" onerror="this.style.display='none'" />` : ''}
+              <span>全年 ${c.stats.apps} 场</span>
+            </div>
+          </div>
+        </div>
+        <div class="dp-hm-tabs">
+          <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部数据</button>
+          <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队数据</button>
+          <button type="button" class="dp-hm-tab${tab === 'honors' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="honors">全年荣誉</button>
+        </div>
+        <div class="dp-hm-panes-wrap">
+          ${buildScopeDataPaneHtml('club')}
+          ${buildScopeDataPaneHtml('nt')}
+          ${honorsPaneHtml}
+        </div>
       </div>
-      ${bodySection}
     `);
   }
 
@@ -1856,19 +1856,14 @@
 
   function openRulesModal() {
     openModal(`
-      <h3 class="modal-title">2026足坛年度最佳阵容评选规则</h3>
-      <p class="modal-subtitle">统计周期 2026.01.01 - 2026.12.20</p>
+      <h3 class="modal-title">评选规则</h3>
       <div class="rule-block">
-        <h4>一、 阵型与候选编制</h4>
-        <p>采用经典 <span class="din-num">4-3-3</span> 阵型，官方基于 <span class="din-num">2026</span> 自然年俱乐部与国家队表现提名 <span class="din-num">35</span> 名球员（前锋 <span class="din-num">10</span> 人、中场 <span class="din-num">10</span> 人、后卫 <span class="din-num">10</span> 人、门将 <span class="din-num">5</span> 人）及 <span class="din-num">5</span> 名年度最佳主帅候选。</p>
-      </div>
-      <div class="rule-block">
-        <h4>二、 球迷票选入选规则</h4>
-        <p>最佳阵容与最佳主帅 <span class="din-num">100%</span> 按懂球帝球迷真实得票数产生：前锋前 <span class="din-num">3</span> 名、中场前 <span class="din-num">3</span> 名、后卫前 <span class="din-num">4</span> 名、门将第 <span class="din-num">1</span> 名与主帅第 <span class="din-num">1</span> 名最终入选。</p>
+        <h4>一、投票规则</h4>
+        <p>采用4-3-3阵型，基于2026自然年俱乐部与国家队表现提名35位候选球员；最佳阵容结果完全按懂球帝用户真实投数产生。</p>
       </div>
       <div class="rule-block" style="margin-bottom:0;">
-        <h4>三、 投票说明</h4>
-        <p>每个懂球帝账号限提交 <span class="din-num">1</span> 次完整选票（须选满 <span class="din-num">11</span> 名球员 + <span class="din-num">1</span> 名主帅共 <span class="din-num">12</span> 人），提交后可生成专属黑金盛典阵型海报。</p>
+        <h4>二、投票说明</h4>
+        <p>每个懂球帝账号限提交1次最佳阵完整选票（须选满 11 名球员 + 1名主帅共12人）。</p>
       </div>
     `);
   }
@@ -2045,12 +2040,9 @@
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = accent;
-      ctx.font = '600 15px "PingFang SC", sans-serif';
-      ctx.fillText(`年度最佳主帅 · ${coach.club}`, px + 80, cyBar + 29);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 21px "PingFang SC", sans-serif';
-      ctx.fillText(`${coach.name}（${coach.statHeadline}）`, px + 80, cyBar + 56, pw - 96);
+      ctx.font = '600 22px "PingFang SC", sans-serif';
+      ctx.fillText(coach.name, px + 80, cyBar + 44, pw - 96);
     }
 
     // 模块下方绿茵场
@@ -2274,7 +2266,19 @@
       }
     });
 
-    document.getElementById('coachSlotHost')?.addEventListener('click', () => {
+    document.getElementById('coachSlotHost')?.addEventListener('click', (ev) => {
+      const rmBtn = ev.target.closest('[data-remove-slot="COACH"]');
+      if (rmBtn) {
+        ev.stopPropagation();
+        if (!hasVoted() && state.stage !== 'finale' && state.draftLineup.COACH) {
+          const old = candidateMap[state.draftLineup.COACH];
+          state.draftLineup.COACH = null;
+          persistState();
+          renderAll();
+          if (old) showToast(`已移除 ${old.name}`);
+        }
+        return;
+      }
       openSlotPickerModal('COACH');
     });
 
@@ -2365,7 +2369,19 @@
       }
       const detailTab = ev.target.closest('[data-detail-tab]');
       if (detailTab) {
-        openCandidateDetailModal(detailTab.dataset.detailCid, detailTab.dataset.detailTab);
+        const nextTab = detailTab.dataset.detailTab;
+        const cid = detailTab.dataset.detailCid;
+        const hostWrap = document.querySelector(`#modalBody [data-hm-cid="${cid}"]`);
+        if (hostWrap) {
+          hostWrap.querySelectorAll('.dp-hm-tab').forEach((b) => {
+            b.classList.toggle('active', b.dataset.detailTab === nextTab);
+          });
+          hostWrap.querySelectorAll('[data-hm-pane]').forEach((p) => {
+            p.classList.toggle('is-active', p.dataset.hmPane === nextTab);
+          });
+        } else {
+          openCandidateDetailModal(cid, nextTab);
+        }
         return;
       }
       const detailFromPicker = ev.target.closest('[data-open-detail]');
