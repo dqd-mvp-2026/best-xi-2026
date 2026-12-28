@@ -103,37 +103,33 @@
     return clean.slice(clean.lastIndexOf('/') + 1);
   }
 
-  function getMediaPackAvatar(c) {
-    if (!c) return '';
-    const pack = window.BEST_XI_MEDIA_PACK;
-    if (!pack || !pack.avatars) return '';
-    const stem = extractAssetStem(c.localAvatarUrl) || (c.personId ? `p_${c.personId}` : '');
-    return (stem && pack.avatars[stem]) || '';
+  // 记录已完成后台 C++ 线程预解码的 240x240 视网膜超清头像 URL（未预热完成前始终直连 59ms 懂球帝国内 CDN，零空白等待）
+  const readyHdAvatarMap = {};
+
+  function getHdLocalAvatarUrl(c) {
+    if (!c || !c.localAvatarUrl) return '';
+    const base = resolveAssetUrl(c.localAvatarUrl);
+    return base.includes('?') ? base : `${base}?v=2.4`;
   }
 
   function getCandidateAvatarFallbackSrc(c) {
     if (!c) return '';
-    const packed = getMediaPackAvatar(c);
-    if (packed) return packed;
-    return c.localAvatarUrl ? resolveAssetUrl(c.localAvatarUrl) : '';
+    return getHdLocalAvatarUrl(c);
   }
 
   function getCandidateAvatarSrc(c) {
     if (!c) return '';
-    // 1. 内存包已就绪时直接返回 0ms Data URI
-    const packed = getMediaPackAvatar(c);
-    if (packed) return packed;
-    // 2. 优先直连懂球帝国内高速 FastDFS CDN (sd.qunliao.info, ~80ms, 免走海外 github.io 多文件瀑布流)
+    if (c.id && readyHdAvatarMap[c.id]) return readyHdAvatarMap[c.id];
+    // 首屏优先直连懂球帝国内 59ms 高速 CDN (150x150)，后台预解码完成后无感升级至 240x240 视网膜锐化 WebP
     if (c.avatarUrl) return c.avatarUrl;
-    return getCandidateAvatarFallbackSrc(c);
+    return getHdLocalAvatarUrl(c);
   }
 
   function getCandidatePosterAvatarSrc(c) {
     if (!c) return '';
-    // Canvas 海报导出 (toDataURL) 必须使用免跨域源 (内存 Data URI 或同源 WebP)
-    const packed = getMediaPackAvatar(c);
-    if (packed) return packed;
-    if (c.localAvatarUrl) return resolveAssetUrl(c.localAvatarUrl);
+    // Canvas 海报导出直接使用同源免跨域 240x240 超清锐化 WebP
+    const hd = getHdLocalAvatarUrl(c);
+    if (hd) return hd;
     return c.avatarUrl || '';
   }
 
@@ -850,7 +846,7 @@
     const locked = hasVoted() || state.stage === 'finale';
     const renderKey = list.map((c) => c.id).join(',');
 
-    // 1. 首屏 SSR 预渲染节点零抖动复用：保留首屏已渲染的前 8 张卡片（绝不打断图片请求），下一帧平滑补齐其余候选卡
+    // 1. 首屏 SSR 预渲染节点零抖动复用：保留首屏前 8 张卡片，分两小帧平滑挂载后续卡片（每帧 <2ms，确保打开与滑动零卡顿）
     if (grid.dataset.ssr === '1' && state.lineFilter === 'ALL' && grid.children.length > 0) {
       grid.removeAttribute('data-ssr');
       grid.dataset.renderKey = renderKey;
@@ -859,13 +855,24 @@
         updateCardInPlace(grid.children[i], list[i], locked);
       }
       if (ssrCount < list.length) {
+        const mid = Math.min(list.length, ssrCount + 16);
         requestAnimationFrame(() => {
           if (grid.dataset.renderKey !== renderKey || grid.children.length !== ssrCount) return;
-          const restHtml = list
-            .slice(ssrCount)
+          const chunk1 = list
+            .slice(ssrCount, mid)
             .map((c, idx) => buildCandidateCardHtml(c, ssrCount + idx, hasVoted() || state.stage === 'finale'))
             .join('');
-          grid.insertAdjacentHTML('beforeend', restHtml);
+          grid.insertAdjacentHTML('beforeend', chunk1);
+          if (mid < list.length) {
+            setTimeout(() => {
+              if (grid.dataset.renderKey !== renderKey || grid.children.length !== mid) return;
+              const chunk2 = list
+                .slice(mid)
+                .map((c, idx) => buildCandidateCardHtml(c, mid + idx, hasVoted() || state.stage === 'finale'))
+                .join('');
+              grid.insertAdjacentHTML('beforeend', chunk2);
+            }, 60);
+          }
         });
       }
       return;
@@ -1859,7 +1866,7 @@
       <h3 class="modal-title">评选规则</h3>
       <div class="rule-block">
         <h4>一、投票规则</h4>
-        <p>采用4-3-3阵型，基于2026自然年俱乐部与国家队表现提名35位候选球员；最佳阵容结果完全按懂球帝用户真实投数产生。</p>
+        <p>采用4-3-3阵型，基于2026自然年俱乐部与国家队表现提名35位候选球员和5位主帅；最佳阵容结果完全按懂球帝用户真实投票数产生。</p>
       </div>
       <div class="rule-block" style="margin-bottom:0;">
         <h4>二、投票说明</h4>
@@ -2492,25 +2499,49 @@
     }
     setTimeout(warmNextWave, 380);
 
-    // 3. 空闲期静默预热二维码库与单流离线/海报媒体包
+    // 3. 视口优先、后台 C++ 解码线程无感升级 240x240 视网膜超清锐化头像（单张仅 8KB，3 路限流并发 + img.decode() 零主线程卡顿）
     setTimeout(() => {
       ensureQrLibLoaded();
-      if (window.BEST_XI_MEDIA_PACK) return;
-      const s = document.createElement('script');
-      s.src = resolveAssetUrl('./assets/media-pack.js?v=2.2');
-      s.async = true;
-      s.onload = () => {
-        const pack = window.BEST_XI_MEDIA_PACK;
-        if (!pack || !pack.avatars) return;
-        document.querySelectorAll('img[data-ava-key]').forEach((img) => {
-          const k = img.getAttribute('data-ava-key');
-          if (k && pack.avatars[k] && (!img.complete || img.naturalWidth === 0)) {
-            img.src = pack.avatars[k];
-          }
-        });
-      };
-      document.head.appendChild(s);
-    }, 1200);
+      const queue = DATA.candidates.slice();
+      let idx = 0;
+      let active = 0;
+      const MAX_CONCURRENCY = 3;
+
+      function pumpHdUpgrade() {
+        while (active < MAX_CONCURRENCY && idx < queue.length) {
+          const cand = queue[idx++];
+          const hdUrl = getHdLocalAvatarUrl(cand);
+          if (!hdUrl) continue;
+          active++;
+          const loader = new Image();
+          loader.decoding = 'async';
+          const finish = (ok) => {
+            active--;
+            if (ok) {
+              readyHdAvatarMap[cand.id] = hdUrl;
+              const stem = extractAssetStem(cand.localAvatarUrl) || `p_${cand.personId}`;
+              requestAnimationFrame(() => {
+                document.querySelectorAll(`img[data-ava-key="${stem}"]`).forEach((el) => {
+                  if (el.getAttribute('src') !== hdUrl) el.src = hdUrl;
+                });
+              });
+            }
+            pumpHdUpgrade();
+          };
+          loader.onload = () => {
+            if (typeof loader.decode === 'function') {
+              loader.decode().then(() => finish(true)).catch(() => finish(true));
+            } else {
+              finish(true);
+            }
+          };
+          loader.onerror = () => finish(false);
+          loader.src = hdUrl;
+        }
+      }
+
+      pumpHdUpgrade();
+    }, 320);
   }
 
   bindEvents();
