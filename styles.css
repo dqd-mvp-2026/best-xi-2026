@@ -470,7 +470,7 @@ body[data-mode="prod"] .dp-dark-header {
   top: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   background: rgba(9, 10, 12, 0.84);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -482,10 +482,10 @@ body[data-mode="prod"] .dp-dark-header {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 44px;
   color: var(--muted);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 500;
   user-select: none;
 }
@@ -532,8 +532,13 @@ body[data-mode="prod"] .dp-dark-header {
   padding: 10px 12px 12px;
 }
 
-#pageVote {
+#pageVote,
+#pagePool {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+#pageVote .dp-pitch-card {
+  margin-bottom: 0;
 }
 
 #pageRank {
@@ -846,18 +851,12 @@ body[data-mode="prod"] .dp-dark-header {
 /* ==================== 6. 直角筛选栏（对齐 2026年度MVP .dp-chip） ==================== */
 .dp-filter-bar {
   margin-bottom: 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.dp-filter-bar::-webkit-scrollbar {
-  display: none;
 }
 
 .dp-chip-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
 }
 
 .dp-chip,
@@ -866,8 +865,9 @@ body[data-mode="prod"] .dp-dark-header {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 30px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 6px;
+  width: 100%;
   white-space: nowrap;
   border-radius: 0;
   color: #BDBDC3;

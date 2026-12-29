@@ -266,12 +266,12 @@
 
   const state = {
     theme: 'dark',
-    activePage: rawHash === 'rank' ? 'rank' : 'vote',
+    activePage: rawHash === 'rank' ? 'rank' : rawHash === 'pool' ? 'pool' : 'vote',
     stage: IS_PROD_VIEW ? 'voting' : saved.stage || 'voting',
     env: IS_IN_DQD_APP ? 'app_guest' : 'app_logged',
     dqdAuth: { inApp: IS_IN_DQD_APP, authorization: '', uuid: '' },
     dqdUser: { uid: '', username: '', avatar: '', isLogged: false },
-    lineFilter: 'ALL',
+    lineFilter: 'COACH',
     leaderboardTab: 'FW',
     focusedSlotId: null,
     draftLineup: sanitizeLineupObj(saved.draftLineup) || emptyLineupMap(),
@@ -838,47 +838,14 @@
     const grid = document.getElementById('candidateGrid');
     if (!grid) return;
 
-    const list =
-      state.lineFilter === 'ALL'
-        ? DATA.candidates
-        : DATA.candidates.filter((c) => c.line === state.lineFilter);
+    const activeLine = LINE_ORDER.includes(state.lineFilter) ? state.lineFilter : 'COACH';
+    state.lineFilter = activeLine;
+    const list = DATA.candidates.filter((c) => c.line === activeLine);
 
     const locked = hasVoted() || state.stage === 'finale';
     const renderKey = list.map((c) => c.id).join(',');
 
-    // 1. 首屏 SSR 预渲染节点零抖动复用：保留首屏前 8 张卡片，分两小帧平滑挂载后续卡片（每帧 <2ms，确保打开与滑动零卡顿）
-    if (grid.dataset.ssr === '1' && state.lineFilter === 'ALL' && grid.children.length > 0) {
-      grid.removeAttribute('data-ssr');
-      grid.dataset.renderKey = renderKey;
-      const ssrCount = grid.children.length;
-      for (let i = 0; i < ssrCount && i < list.length; i++) {
-        updateCardInPlace(grid.children[i], list[i], locked);
-      }
-      if (ssrCount < list.length) {
-        const mid = Math.min(list.length, ssrCount + 16);
-        requestAnimationFrame(() => {
-          if (grid.dataset.renderKey !== renderKey || grid.children.length !== ssrCount) return;
-          const chunk1 = list
-            .slice(ssrCount, mid)
-            .map((c, idx) => buildCandidateCardHtml(c, ssrCount + idx, hasVoted() || state.stage === 'finale'))
-            .join('');
-          grid.insertAdjacentHTML('beforeend', chunk1);
-          if (mid < list.length) {
-            setTimeout(() => {
-              if (grid.dataset.renderKey !== renderKey || grid.children.length !== mid) return;
-              const chunk2 = list
-                .slice(mid)
-                .map((c, idx) => buildCandidateCardHtml(c, mid + idx, hasVoted() || state.stage === 'finale'))
-                .join('');
-              grid.insertAdjacentHTML('beforeend', chunk2);
-            }, 60);
-          }
-        });
-      }
-      return;
-    }
-
-    // 2. 若候选顺序未变，仅原位更新票数与按钮状态，绝不销毁重建 <img> 节点
+    // 若候选顺序未变，仅原位更新票数与按钮状态，绝不销毁重建 <img> 节点
     if (grid.dataset.renderKey === renderKey && grid.children.length === list.length) {
       for (let i = 0; i < list.length; i++) {
         updateCardInPlace(grid.children[i], list[i], locked);
@@ -886,7 +853,6 @@
       return;
     }
 
-    grid.removeAttribute('data-ssr');
     grid.dataset.renderKey = renderKey;
     grid.innerHTML = list.map((c, idx) => buildCandidateCardHtml(c, idx, locked)).join('');
   }
@@ -1054,18 +1020,21 @@
     if (state.activePage === 'rank') {
       renderDanmaku();
       renderRankPage();
+    } else if (state.activePage === 'pool') {
+      renderFilterChipsAndDock();
+      renderCandidateGrid();
     } else {
       renderPitchStage();
       renderFilterChipsAndDock();
-      renderCandidateGrid();
     }
 
     document.querySelectorAll('#pageNavTabs .dp-top-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.page === state.activePage);
     });
     document.getElementById('pageVote')?.classList.toggle('hidden', state.activePage !== 'vote');
+    document.getElementById('pagePool')?.classList.toggle('hidden', state.activePage !== 'pool');
     document.getElementById('pageRank')?.classList.toggle('hidden', state.activePage !== 'rank');
-    document.getElementById('votingDock')?.classList.toggle('hidden', state.activePage !== 'vote');
+    document.getElementById('votingDock')?.classList.toggle('hidden', state.activePage === 'rank');
   }
 
   /* ==================== 选人 / 换人交互逻辑 ==================== */
@@ -2247,7 +2216,8 @@
     document.getElementById('pageNavTabs')?.addEventListener('click', (ev) => {
       const tab = ev.target.closest('.dp-top-tab');
       if (!tab) return;
-      state.activePage = tab.dataset.page === 'rank' ? 'rank' : 'vote';
+      const pg = tab.dataset.page;
+      state.activePage = pg === 'pool' || pg === 'rank' ? pg : 'vote';
       history.replaceState(null, '', `#${state.activePage}`);
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2300,7 +2270,7 @@
     document.getElementById('positionFilters')?.addEventListener('click', (ev) => {
       const chip = ev.target.closest('.dp-chip');
       if (!chip) return;
-      state.lineFilter = chip.dataset.line || 'ALL';
+      state.lineFilter = chip.dataset.line || 'COACH';
       renderFilterChipsAndDock();
       renderCandidateGrid();
     });
@@ -2309,14 +2279,18 @@
       const pill = ev.target.closest('[data-dock-line]');
       if (!pill) return;
       const lc = pill.dataset.dockLine;
+      if (state.activePage === 'pool' || hasVoted() || state.stage === 'finale') {
+        state.activePage = 'pool';
+        state.lineFilter = lc;
+        history.replaceState(null, '', '#pool');
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       const slots = SLOTS_BY_LINE[lc] || [];
       const empty = slots.find((sid) => !getActiveLineup()[sid]) || slots[0];
-      if (!hasVoted() && state.stage !== 'finale' && empty) {
+      if (empty) {
         openSlotPickerModal(empty);
-      } else {
-        state.lineFilter = lc;
-        renderFilterChipsAndDock();
-        renderCandidateGrid();
       }
     });
 
@@ -2480,11 +2454,11 @@
       silkImg.src = hdSilk;
     }, 180);
 
-    // 2. 分波次平滑预热后续候选人懂球帝国内高速 CDN 头像（每 140ms 预热 8 人，绝不抢占首屏顶图与首屏卡片带宽）
-    const restCandidates = DATA.candidates.slice(8);
+    // 2. 分波次平滑预热候选人懂球帝国内高速 CDN 头像（优先预热主帅与前锋，每 140ms 预热 8 人）
+    const orderedPrewarm = LINE_ORDER.flatMap((lc) => DATA.candidates.filter((c) => c.line === lc));
     let cursor = 0;
     function warmNextWave() {
-      const batch = restCandidates.slice(cursor, cursor + 8);
+      const batch = orderedPrewarm.slice(cursor, cursor + 8);
       cursor += 8;
       batch.forEach((c) => {
         if (c.avatarUrl) {
@@ -2493,16 +2467,16 @@
           pre.src = c.avatarUrl;
         }
       });
-      if (cursor < restCandidates.length) {
+      if (cursor < orderedPrewarm.length) {
         setTimeout(warmNextWave, 140);
       }
     }
-    setTimeout(warmNextWave, 380);
+    setTimeout(warmNextWave, 180);
 
-    // 3. 视口优先、后台 C++ 解码线程无感升级 240x240 视网膜超清锐化头像（单张仅 8KB，3 路限流并发 + img.decode() 零主线程卡顿）
+    // 3. 视口优先、后台 C++ 解码线程无感升级 240x240 视网膜超清锐化头像（按主帅/前锋/中场/后卫/门将页签顺序预热）
     setTimeout(() => {
       ensureQrLibLoaded();
-      const queue = DATA.candidates.slice();
+      const queue = orderedPrewarm.slice();
       let idx = 0;
       let active = 0;
       const MAX_CONCURRENCY = 3;
