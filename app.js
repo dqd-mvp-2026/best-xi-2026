@@ -759,6 +759,14 @@
     return { btnClass: 'dp-vote-btn', btnLabel: '+ 选TA' };
   }
 
+  function hasAnyHonors(c) {
+    if (!c || !c.honors) return false;
+    return Boolean(
+      (Array.isArray(c.honors.team) && c.honors.team.length > 0) ||
+        (Array.isArray(c.honors.personal) && c.honors.personal.length > 0)
+    );
+  }
+
   function buildCandidateCardHtml(c, idx, locked) {
     const slotInLineup = findCandidateSlot(c.id);
     const isPicked = Boolean(slotInLineup);
@@ -801,7 +809,7 @@
           </div>
           <p class="dp-pcard-stat">${escapeHtml(c.statHeadline)}</p>
           <button type="button" class="dp-honor-btn" data-open-detail="${c.id}">
-            <span>${c.line === 'COACH' ? '执教战绩及荣誉' : '全年数据及荣誉'}</span>
+            <span>${c.line === 'COACH' ? '执教战绩及荣誉' : hasAnyHonors(c) ? '全年数据及荣誉' : '全年赛事数据'}</span>
             <span class="dp-honor-arrow" aria-hidden="true">›</span>
           </button>
         </div>
@@ -1374,7 +1382,7 @@
       const trophyRows = (c.honors.team || [])
         .map((h) => {
           const ico = getTrophyIconSrc(h);
-          const isChamp = h.includes('冠军');
+          const isChamp = h.includes('冠军') && !h.includes('亚军');
           return `
             <div class="dp-hm-row${isChamp ? ' is-champ' : ''}">
               <span>${escapeHtml(h)}</span>
@@ -1382,6 +1390,9 @@
             </div>
           `;
         })
+        .join('');
+      const personalRows = (c.honors.personal || [])
+        .map((p) => `<div class="dp-hm-row"><span>${escapeHtml(p)}</span></div>`)
         .join('');
 
       openModal(`
@@ -1403,19 +1414,28 @@
           <div class="dp-hm-stat-cell span-4"><strong class="dp-hm-stat-val">${cr.goalsFor}</strong><span class="dp-hm-stat-lbl">球队进球</span></div>
           <div class="dp-hm-stat-cell span-4 is-accent-club"><strong class="dp-hm-stat-val">${cr.trophies}冠</strong><span class="dp-hm-stat-lbl">2026冠军数</span></div>
         </div>
-        <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 执教集体荣誉</span></div>
-          <div class="dp-hm-list">${trophyRows}</div>
-        </div>
-        <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
-          <div class="dp-hm-list">${(c.honors.personal || []).map((p) => `<div class="dp-hm-row"><span>${escapeHtml(p)}</span></div>`).join('')}</div>
-        </div>
+        ${
+          trophyRows
+            ? `<div class="dp-hm-sec">
+                <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 执教集体荣誉</span></div>
+                <div class="dp-hm-list">${trophyRows}</div>
+              </div>`
+            : ''
+        }
+        ${
+          personalRows
+            ? `<div class="dp-hm-sec">
+                <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
+                <div class="dp-hm-list">${personalRows}</div>
+              </div>`
+            : ''
+        }
       `);
       return;
     }
 
-    const tab = activeTab;
+    const showHonorsTab = hasAnyHonors(c);
+    const tab = !showHonorsTab && activeTab === 'honors' ? 'club' : activeTab;
 
     function buildScopeDataPaneHtml(sk) {
       const isNt = sk === 'nt';
@@ -1461,7 +1481,7 @@
     const teamList = (c.honors.team || [])
       .map((h) => {
         const ico = getTrophyIconSrc(h);
-        const isChamp = h.includes('冠军');
+        const isChamp = h.includes('冠军') && !h.includes('亚军');
         return `
           <div class="dp-hm-row${isChamp ? ' is-champ' : ''}">
             <span>${escapeHtml(h)}</span>
@@ -1482,18 +1502,28 @@
       })
       .join('');
 
-    const honorsPaneHtml = `
-      <div class="dp-hm-pane-honors${tab === 'honors' ? ' is-active' : ''}" data-hm-pane="honors">
-        <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</span></div>
-          <div class="dp-hm-list">${teamList || '<div class="dp-hm-row">2026核心赛事主力</div>'}</div>
+    const honorsPaneHtml = showHonorsTab
+      ? `
+        <div class="dp-hm-pane-honors${tab === 'honors' ? ' is-active' : ''}" data-hm-pane="honors">
+          ${
+            teamList
+              ? `<div class="dp-hm-sec">
+                  <div class="dp-hm-sec-title"><i class="dp-hm-bar gold"></i><span>2026 集体荣誉（${escapeHtml(c.club)} / ${escapeHtml(c.nation)}）</span></div>
+                  <div class="dp-hm-list">${teamList}</div>
+                </div>`
+              : ''
+          }
+          ${
+            personalList
+              ? `<div class="dp-hm-sec">
+                  <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
+                  <div class="dp-hm-list">${personalList}</div>
+                </div>`
+              : ''
+          }
         </div>
-        <div class="dp-hm-sec">
-          <div class="dp-hm-sec-title"><i class="dp-hm-bar"></i><span>2026 个人荣誉</span></div>
-          <div class="dp-hm-list">${personalList || '<div class="dp-hm-row">懂球帝年度最佳阵官方提名</div>'}</div>
-        </div>
-      </div>
-    `;
+      `
+      : '';
 
     openModal(`
       <div data-hm-cid="${escapeHtml(c.id)}">
@@ -1509,10 +1539,10 @@
             </div>
           </div>
         </div>
-        <div class="dp-hm-tabs">
+        <div class="dp-hm-tabs"${!showHonorsTab ? ' style="grid-template-columns:repeat(2,1fr);"' : ''}>
           <button type="button" class="dp-hm-tab${tab === 'club' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="club">俱乐部数据</button>
           <button type="button" class="dp-hm-tab${tab === 'nt' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="nt">国家队数据</button>
-          <button type="button" class="dp-hm-tab${tab === 'honors' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="honors">全年荣誉</button>
+          ${showHonorsTab ? `<button type="button" class="dp-hm-tab${tab === 'honors' ? ' active' : ''}" data-detail-cid="${c.id}" data-detail-tab="honors">全年荣誉</button>` : ''}
         </div>
         <div class="dp-hm-panes-wrap">
           ${buildScopeDataPaneHtml('club')}

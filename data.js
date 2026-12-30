@@ -260,7 +260,7 @@ window.BEST_XI_DATA = {
         "assists": 0,
         "keyPasses": 1,
         "dribblesWon": 2,
-        "xg": 0.0,
+        "xg": 0,
         "passAccuracy": 67.3,
         "tackles": 0,
         "interceptions": 0,
@@ -282,8 +282,8 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 1,
           "dribblesWon": 2,
-          "xg": 0.0,
-          "passAccuracy": 63.0,
+          "xg": 0,
+          "passAccuracy": 63,
           "tackles": 0,
           "interceptions": 0,
           "clearances": 38,
@@ -303,7 +303,7 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 0,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 81.1,
           "tackles": 0,
           "interceptions": 0,
@@ -364,7 +364,7 @@ window.BEST_XI_DATA = {
         "assists": 0,
         "keyPasses": 2,
         "dribblesWon": 0,
-        "xg": 0.0,
+        "xg": 0,
         "passAccuracy": 65.3,
         "tackles": 2,
         "interceptions": 2,
@@ -386,7 +386,7 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 2,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 64.7,
           "tackles": 2,
           "interceptions": 2,
@@ -407,8 +407,8 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 0,
           "dribblesWon": 0,
-          "xg": 0.0,
-          "passAccuracy": 86.0,
+          "xg": 0,
+          "passAccuracy": 86,
           "tackles": 0,
           "interceptions": 0,
           "clearances": 0,
@@ -453,9 +453,7 @@ window.BEST_XI_DATA = {
           "国际足联洲际杯冠军",
           "法国超级杯冠军"
         ],
-        "personal": [
-          "欧冠赛季最佳阵容候选"
-        ]
+        "personal": []
       },
       "stats": {
         "apps": 52,
@@ -468,7 +466,7 @@ window.BEST_XI_DATA = {
         "assists": 0,
         "keyPasses": 3,
         "dribblesWon": 0,
-        "xg": 0.0,
+        "xg": 0,
         "passAccuracy": 75.6,
         "tackles": 0,
         "interceptions": 2,
@@ -490,7 +488,7 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 3,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 74.9,
           "tackles": 0,
           "interceptions": 2,
@@ -511,7 +509,7 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 0,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 82.1,
           "tackles": 0,
           "interceptions": 0,
@@ -555,9 +553,7 @@ window.BEST_XI_DATA = {
           "西甲冠军",
           "西班牙超级杯冠军"
         ],
-        "personal": [
-          "西甲赛季最佳门将提名"
-        ]
+        "personal": []
       },
       "stats": {
         "apps": 58,
@@ -570,7 +566,7 @@ window.BEST_XI_DATA = {
         "assists": 0,
         "keyPasses": 1,
         "dribblesWon": 0,
-        "xg": 0.0,
+        "xg": 0,
         "passAccuracy": 88.4,
         "tackles": 6,
         "interceptions": 1,
@@ -592,7 +588,7 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 1,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 88.2,
           "tackles": 6,
           "interceptions": 1,
@@ -613,8 +609,8 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 0,
           "dribblesWon": 0,
-          "xg": 0.0,
-          "passAccuracy": 100.0,
+          "xg": 0,
+          "passAccuracy": 100,
           "tackles": 0,
           "interceptions": 0,
           "clearances": 1,
@@ -671,7 +667,7 @@ window.BEST_XI_DATA = {
         "assists": 1,
         "keyPasses": 6,
         "dribblesWon": 0,
-        "xg": 0.0,
+        "xg": 0,
         "passAccuracy": 72.1,
         "tackles": 1,
         "interceptions": 0,
@@ -693,7 +689,7 @@ window.BEST_XI_DATA = {
           "assists": 1,
           "keyPasses": 6,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 70.9,
           "tackles": 0,
           "interceptions": 0,
@@ -714,8 +710,8 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 0,
           "dribblesWon": 0,
-          "xg": 0.0,
-          "passAccuracy": 77.0,
+          "xg": 0,
+          "passAccuracy": 77,
           "tackles": 1,
           "interceptions": 0,
           "clearances": 5,
@@ -760,7 +756,6 @@ window.BEST_XI_DATA = {
           "世界杯第四名"
         ],
         "personal": [
-          "懂球帝年度MVP十强候选",
           "德甲赛季最佳阵容"
         ]
       },
@@ -882,7 +877,7 @@ window.BEST_XI_DATA = {
         "keyPasses": 106,
         "dribblesWon": 47,
         "xg": 8.64,
-        "passAccuracy": 89.0,
+        "passAccuracy": 89,
         "tackles": 70,
         "interceptions": 43,
         "clearances": 53,
@@ -1399,7 +1394,7 @@ window.BEST_XI_DATA = {
         "keyPasses": 134,
         "dribblesWon": 11,
         "xg": 8.23,
-        "passAccuracy": 84.0,
+        "passAccuracy": 84,
         "tackles": 61,
         "interceptions": 50,
         "clearances": 42,
@@ -1480,9 +1475,7 @@ window.BEST_XI_DATA = {
       "statHeadline": "64场 · 9球4助 · 176夺回球权",
       "initialVotes": 172100,
       "honors": {
-        "team": [
-          "英超争冠组核心"
-        ],
+        "team": [],
         "personal": [
           "PFA英超赛季最佳阵容"
         ]
@@ -1499,7 +1492,7 @@ window.BEST_XI_DATA = {
         "keyPasses": 19,
         "dribblesWon": 0,
         "xg": 5.63,
-        "passAccuracy": 89.0,
+        "passAccuracy": 89,
         "tackles": 34,
         "interceptions": 51,
         "clearances": 373,
@@ -1583,9 +1576,7 @@ window.BEST_XI_DATA = {
         "team": [
           "世界杯冠军"
         ],
-        "personal": [
-          "年度五大联赛进球最多后卫"
-        ]
+        "personal": []
       },
       "stats": {
         "apps": 53,
@@ -1641,7 +1632,7 @@ window.BEST_XI_DATA = {
           "assists": 0,
           "keyPasses": 3,
           "dribblesWon": 0,
-          "xg": 0.0,
+          "xg": 0,
           "passAccuracy": 93.9,
           "tackles": 3,
           "interceptions": 2,
@@ -1789,7 +1780,6 @@ window.BEST_XI_DATA = {
         ],
         "personal": [
           "世界杯金球奖",
-          "懂球帝年度MVP十强候选",
           "FIFPRO年度世界最佳阵容"
         ]
       },
@@ -1882,7 +1872,7 @@ window.BEST_XI_DATA = {
       "avatarUrl": "https://sd.qunliao.info/fastdfs7/M00/FA/56/rBUC6GhVFtGAOOoRAAAd7Cr5k9E473.jpg",
       "clubLogoUrl": "https://sd.qunliao.info/fastdfs3/M00/B5/7E/ChOxM1xC2RyAN-6QAAB1jvar4XU631.png",
       "nationLogoUrl": "https://sd.qunliao.info/fastdfs3/M00/B5/76/ChOxM1xC2G2Acp31AAABNMvdP0U855.png",
-      "tag": "60场20球15助大场面B2B · 世界杯铜靴(7球)&MVP十强",
+      "tag": "60场20球15助大场面B2B · 世界杯铜靴(7球)",
       "statHeadline": "60场 · 20球15助 · 93关键传球",
       "initialVotes": 236200,
       "honors": {
@@ -1892,7 +1882,6 @@ window.BEST_XI_DATA = {
         ],
         "personal": [
           "世界杯铜靴奖（7球）",
-          "懂球帝年度MVP十强候选",
           "FIFPRO年度世界最佳阵容"
         ]
       },
@@ -1930,7 +1919,7 @@ window.BEST_XI_DATA = {
           "keyPasses": 65,
           "dribblesWon": 76,
           "xg": 12.25,
-          "passAccuracy": 89.0,
+          "passAccuracy": 89,
           "tackles": 69,
           "interceptions": 27,
           "clearances": 41,
@@ -1997,7 +1986,6 @@ window.BEST_XI_DATA = {
         ],
         "personal": [
           "阿森纳赛季最佳球员",
-          "懂球帝年度MVP十强候选",
           "欧冠&英超最佳阵容"
         ]
       },
@@ -2221,7 +2209,7 @@ window.BEST_XI_DATA = {
         "keyPasses": 79,
         "dribblesWon": 26,
         "xg": 5.04,
-        "passAccuracy": 93.0,
+        "passAccuracy": 93,
         "tackles": 51,
         "interceptions": 69,
         "clearances": 58,
@@ -2404,9 +2392,7 @@ window.BEST_XI_DATA = {
       "statHeadline": "57场 · 17球26助 · 192关键传球",
       "initialVotes": 181200,
       "honors": {
-        "team": [
-          "英超欧冠席位核心"
-        ],
+        "team": [],
         "personal": [
           "英超赛季最佳球员",
           "PFA英格兰年度最佳球员",
@@ -2506,12 +2492,8 @@ window.BEST_XI_DATA = {
       "statHeadline": "66场 · 21球16助 · 148关键传球",
       "initialVotes": 167900,
       "honors": {
-        "team": [
-          "英超月最佳球员(2026-11)"
-        ],
-        "personal": [
-          "英超月最佳球员"
-        ]
+        "team": [],
+        "personal": []
       },
       "stats": {
         "apps": 66,
@@ -2662,7 +2644,7 @@ window.BEST_XI_DATA = {
           "apps": 7,
           "starts": 7,
           "minutes": 476,
-          "rating": 7.0,
+          "rating": 7,
           "goals": 2,
           "assists": 0,
           "keyPasses": 3,
@@ -2816,8 +2798,7 @@ window.BEST_XI_DATA = {
         "personal": [
           "2026年科帕奖",
           "西甲赛季最佳球员",
-          "FIFPRO年度世界最佳阵容",
-          "懂球帝年度MVP十强"
+          "FIFPRO年度世界最佳阵容"
         ]
       },
       "stats": {
@@ -2922,8 +2903,7 @@ window.BEST_XI_DATA = {
         "personal": [
           "2026年金球奖",
           "欧洲金靴奖",
-          "盖德-穆勒奖",
-          "懂球帝年度MVP十强"
+          "盖德-穆勒奖"
         ]
       },
       "stats": {
@@ -2938,7 +2918,7 @@ window.BEST_XI_DATA = {
         "keyPasses": 83,
         "dribblesWon": 44,
         "xg": 39.32,
-        "passAccuracy": 79.0,
+        "passAccuracy": 79,
         "tackles": 25,
         "interceptions": 10,
         "clearances": 41,
@@ -3026,8 +3006,7 @@ window.BEST_XI_DATA = {
         "personal": [
           "世界杯银球奖",
           "世界杯银靴奖（8球）",
-          "美职联MVP&金靴",
-          "懂球帝年度MVP十强"
+          "美职联MVP&金靴"
         ]
       },
       "stats": {
@@ -3238,8 +3217,7 @@ window.BEST_XI_DATA = {
         "personal": [
           "德甲赛季最佳球员",
           "世界杯助攻王（7助）",
-          "德甲助攻王（19助）",
-          "懂球帝年度MVP十强"
+          "德甲助攻王（19助）"
         ]
       },
       "stats": {
@@ -3254,7 +3232,7 @@ window.BEST_XI_DATA = {
         "keyPasses": 190,
         "dribblesWon": 163,
         "xg": 18.69,
-        "passAccuracy": 85.0,
+        "passAccuracy": 85,
         "tackles": 71,
         "interceptions": 27,
         "clearances": 14,
@@ -3343,8 +3321,7 @@ window.BEST_XI_DATA = {
         "personal": [
           "英超金靴（27球）",
           "世欧预最佳射手",
-          "FIFPRO年度世界最佳阵容",
-          "懂球帝年度MVP十强"
+          "FIFPRO年度世界最佳阵容"
         ]
       },
       "stats": {
@@ -3550,8 +3527,7 @@ window.BEST_XI_DATA = {
         ],
         "personal": [
           "法甲赛季最佳球员",
-          "欧冠赛季最佳阵容",
-          "懂球帝年度MVP十强"
+          "欧冠赛季最佳阵容"
         ]
       },
       "stats": {
@@ -3853,10 +3829,7 @@ window.BEST_XI_DATA = {
         "team": [
           "世界杯冠军"
         ],
-        "personal": [
-          "FIFA年度最佳男足主帅提名",
-          "2026世界杯冠军教头"
-        ]
+        "personal": []
       },
       "stats": {
         "matches": 16,
